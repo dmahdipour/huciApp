@@ -32,19 +32,19 @@ class TopBar extends StatelessWidget {
           Row(
             children: [
               // muted sound icon
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.redAccent, width: 2),
-                ),
-                child: const Icon(
-                  Icons.volume_off,
-                  color: Colors.redAccent,
-                  size: 20,
-                ),
-              ),
+              // Container(
+              //   width: 40,
+              //   height: 40,
+              //   decoration: BoxDecoration(
+              //     shape: BoxShape.circle,
+              //     border: Border.all(color: Colors.redAccent, width: 2),
+              //   ),
+              //   child: const Icon(
+              //     Icons.volume_off,
+              //     color: Colors.redAccent,
+              //     size: 20,
+              //   ),
+              // ),
               const SizedBox(width: 16),
               Stack(
                 children: [
@@ -53,7 +53,7 @@ class TopBar extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: const Color(0xFF1A3A6A),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: const Icon(
                       Icons.mail,

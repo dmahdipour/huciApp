@@ -1,0 +1,6 @@
+Get
+/logo
+
+
+Get
+/member/get_score?telegram_id

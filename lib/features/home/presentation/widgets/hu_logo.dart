@@ -1,10 +1,26 @@
 import 'package:flutter/material.dart';
 
 class HULogo extends StatelessWidget {
-  const HULogo({super.key});
+  final double? height;
+  final double? width;
+
+  const HULogo({super.key, this.height, this.width});
 
   @override
   Widget build(BuildContext context) {
+    return Image.asset(
+      'assets/logo.png',
+      height: height ?? 120,
+      width: width ?? 120,
+      fit: BoxFit.contain,
+      errorBuilder: (context, error, stackTrace) {
+        // Fallback to text logo if image fails to load
+        return _buildTextLogo();
+      },
+    );
+  }
+
+  Widget _buildTextLogo() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [

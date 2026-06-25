@@ -1,0 +1,6 @@
+Get
+/game?telegram_id=
+
+
+Get
+/settings/ChanceFlip_Interval
