@@ -1,6 +1,0 @@
-Get
-/settings/Referal_Score
-
-
-Get
-/referals?telegram_id

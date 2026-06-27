@@ -111,6 +111,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
+        textDirection: TextDirection.ltr,
         children: AppLanguage.values.map((lang) {
           final isSelected = _currentLanguage == lang;
           return Padding(

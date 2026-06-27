@@ -1,7 +1,0 @@
-Post
-/member
-telegram_id
-name
-user_name
-avatar
-referee

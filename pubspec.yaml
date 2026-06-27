@@ -37,6 +37,8 @@ dependencies:
   flutter_bloc: ^9.1.1
   equatable: ^2.0.8
   dio: ^5.9.2
+  share_plus: ^7.2.2
+  url_launcher: ^6.2.2
   flutter_localizations:
     sdk: flutter
   intl: ^0.19.0
@@ -73,6 +75,9 @@ flutter:
     - assets/Pages/Game Guides/Game Guide French/Game Guide French.jpeg
     - assets/Pages/Game Guides/Game Guide Persian/Game Guide Persian.jpeg
     - assets/logo.png
+    - assets/logo.png
+    - assets/Pages/basicprinciple/basicprinciple.jpg
+    - assets/Pages/incomes/incomes.jpg
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

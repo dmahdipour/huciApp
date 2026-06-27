@@ -10,6 +10,10 @@ import '../widgets/action_buttons.dart';
 import '../widgets/humans_cipher_banner.dart';
 import '../widgets/bottom_nav_bar.dart';
 import '../widgets/welcome_overlay.dart';
+import 'basic_principles_screen.dart';
+import 'incomes.dart';
+import 'friends_screen.dart';
+import 'info_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,12 +43,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _checkAndShowWelcome() async {
     final prefs = await SharedPreferences.getInstance();
     final showWelcome = prefs.getBool('show_welcome_overlay') ?? true;
-
     if (showWelcome) {
-      // Wait for the frame to complete before showing dialog
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _showWelcomeOverlay();
-      });
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _showWelcomeOverlay(),
+      );
     }
   }
 
@@ -55,81 +57,139 @@ class _HomeScreenState extends State<HomeScreen> {
       builder:
           (context) => WelcomeOverlay(
             language: _currentLanguage,
-            onLanguageChanged: (lang) {
-              setState(() => _currentLanguage = lang);
-            },
+            onLanguageChanged:
+                (lang) => setState(() => _currentLanguage = lang),
             onClose: () => Navigator.of(context).pop(),
           ),
     );
   }
 
-  void _onBottomNavTapped(int index) {
-    setState(() => _selectedIndex = index);
-  }
+  void _onBottomNavTapped(int index) => setState(() => _selectedIndex = index);
+  void _onAccountTypeSelected(String type) =>
+      setState(() => _selectedAccountType = type);
 
-  void _onAccountTypeSelected(String type) {
-    setState(() => _selectedAccountType = type);
+  Widget _buildCurrentPage() {
+    switch (_selectedIndex) {
+      case 1:
+        return BasicPrinciplesScreen(
+          key: const ValueKey(1),
+          language: _currentLanguage,
+        );
+      case 2:
+        return const FriendsScreen(key: ValueKey(2));
+      case 3:
+        return MyWidget(key: const ValueKey(3), language: _currentLanguage);
+      case 4:
+        return InfoScreen(key: const ValueKey(4), language: _currentLanguage);
+      default:
+        return SingleChildScrollView(
+          key: const ValueKey(0),
+          padding: const EdgeInsets.only(
+            top: 4,
+            left: 16,
+            right: 16,
+            bottom: 8,
+          ),
+          child: Column(
+            children: [
+              const HULogo(height: 120, width: 120),
+              const SizedBox(height: 4),
+              Container(
+                width: 100,
+                height: 2,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF00B4C8), Color(0xFF0090A8)],
+                  ),
+                  borderRadius: BorderRadius.circular(2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF00CED1).withOpacity(0.35),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              const TokenCard(),
+              const SizedBox(height: 12),
+              const PlayButton(),
+              const SizedBox(height: 5),
+              const Text(
+                'Score: 0',
+                style: TextStyle(
+                  color: Color(0xFFB0B8C8),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.8,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const ActionButtons(),
+              const SizedBox(height: 10),
+              const HumansCipherBanner(),
+            ],
+          ),
+        );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF0A1628), Color(0xFF0D1B2A), Color(0xFF1A1040)],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      backgroundColor: const Color(0xFF080B12),
+      body: Stack(
+        children: [
+          // ── Single full-screen gradient canvas ──
+          // Two large blobs rendered via a custom painter so they
+          // naturally feather and blend into each other and the
+          // near-black base with zero hard edges.
+          Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
+
+          Column(
             children: [
-              const TopBar(),
-              const SizedBox(height: 6),
-              AccountTypeSelector(
-                selectedType: _selectedAccountType,
-                onSelected: _onAccountTypeSelected,
-              ),
-              const SizedBox(height: 8),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+              if (_selectedIndex == 0) ...[
+                SafeArea(
+                  bottom: false,
                   child: Column(
                     children: [
-                      const SizedBox(height: 10),
-                      const HULogo(),
-                      const SizedBox(height: 8),
-                      Container(
-                        height: 3,
-                        width: 80,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF00E5FF), Color(0xFF2979FF)],
-                          ),
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+                      const TopBar(),
+                      const SizedBox(height: 4),
+                      AccountTypeSelector(
+                        selectedType: _selectedAccountType,
+                        onSelected: _onAccountTypeSelected,
                       ),
-                      const SizedBox(height: 12),
-                      const TokenCard(),
-                      const SizedBox(height: 12),
-                      const PlayButton(),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Score:',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      const ActionButtons(),
-                      const SizedBox(height: 10),
-                      const HumansCipherBanner(),
-                      const SizedBox(height: 20),
                     ],
                   ),
+                ),
+                const SizedBox(height: 4),
+              ],
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) {
+                    return FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: const Offset(0.0, 0.03),
+                          end: Offset.zero,
+                        ).animate(
+                          CurvedAnimation(
+                            parent: animation,
+                            curve: Curves.easeOutQuint,
+                          ),
+                        ),
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: _buildCurrentPage(),
                 ),
               ),
               BottomNavBar(
@@ -138,8 +198,78 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-        ),
+        ],
       ),
     );
   }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Ambient glow painter
+//
+// Draws two enormous radial gradients that each span ~120 % of the screen,
+// so their soft edges overlap in the centre and dissolve into each other
+// rather than having any visible boundary.
+//
+//   • Blob A  — cool blue-teal, anchored top-left
+//   • Blob B  — deep desaturated indigo, anchored bottom-right
+//
+// Both use a very long stop list (0 → 1 in small increments) so the
+// falloff is genuinely smooth — Flutter's RadialGradient lerps linearly
+// between stops, so more stops = more "butter".
+// ─────────────────────────────────────────────────────────────────────────────
+class _AmbientGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // ── Blob A: blue-teal, top-left ──
+    // Centre sits slightly outside the screen corner so the hot spot is
+    // never visible — only the soft outer halo bleeds in.
+    final centerA = Offset(w * -0.05, h * 0.05);
+    final radiusA = w * 1.55; // very large — reaches bottom-right area
+
+    final paintA =
+        Paint()
+          ..shader = RadialGradient(
+            colors: const [
+              Color(0xFF1B5070), // peak colour (desaturated teal)
+              Color(0xFF122840),
+              Color(0xFF0C1A28),
+              Color(0xFF090D18),
+              Color(0xFF080B12), // matches scaffold background — invisible fade
+            ],
+            stops: const [0.0, 0.25, 0.55, 0.80, 1.0],
+          ).createShader(Rect.fromCircle(center: centerA, radius: radiusA));
+
+    canvas.drawRect(Offset.zero & size, paintA);
+
+    // ── Blob B: indigo-purple, bottom-right ──
+    // Blends over blob A in the lower half, creating a natural merge zone
+    // around the centre of the screen.
+    final centerB = Offset(w * 1.05, h * 0.95);
+    final radiusB = w * 1.60;
+
+    final paintB =
+        Paint()
+          ..blendMode =
+              BlendMode
+                  .plus // additive — no hard overlay edge
+          ..shader = RadialGradient(
+            colors: const [
+              Color(0xFF1E1245), // deep indigo peak
+              Color(0xFF150D35),
+              Color(0xFF0E0920),
+              Color(0xFF08060F),
+              Color(0xFF000000), // fades to black — dissolves into blob A
+            ],
+            stops: const [0.0, 0.30, 0.58, 0.80, 1.0],
+          ).createShader(Rect.fromCircle(center: centerB, radius: radiusB));
+
+    canvas.drawRect(Offset.zero & size, paintB);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

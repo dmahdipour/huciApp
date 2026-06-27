@@ -1,2 +1,0 @@
-Get
-/story_group/id

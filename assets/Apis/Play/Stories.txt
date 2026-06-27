@@ -1,6 +1,0 @@
-Get
-/story_type/id
-
-
-Get
-/story/id

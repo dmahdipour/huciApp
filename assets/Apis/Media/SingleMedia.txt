@@ -1,5 +1,0 @@
-Post
-/media/submission
-telegram_id
-media_id
-code
