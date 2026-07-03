@@ -48,10 +48,16 @@ class BottomNavBar extends StatelessWidget {
             onTap: () => onTapped(3),
           ),
           _NavItem(
-            icon: Icons.info_outline,
-            label: 'Info',
+            icon: Icons.book_rounded,
+            label: "Guide",
             isSelected: selectedIndex == 4,
             onTap: () => onTapped(4),
+          ),
+          _NavItem(
+            icon: Icons.info_outline,
+            label: 'Info',
+            isSelected: selectedIndex == 5,
+            onTap: () => onTapped(5),
           ),
         ],
       ),

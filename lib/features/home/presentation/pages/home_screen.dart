@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/features/home/presentation/pages/game_guide_screen.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../widgets/top_bar.dart';
 import '../widgets/account_type_selector.dart';
@@ -80,7 +81,12 @@ class _HomeScreenState extends State<HomeScreen> {
       case 3:
         return MyWidget(key: const ValueKey(3), language: _currentLanguage);
       case 4:
-        return InfoScreen(key: const ValueKey(4), language: _currentLanguage);
+        return GameGuideScreen(
+          key: const ValueKey(4),
+          language: _currentLanguage,
+        );
+      case 5:
+        return InfoScreen(key: const ValueKey(5), language: _currentLanguage);
       default:
         return SingleChildScrollView(
           key: const ValueKey(0),
@@ -192,9 +198,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: _buildCurrentPage(),
                 ),
               ),
-              BottomNavBar(
-                selectedIndex: _selectedIndex,
-                onTapped: _onBottomNavTapped,
+              SafeArea(
+                top: false,
+                child: BottomNavBar(
+                  selectedIndex: _selectedIndex,
+                  onTapped: _onBottomNavTapped,
+                ),
               ),
             ],
           ),

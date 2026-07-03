@@ -29,7 +29,6 @@ class BasicPrinciplesScreen extends StatelessWidget {
         ),
       ),
       child: SafeArea(
-        bottom: false,
         child: Column(
           children: [
             const Padding(
