@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
-import 'screens/home_screen.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'features/auth/data/repositories/auth_repository.dart';
+import 'features/auth/presentation/bloc/auth_bloc.dart';
+import 'features/auth/presentation/pages/auth_screen.dart';
 
 void main() {
-  runApp(const HUApp());
+  runApp(const MyApp());
 }
 
-class HUApp extends StatelessWidget {
-  const HUApp({super.key});
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: "Humans CIpher",
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        brightness: Brightness.dark,
-        scaffoldBackgroundColor: const Color(0xFF0D1B2A),
-        fontFamily: 'Roboto',
+    return BlocProvider(
+      create: (_) => AuthBloc(repository: AuthRepository()),
+      child: MaterialApp(
+        title: 'Telegram Bot',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+          brightness: Brightness.dark,
+          scaffoldBackgroundColor: const Color(0xFF0A1628),
+        ),
+        home: const AuthScreen(),
       ),
-      home: const HomeScreen(),
     );
   }
 }

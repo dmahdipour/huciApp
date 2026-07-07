@@ -90,12 +90,24 @@ class _AccountTypeButton extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
         decoration: BoxDecoration(
-          border: Border.all(color: borderColor, width: isSelected ? 2 : 1.5),
-          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: borderColor, width: isSelected ? 2 : 1),
+          borderRadius: BorderRadius.circular(10),
           color:
-              isSelected ? borderColor.withOpacity(0.15) : Colors.transparent,
+              isSelected
+                  ? borderColor.withOpacity(0.25)
+                  : const Color(0xFF1A2E2A).withOpacity(0.5),
+          boxShadow:
+              isSelected
+                  ? [
+                    BoxShadow(
+                      color: borderColor.withOpacity(0.3),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                  : null,
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -103,9 +115,10 @@ class _AccountTypeButton extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              color: borderColor.withOpacity(isSelected ? 1 : 0.8),
-              fontSize: 13, // Base size, will scale down if needed
-              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.white : borderColor.withOpacity(0.7),
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+              letterSpacing: 0.3,
             ),
           ),
         ),

@@ -10,8 +10,8 @@ class PlayButton extends StatelessWidget {
         debugPrint("Play Button tapped");
       },
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(vertical: 18),
+        width: 300,
+        padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
           border: Border.all(color: const Color(0xFFFFD54F), width: 2),
           borderRadius: BorderRadius.circular(14),
@@ -29,7 +29,7 @@ class PlayButton extends StatelessWidget {
             "Play",
             style: TextStyle(
               color: Color(0xFFFFD54F),
-              fontSize: 28,
+              fontSize: 22,
               fontWeight: FontWeight.bold,
               letterSpacing: 1,
             ),
