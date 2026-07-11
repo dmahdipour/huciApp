@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/core/localization/app_localizations.dart';
 import '../../../../core/api/api_service.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 
 class LoginForm extends StatefulWidget {
-  const LoginForm({super.key});
+  final AppLanguage language;
+  const LoginForm({super.key, this.language = AppLanguage.en});
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -24,16 +26,16 @@ class _LoginFormState extends State<LoginForm> {
 
     setState(() => _isLoading = true);
 
+    final localization = AppLocalizations.of(widget.language);
+
     final input = _emailOrUsernameController.text.trim();
-    final bool isEmail = input.contains('@');
+    final bool isEmail = input.contains("@");
 
     final response = await ApiService.login(
       username: isEmail ? null : input,
       email: isEmail ? input : null,
       password: _passwordController.text,
     );
-
-    print(' Login Response: $response');
 
     if (response['success']) {
       // Extract user data from response
@@ -80,13 +82,10 @@ class _LoginFormState extends State<LoginForm> {
         final errorMessage = response['message'] ?? 'Login failed';
         String userFriendlyMessage;
 
-        // Check for specific errors (Persian)
         if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
-          userFriendlyMessage =
-              'User not found!\n\nPlease check your email/username and password, or create a new account.';
+          userFriendlyMessage = localization.userNotFound;
         } else if (errorMessage.contains('رمز عبور صحیح نمی‌باشد')) {
-          userFriendlyMessage =
-              'Incorrect password!\n\nPlease try again or use "Forgot Password" to reset it.';
+          userFriendlyMessage = localization.incorrectPassword;
         } else {
           userFriendlyMessage = '❌ $errorMessage';
         }
@@ -117,6 +116,8 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
+    final localization = AppLocalizations.of(widget.language);
+
     return Form(
       key: _formKey,
       child: Column(
@@ -128,7 +129,7 @@ class _LoginFormState extends State<LoginForm> {
             style: const TextStyle(color: Colors.white),
             keyboardType: TextInputType.emailAddress,
             decoration: InputDecoration(
-              labelText: 'Email or Username',
+              labelText: localization.emailOrUsername,
               labelStyle: const TextStyle(color: Colors.white70),
               prefixIcon: const Icon(
                 Icons.person_outline,
@@ -143,10 +144,10 @@ class _LoginFormState extends State<LoginForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter your email or username';
+                return localization.enterEmailUsername;
               }
               if (value.length < 3) {
-                return 'Please enter a valid email or username';
+                return localization.validEmailUsername;
               }
               return null;
             },
@@ -159,7 +160,7 @@ class _LoginFormState extends State<LoginForm> {
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: localization.password,
               labelStyle: const TextStyle(color: Colors.white70),
               prefixIcon: const Icon(
                 Icons.lock_outline,
@@ -182,7 +183,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter your password';
+                return localization.enterPassword;
               }
               return null;
             },
@@ -201,9 +202,9 @@ class _LoginFormState extends State<LoginForm> {
                   ),
                 );
               },
-              child: const Text(
-                'Forgot Password?',
-                style: TextStyle(color: Color(0xFF00CED1), fontSize: 13),
+              child: Text(
+                localization.forgotPassword,
+                style: const TextStyle(color: Color(0xFF00CED1), fontSize: 13),
               ),
             ),
           ),
@@ -231,8 +232,8 @@ class _LoginFormState extends State<LoginForm> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                    : const Text(
-                      'Login',
+                    : Text(
+                      localization.login,
                       style: TextStyle(
                         color: Colors.white,
                         fontSize: 16,

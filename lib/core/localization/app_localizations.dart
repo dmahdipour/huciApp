@@ -4,10 +4,11 @@ export 'app_language.dart';
 class AppLocalizations {
   final AppLanguage language;
 
-  const AppLocalizations(this.language);
+  AppLocalizations(this.language);
 
   static AppLocalizations of(AppLanguage lang) => AppLocalizations(lang);
 
+  // ── EXISTING TRANSLATIONS ───
   String get welcomeTitle => switch (language) {
     AppLanguage.en => 'Welcome to HUCI!',
     AppLanguage.fr => 'Bienvenue sur HUCI !',
@@ -40,8 +41,263 @@ class AppLocalizations {
     AppLanguage.fa =>
       'assets/Pages/Game Guides/Game Guide Persian/Game Guide Persian.jpeg',
   };
+
+  // ─── NEW AUTH TRANSLATIONS ──
+
+  String get welcomeBack => switch (language) {
+    AppLanguage.en => 'Welcome Back!',
+    AppLanguage.fr => 'Bon retour !',
+    AppLanguage.fa => 'خوش آمدید!',
+  };
+
+  String get joinCipher => switch (language) {
+    AppLanguage.en => 'Join the Cipher',
+    AppLanguage.fr => 'Rejoignez le Cipher',
+    AppLanguage.fa => 'به رمز بپیوندید',
+  };
+
+  String get loginContinue => switch (language) {
+    AppLanguage.en => 'Login to continue your journey',
+    AppLanguage.fr => 'Connectez-vous pour continuer votre voyage',
+    AppLanguage.fa => 'برای ادامه سفر خود وارد شوید',
+  };
+
+  String get createAccount => switch (language) {
+    AppLanguage.en => 'Create your account to start',
+    AppLanguage.fr => 'Créez votre compte pour commencer',
+    AppLanguage.fa => 'حساب کاربری خود را ایجاد کنید',
+  };
+
+  String get login => switch (language) {
+    AppLanguage.en => 'Login',
+    AppLanguage.fr => 'Connexion',
+    AppLanguage.fa => 'ورود',
+  };
+
+  String get signup => switch (language) {
+    AppLanguage.en => 'Signup',
+    AppLanguage.fr => "S'inscrire",
+    AppLanguage.fa => 'ثبت‌نام',
+  };
+
+  String get emailOrUsername => switch (language) {
+    AppLanguage.en => 'Email or Username',
+    AppLanguage.fr => 'Email ou Nom d\'utilisateur',
+    AppLanguage.fa => 'ایمیل یا نام کاربری',
+  };
+
+  String get password => switch (language) {
+    AppLanguage.en => 'Password',
+    AppLanguage.fr => 'Mot de passe',
+    AppLanguage.fa => 'رمز عبور',
+  };
+
+  String get forgotPassword => switch (language) {
+    AppLanguage.en => 'Forgot Password?',
+    AppLanguage.fr => 'Mot de passe oublié ?',
+    AppLanguage.fa => 'رمز عبور را فراموش کرده‌اید؟',
+  };
+
+  String get username => switch (language) {
+    AppLanguage.en => 'Username',
+    AppLanguage.fr => 'Nom d\'utilisateur',
+    AppLanguage.fa => 'نام کاربری',
+  };
+
+  String get email => switch (language) {
+    AppLanguage.en => 'Email',
+    AppLanguage.fr => 'Email',
+    AppLanguage.fa => 'ایمیل',
+  };
+
+  String get referralCode => switch (language) {
+    AppLanguage.en => 'Referral Code (Optional)',
+    AppLanguage.fr => 'Code de parrainage (Optionnel)',
+    AppLanguage.fa => 'کد معرف (اختیاری)',
+  };
+
+  String get verifyEmail => switch (language) {
+    AppLanguage.en => 'Verify Your Email',
+    AppLanguage.fr => 'Vérifiez votre email',
+    AppLanguage.fa => 'تأیید ایمیل',
+  };
+
+  String get verificationSent => switch (language) {
+    AppLanguage.en => 'We\'ve sent a 6-digit verification code to:',
+    AppLanguage.fr =>
+      'Nous avons envoyé un code de vérification à 6 chiffres à :',
+    AppLanguage.fa => 'یک کد تأیید ۶ رقمی ارسال کردیم به:',
+  };
+
+  String get verify => switch (language) {
+    AppLanguage.en => 'Verify Email',
+    AppLanguage.fr => 'Vérifier l\'email',
+    AppLanguage.fa => 'تأیید ایمیل',
+  };
+
+  String get resendCode => switch (language) {
+    AppLanguage.en => 'Resend Code',
+    AppLanguage.fr => 'Renvoyer le code',
+    AppLanguage.fa => 'ارسال مجدد کد',
+  };
+
+  String get logout => switch (language) {
+    AppLanguage.en => 'Logout',
+    AppLanguage.fr => 'Déconnexion',
+    AppLanguage.fa => 'خروج',
+  };
+
+  String get logoutConfirm => switch (language) {
+    AppLanguage.en => 'Are you sure you want to logout?',
+    AppLanguage.fr => 'Êtes-vous sûr de vouloir vous déconnecter ?',
+    AppLanguage.fa => 'آیا مطمئن هستید می‌خواهید خارج شوید؟',
+  };
+
+  String get cancel => switch (language) {
+    AppLanguage.en => 'Cancel',
+    AppLanguage.fr => 'Annuler',
+    AppLanguage.fa => 'لغو',
+  };
+
+  String get online => switch (language) {
+    AppLanguage.en => 'Online',
+    AppLanguage.fr => 'En ligne',
+    AppLanguage.fa => 'آنلاین',
+  };
+
+  String get daysMember => switch (language) {
+    AppLanguage.en => '$_daysMemberDays days member',
+    AppLanguage.fr => 'Membre depuis $_daysMemberDays jours',
+    AppLanguage.fa => '$_daysMemberDays روز عضو',
+  };
+
+  int _daysMemberDays = 0;
+
+  void setDaysMember(int days) {
+    _daysMemberDays = days;
+  }
+
+  // ─── ERROR MESSAGES ───
+
+  String get userNotFound => switch (language) {
+    AppLanguage.en =>
+      '❌ User not found!\n\nPlease check your credentials or create a new account.',
+    AppLanguage.fr =>
+      '❌ Utilisateur non trouvé !\n\nVeuillez vérifier vos identifiants ou créer un nouveau compte.',
+    AppLanguage.fa =>
+      '❌ کاربری یافت نشد!\n\nلطفاً مشخصات خود را بررسی کنید یا حساب جدید ایجاد کنید.',
+  };
+
+  String get incorrectPassword => switch (language) {
+    AppLanguage.en =>
+      '❌ Incorrect password!\n\nPlease try again or use "Forgot Password" to reset it.',
+    AppLanguage.fr =>
+      ' Mot de passe incorrect !\n\nVeuillez réessayer ou utiliser "Mot de passe oublié" pour le réinitialiser.',
+    AppLanguage.fa =>
+      ' رمز عبور اشتباه است!\n\nلطفاً دوباره تلاش کنید یا از "فراموشی رمز" استفاده کنید.',
+  };
+
+  String get emailRegistered => switch (language) {
+    AppLanguage.en =>
+      '📧 This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.',
+    AppLanguage.fr =>
+      '📧 Cet email est déjà enregistré !\n\nEssayez de vous connecter ou utilisez "Mot de passe oublié" pour réinitialiser votre mot de passe.',
+    AppLanguage.fa =>
+      '📧 این ایمیل قبلاً ثبت‌نام شده است!\n\nوارد شوید یا از "فراموشی رمز" استفاده کنید.',
+  };
+
+  String get usernameTaken => switch (language) {
+    AppLanguage.en =>
+      '👤 This username is already taken!\n\nPlease choose a different username.',
+    AppLanguage.fr =>
+      '👤 Ce nom d\'utilisateur est déjà pris !\n\nVeuillez choisir un nom d\'utilisateur différent.',
+    AppLanguage.fa =>
+      '👤 این نام کاربری قبلاً انتخاب شده است!\n\nلطفاً نام دیگری انتخاب کنید.',
+  };
+
+  String get accountCreated => switch (language) {
+    AppLanguage.en => '✅ Account created! Please verify your email.',
+    AppLanguage.fr => '✅ Compte créé ! Veuillez vérifier votre email.',
+    AppLanguage.fa => '✅ حساب ایجاد شد! لطفاً ایمیل خود را تأیید کنید.',
+  };
+
+  String get emailVerified => switch (language) {
+    AppLanguage.en => '✅ Email verified successfully!',
+    AppLanguage.fr => '✅ Email vérifié avec succès !',
+    AppLanguage.fa => '✅ ایمیل با موفقیت تأیید شد!',
+  };
+
+  String get invalidCode => switch (language) {
+    AppLanguage.en => 'Invalid verification code',
+    AppLanguage.fr => 'Code de vérification invalide',
+    AppLanguage.fa => 'کد تأیید نامعتبر است',
+  };
+
+  // ─── VALIDATION MESSAGES ───
+
+  String get enterEmailUsername => switch (language) {
+    AppLanguage.en => 'Please enter your email or username',
+    AppLanguage.fr => 'Veuillez entrer votre email ou nom d\'utilisateur',
+    AppLanguage.fa => 'لطفاً ایمیل یا نام کاربری خود را وارد کنید',
+  };
+
+  String get validEmailUsername => switch (language) {
+    AppLanguage.en => 'Please enter a valid email or username',
+    AppLanguage.fr => 'Veuillez entrer un email ou nom d\'utilisateur valide',
+    AppLanguage.fa => 'لطفاً یک ایمیل یا نام کاربری معتبر وارد کنید',
+  };
+
+  String get enterPassword => switch (language) {
+    AppLanguage.en => 'Please enter your password',
+    AppLanguage.fr => 'Veuillez entrer votre mot de passe',
+    AppLanguage.fa => 'لطفاً رمز عبور خود را وارد کنید',
+  };
+
+  String get enterUsername => switch (language) {
+    AppLanguage.en => 'Please enter a username',
+    AppLanguage.fr => 'Veuillez entrer un nom d\'utilisateur',
+    AppLanguage.fa => 'لطفاً نام کاربری وارد کنید',
+  };
+
+  String get usernameMinLength => switch (language) {
+    AppLanguage.en => 'Username must be at least 3 characters',
+    AppLanguage.fr =>
+      'Le nom d\'utilisateur doit contenir au moins 3 caractères',
+    AppLanguage.fa => 'نام کاربری باید حداقل ۳ کاراکتر باشد',
+  };
+
+  String get enterEmail => switch (language) {
+    AppLanguage.en => 'Please enter an email',
+    AppLanguage.fr => 'Veuillez entrer un email',
+    AppLanguage.fa => 'لطفاً ایمیل وارد کنید',
+  };
+
+  String get validEmail => switch (language) {
+    AppLanguage.en => 'Please enter a valid email address',
+    AppLanguage.fr => 'Veuillez entrer une adresse email valide',
+    AppLanguage.fa => 'لطفاً یک آدرس ایمیل معتبر وارد کنید',
+  };
+
+  String get passwordMinLength => switch (language) {
+    AppLanguage.en => 'Password must be at least 6 characters',
+    AppLanguage.fr => 'Le mot de passe doit contenir au moins 6 caractères',
+    AppLanguage.fa => 'رمز عبور باید حداقل ۶ کاراکتر باشد',
+  };
+
+  String get completeCode => switch (language) {
+    AppLanguage.en => 'Please enter the complete 6-digit code',
+    AppLanguage.fr => 'Veuillez entrer le code complet à 6 chiffres',
+    AppLanguage.fa => 'لطفاً کد ۶ رقمی کامل را وارد کنید',
+  };
+
+  String get codeResent => switch (language) {
+    AppLanguage.en => 'Verification code resent!',
+    AppLanguage.fr => 'Code de vérification renvoyé !',
+    AppLanguage.fa => 'کد تأیید مجدداً ارسال شد!',
+  };
 }
 
+// ─── EXISTING GUIDE TEXTS ───
 const _englishGuide =
     'Here, it\'s more than just playing:\n\n'
     'You earn points (that turn into tokens and eventually real money),\n'
@@ -52,7 +308,7 @@ const _englishGuide =
     '2. Lucky (Mini Games)\n'
     '3. Vote and share opinions (Media)\n'
     '4. The main game (PLAY)\n\n'
-    '📌 In the main section (Play), where you earn the most points, you and your team take part in creating a story or discussing a topic together.\n'
+    ' In the main section (Play), where you earn the most points, you and your team take part in creating a story or discussing a topic together.\n'
     'Each story begins with one sentence — then, like a relay race, the seven members of each team continue writing one after another…\n'
     'And the result? A story that\'s surprising, funny, imaginative, or even philosophical — one that no one can predict the ending of! 🎬✨\n\n'
     'The symbol of this game is ZODIAC\n\n'
@@ -60,7 +316,7 @@ const _englishGuide =
     'AI can scan the stars —\n'
     'but only humans can create meaning from them.\n'
     'ZODIAC is a reminder that storytelling, symbolism, and emotional truth still belong to us. 🌌\n\n'
-    'ℹ️ For more details, check the Info section.';
+    '️ For more details, check the Info section.';
 
 const _frenchGuide =
     'Ici, ce n\'est pas seulement jouer :\n\n'
@@ -74,7 +330,7 @@ const _frenchGuide =
     '4. Le jeu principal (PLAY)\n\n'
     '📌 Dans la section principale (Play), où vous gagnez le plus de points, vous et votre équipe participez à la création d\'une histoire ou à la discussion d\'un sujet ensemble.\n'
     'Chaque histoire commence par une phrase — puis, comme une course de relais, les sept membres de chaque équipe continuent d\'écrire l\'un après l\'autre…\n'
-    'Et le résultat ? Une histoire surprenante, drôle, imaginative, ou même philosophique — que personne ne peut prédire la fin ! 🎬✨\n\n'
+    'Et le résultat ? Une histoire surprenante, drôle, imaginative, ou même philosophique — que personne ne peut prédire la fin ! ✨\n\n'
     'Le symbole de ce jeu est le ZODIAC\n\n'
     'Dans HUCI, le ZODIAC représente le pouvoir de l\'imagination humaine.\n'
     'L\'IA peut scanner les étoiles —\n'
@@ -92,7 +348,7 @@ const _persianGuide =
     '۲. شانس (بازی‌های کوچک)\n'
     '۳. رأی دادن و به اشتراک گذاشتن نظرات (رسانه)\n'
     '۴. بازی اصلی (بازی کن)\n\n'
-    '📌 در بخش اصلی (بازی کن)، جایی که بیشترین امتیاز را کسب می‌کنید، شما و تیمتان در خلق یک داستان یا بحث درباره یک موضوع شرکت می‌کنید.\n'
+    ' در بخش اصلی (بازی کن)، جایی که بیشترین امتیاز را کسب می‌کنید، شما و تیمتان در خلق یک داستان یا بحث درباره یک موضوع شرکت می‌کنید.\n'
     'هر داستان با یک جمله شروع می‌شود — سپس، مانند یک مسابقه امدادی، هفت عضو هر تیم یکی پس از دیگری ادامه می‌دهند…\n'
     'و نتیجه؟ داستانی غافلگیرکننده، خنده‌دار، خیال‌پردازانه یا حتی فلسفی — که هیچ‌کس نمی‌تواند پایان آن را پیش‌بینی کند! 🎬✨\n\n'
     'نماد این بازی زودیاک است\n\n'
