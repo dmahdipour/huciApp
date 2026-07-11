@@ -1,82 +1,402 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../auth/presentation/pages/auth_screen.dart';
 
-class TopBar extends StatelessWidget {
+class TopBar extends StatefulWidget {
   const TopBar({super.key});
+
+  @override
+  State<TopBar> createState() => _TopBarState();
+}
+
+class _TopBarState extends State<TopBar> {
+  String _displayName = 'User';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserData();
+  }
+
+  // Fetch the username or email from SharedPreferences
+  Future<void> _loadUserData() async {
+    final prefs = await SharedPreferences.getInstance();
+    final username = prefs.getString('user_username') ?? '';
+    final email = prefs.getString('user_email') ?? '';
+
+    if (mounted) {
+      setState(() {
+        if (username.isNotEmpty && username != '-') {
+          _displayName = username;
+        } else if (email.isNotEmpty) {
+          // Use email prefix if username is not available
+          _displayName = email.split('@')[0];
+        } else {
+          _displayName = 'User';
+        }
+      });
+    }
+  }
+
+  // Handle Logout
+  // Show Logout Confirmation Dialog
+  Future<void> _logout() async {
+    // Show confirmation dialog
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: const Color(0xFF0f172a),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: const Row(
+              children: [
+                Icon(Icons.logout, color: Colors.redAccent),
+                SizedBox(width: 12),
+                Text('Logout', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+            content: const Text(
+              'Are you sure you want to logout?',
+              style: TextStyle(color: Colors.white70),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text(
+                  'Cancel',
+                  style: TextStyle(color: Colors.white70),
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: const Text(
+                  'Logout',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+    );
+
+    // If user confirmed, proceed with logout
+    if (shouldLogout == true) {
+      final prefs = await SharedPreferences.getInstance();
+
+      // Save the user's language preference before clearing everything
+      final savedLanguage = prefs.getString('app_language');
+
+      await prefs.clear(); // Clears login status, user ID, etc.
+
+      // Restore the language preference
+      if (savedLanguage != null) {
+        await prefs.setString('app_language', savedLanguage);
+      }
+
+      if (mounted) {
+        // Navigate back to AuthScreen and clear the navigation stack
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const AuthScreen()),
+          (route) => false,
+        );
+      }
+    }
+  }
+
+  // Show the Profile Bottom Sheet
+  void _showProfileSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.all(24),
+          decoration: const BoxDecoration(
+            color: Color(0xFF0f172a),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+            border: Border(top: BorderSide(color: Color(0xFF334155), width: 1)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Large Avatar
+              Container(
+                width: 70,
+                height: 70,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+                  ),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.2),
+                    width: 2,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    _displayName.isNotEmpty
+                        ? _displayName[0].toUpperCase()
+                        : 'U',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Username
+              Text(
+                _displayName,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Menu Items
+              _buildSheetItem(Icons.person_outline, 'Edit Profile'),
+              _buildSheetItem(Icons.settings_outlined, 'Settings'),
+
+              const Divider(color: Color(0xFF334155), height: 32),
+
+              // Logout Button (Red)
+              _buildSheetItem(Icons.logout, 'Logout', isLogout: true),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSheetItem(IconData icon, String title, {bool isLogout = false}) {
+    return InkWell(
+      onTap: () {
+        Navigator.pop(context); // Close the bottom sheet
+        if (isLogout) {
+          _logout();
+        } else {
+          debugPrint('$title tapped'); // Add your logic here later
+        }
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Icon(
+              icon,
+              color: isLogout ? Colors.redAccent : Colors.white70,
+              size: 22,
+            ),
+            const SizedBox(width: 16),
+            Text(
+              title,
+              style: TextStyle(
+                color: isLogout ? Colors.redAccent : Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: const Color(0xFF162236),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF2A3A50), width: 1),
-      ),
-      margin: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              const Text(
-                "loading...",
-                style: TextStyle(color: Colors.white70, fontSize: 14),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(14),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0f172a).withOpacity(0.80),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFF334155).withOpacity(0.45),
               ),
-              const SizedBox(width: 20),
-              const Text(
-                "Joined",
-                style: TextStyle(color: Colors.white54, fontSize: 14),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              // muted sound icon
-              // Container(
-              //   width: 40,
-              //   height: 40,
-              //   decoration: BoxDecoration(
-              //     shape: BoxShape.circle,
-              //     border: Border.all(color: Colors.redAccent, width: 2),
-              //   ),
-              //   child: const Icon(
-              //     Icons.volume_off,
-              //     color: Colors.redAccent,
-              //     size: 20,
-              //   ),
-              // ),
-              const SizedBox(width: 16),
-              Stack(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
+            ),
+            child: Row(
+              children: [
+                // Clickable Avatar
+                GestureDetector(
+                  onTap: () => _showProfileSheet(context),
+                  child: Container(
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1A3A6A),
-                      borderRadius: BorderRadius.circular(15),
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+                      ),
+                      border: Border.all(color: Colors.white.withOpacity(0.15)),
                     ),
-                    child: const Icon(
-                      Icons.mail,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                  Positioned(
-                    right: -4,
-                    top: -4,
-                    child: Container(
-                      width: 18,
-                      height: 18,
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
-                        shape: BoxShape.circle,
+                    child: Center(
+                      // Shows the first letter of their username!
+                      child: Text(
+                        _displayName.isNotEmpty
+                            ? _displayName[0].toUpperCase()
+                            : 'U',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Dynamic Username instead of "loading..."
+                      Text(
+                        _displayName,
+                        style: const TextStyle(
+                          color: Color(0xFFF1F5F9),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: -0.2,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Row(
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF34D399),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF34D399,
+                                  ).withOpacity(0.4),
+                                  blurRadius: 4,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 5),
+                          const Text(
+                            'Online',
+                            style: TextStyle(
+                              color: Color(0xFF64748B),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // Mail button
+                _TopBarIconButton(
+                  icon: Icons.mail_rounded,
+                  badgeCount: 1,
+                  onTap: () => debugPrint('Mail tapped'),
+                ),
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TopBarIconButton extends StatelessWidget {
+  final IconData icon;
+  final int badgeCount;
+  final VoidCallback onTap;
+
+  const _TopBarIconButton({
+    required this.icon,
+    required this.badgeCount,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const Color(0xFF1e293b).withOpacity(0.8),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: const Color(0xFF334155).withOpacity(0.4),
+              ),
+            ),
+            child: Icon(icon, color: const Color(0xFF94A3B8), size: 20),
+          ),
+          if (badgeCount > 0)
+            Positioned(
+              right: -3,
+              top: -3,
+              child: Container(
+                width: 16,
+                height: 16,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFF0f172a),
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFEF4444).withOpacity(0.4),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    '$badgeCount',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

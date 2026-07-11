@@ -39,6 +39,7 @@ dependencies:
   dio: ^5.9.2
   share_plus: ^7.2.2
   url_launcher: ^6.2.2
+  http: ^1.1.0
   flutter_localizations:
     sdk: flutter
   intl: ^0.19.0
@@ -54,6 +55,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -74,7 +76,6 @@ flutter:
     - assets/Pages/Game Guides/Game Guide English/Game Guide English.jpeg
     - assets/Pages/Game Guides/Game Guide French/Game Guide French.jpeg
     - assets/Pages/Game Guides/Game Guide Persian/Game Guide Persian.jpeg
-    - assets/logo.png
     - assets/logo.png
     - assets/Pages/basicprinciple/basicprinciple.jpg
     - assets/Pages/incomes/incomes.jpg
@@ -103,3 +104,10 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo.png"
+  adaptive_icon_foreground: "assets/logo.png"
+  adaptive_icon_background: "#0A1628"
