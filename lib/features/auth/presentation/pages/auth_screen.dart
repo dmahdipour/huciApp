@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/login_form.dart';
 import '../widgets/signup_form.dart';
+import '../../../../features/home/presentation/widgets/hu_logo.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -11,6 +12,16 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   bool isLogin = true;
+
+  // void _onSignupSuccess(String email) {
+  //   // Navigate to email verification screen after successful signup
+  //   Navigator.push(
+  //     context,
+  //     MaterialPageRoute(
+  //       builder: (context) => EmailVerificationScreen(email: email),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +38,9 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Column(
             children: [
               const SizedBox(height: 40),
+
+              const HULogo(height: 120, width: 120),
+              const SizedBox(height: 8),
 
               // Welcoming Text
               Text(
@@ -82,13 +96,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     24,
                     MediaQuery.of(context).viewInsets.bottom + 24,
                   ),
-                  child:
-                      isLogin
-                          ? const LoginForm()
-                          : SignupForm(
-                            onSignupSuccess:
-                                () => setState(() => isLogin = true),
-                          ),
+                  child: isLogin ? const LoginForm() : SignupForm(),
                 ),
               ),
             ],
