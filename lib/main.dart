@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'features/auth/presentation/pages/auth_screen.dart'; // Adjust path if needed
-import 'features/home/presentation/pages/home_screen.dart'; // Adjust path if needed
+import 'package:provider/provider.dart';
+import 'core/providers/user_provider.dart';
+import 'features/auth/presentation/pages/auth_screen.dart';
+import 'features/home/presentation/pages/home_screen.dart';
 
 void main() async {
-  // Required before calling any async functions in main()
   WidgetsFlutterBinding.ensureInitialized();
-
   runApp(const MyApp());
 }
 
@@ -15,16 +14,20 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'HUCI',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark(), // Or your custom theme
-      home: const AuthWrapper(), // This checks if the user is logged in
+    return MultiProvider(
+      providers: [ChangeNotifierProvider(create: (_) => UserProvider())],
+      child: MaterialApp(
+        title: 'HUCI',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData.dark().copyWith(
+          scaffoldBackgroundColor: const Color(0xFF0A1628),
+        ),
+        home: const AuthWrapper(),
+      ),
     );
   }
 }
 
-// This widget decides which screen to show first
 class AuthWrapper extends StatefulWidget {
   const AuthWrapper({super.key});
 
@@ -33,39 +36,52 @@ class AuthWrapper extends StatefulWidget {
 }
 
 class _AuthWrapperState extends State<AuthWrapper> {
-  bool _isLoading = true;
-  bool _isLoggedIn = false;
-
   @override
   void initState() {
     super.initState();
-    _checkLoginStatus();
+    // Load user data after the first frame is built
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadUserData();
+    });
   }
 
-  Future<void> _checkLoginStatus() async {
-    final prefs = await SharedPreferences.getInstance();
-    // Check the flag we saved during login/signup
-    final isLoggedIn = prefs.getBool('is_logged_in') ?? false;
-
-    setState(() {
-      _isLoggedIn = isLoggedIn;
-      _isLoading = false;
-    });
+  Future<void> _loadUserData() async {
+    final userProvider = context.read<UserProvider>();
+    await userProvider.loadUserFromPrefs();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isLoading) {
-      // Optional: Create a nice Splash Screen here later
-      return Scaffold(
-        backgroundColor: const Color(0xFF0A1628),
-        body: Center(
-          child: CircularProgressIndicator(color: Color(0xFF00CED1)),
-        ),
-      );
-    }
+    return Consumer<UserProvider>(
+      builder: (context, userProvider, child) {
+        // Show loading screen while initializing
+        if (!userProvider.isInitialized) {
+          return Scaffold(
+            backgroundColor: const Color(0xFF0A1628),
+            body: Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const CircularProgressIndicator(color: Color(0xFF00CED1)),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Loading...',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.7),
+                      fontSize: 16,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
 
-    // If logged in, go to Home. If not, go to Auth.
-    return _isLoggedIn ? const HomeScreen() : const AuthScreen();
+        // Show appropriate screen based on login status
+        return userProvider.isLoggedIn
+            ? const HomeScreen()
+            : const AuthScreen();
+      },
+    );
   }
 }

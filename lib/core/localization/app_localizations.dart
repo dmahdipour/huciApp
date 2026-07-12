@@ -123,10 +123,10 @@ class AppLocalizations {
   };
 
   String get verificationSent => switch (language) {
-    AppLanguage.en => 'We\'ve sent a 6-digit verification code to:',
+    AppLanguage.en => 'We\'ve sent a 6-digit verification code to your email:',
     AppLanguage.fr =>
       'Nous avons envoyé un code de vérification à 6 chiffres à :',
-    AppLanguage.fa => 'یک کد تأیید ۶ رقمی ارسال کردیم به:',
+    AppLanguage.fa => 'یک کد تأیید ۶ رقمی به ایمیلتان ارسال کردیم:',
   };
 
   String get verify => switch (language) {
@@ -181,50 +181,50 @@ class AppLocalizations {
 
   String get userNotFound => switch (language) {
     AppLanguage.en =>
-      '❌ User not found!\n\nPlease check your credentials or create a new account.',
+      'User not found!\n\nPlease check your credentials or create a new account.',
     AppLanguage.fr =>
-      '❌ Utilisateur non trouvé !\n\nVeuillez vérifier vos identifiants ou créer un nouveau compte.',
+      'Utilisateur non trouvé !\n\nVeuillez vérifier vos identifiants ou créer un nouveau compte.',
     AppLanguage.fa =>
-      '❌ کاربری یافت نشد!\n\nلطفاً مشخصات خود را بررسی کنید یا حساب جدید ایجاد کنید.',
+      'کاربری یافت نشد!\n\nلطفاً مشخصات خود را بررسی کنید یا حساب جدید ایجاد کنید.',
   };
 
   String get incorrectPassword => switch (language) {
     AppLanguage.en =>
-      '❌ Incorrect password!\n\nPlease try again or use "Forgot Password" to reset it.',
+      'Incorrect password!\n\nPlease try again or use "Forgot Password" to reset it.',
     AppLanguage.fr =>
-      ' Mot de passe incorrect !\n\nVeuillez réessayer ou utiliser "Mot de passe oublié" pour le réinitialiser.',
+      'Mot de passe incorrect !\n\nVeuillez réessayer ou utiliser "Mot de passe oublié" pour le réinitialiser.',
     AppLanguage.fa =>
-      ' رمز عبور اشتباه است!\n\nلطفاً دوباره تلاش کنید یا از "فراموشی رمز" استفاده کنید.',
+      'رمز عبور اشتباه است!\n\nلطفاً دوباره تلاش کنید یا از "فراموشی رمز" استفاده کنید.',
   };
 
   String get emailRegistered => switch (language) {
     AppLanguage.en =>
-      '📧 This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.',
+      'This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.',
     AppLanguage.fr =>
-      '📧 Cet email est déjà enregistré !\n\nEssayez de vous connecter ou utilisez "Mot de passe oublié" pour réinitialiser votre mot de passe.',
+      'Cet email est déjà enregistré !\n\nEssayez de vous connecter ou utilisez "Mot de passe oublié" pour réinitialiser votre mot de passe.',
     AppLanguage.fa =>
-      '📧 این ایمیل قبلاً ثبت‌نام شده است!\n\nوارد شوید یا از "فراموشی رمز" استفاده کنید.',
+      'این ایمیل قبلاً ثبت‌نام شده است!\n\nوارد شوید یا از "فراموشی رمز" استفاده کنید.',
   };
 
   String get usernameTaken => switch (language) {
     AppLanguage.en =>
-      '👤 This username is already taken!\n\nPlease choose a different username.',
+      'This username is already taken!\n\nPlease choose a different username.',
     AppLanguage.fr =>
-      '👤 Ce nom d\'utilisateur est déjà pris !\n\nVeuillez choisir un nom d\'utilisateur différent.',
+      'Ce nom d\'utilisateur est déjà pris !\n\nVeuillez choisir un nom d\'utilisateur différent.',
     AppLanguage.fa =>
-      '👤 این نام کاربری قبلاً انتخاب شده است!\n\nلطفاً نام دیگری انتخاب کنید.',
+      'این نام کاربری قبلاً انتخاب شده است!\n\nلطفاً نام دیگری انتخاب کنید.',
   };
 
   String get accountCreated => switch (language) {
-    AppLanguage.en => '✅ Account created! Please verify your email.',
-    AppLanguage.fr => '✅ Compte créé ! Veuillez vérifier votre email.',
-    AppLanguage.fa => '✅ حساب ایجاد شد! لطفاً ایمیل خود را تأیید کنید.',
+    AppLanguage.en => 'Account created! Please verify your email.',
+    AppLanguage.fr => 'Compte créé ! Veuillez vérifier votre email.',
+    AppLanguage.fa => 'حساب ایجاد شد! لطفاً ایمیل خود را تأیید کنید.',
   };
 
   String get emailVerified => switch (language) {
-    AppLanguage.en => '✅ Email verified successfully!',
-    AppLanguage.fr => '✅ Email vérifié avec succès !',
-    AppLanguage.fa => '✅ ایمیل با موفقیت تأیید شد!',
+    AppLanguage.en => 'Email verified successfully!',
+    AppLanguage.fr => 'Email vérifié avec succès !',
+    AppLanguage.fa => 'ایمیل با موفقیت تأیید شد!',
   };
 
   String get invalidCode => switch (language) {
@@ -294,6 +294,27 @@ class AppLocalizations {
     AppLanguage.en => 'Verification code resent!',
     AppLanguage.fr => 'Code de vérification renvoyé !',
     AppLanguage.fa => 'کد تأیید مجدداً ارسال شد!',
+  };
+
+  String get emailNotVerifiedTitle => switch (language) {
+    AppLanguage.en => 'Email Not Verified',
+    AppLanguage.fr => 'Email non vérifié',
+    AppLanguage.fa => 'ایمیل تأیید نشده است',
+  };
+
+  String get emailNotVerifiedMessage => switch (language) {
+    AppLanguage.en =>
+      'Your account is created, but your email is not verified yet. Please verify to continue.',
+    AppLanguage.fr =>
+      'Votre compte est créé, mais votre email n\'est pas encore vérifié.',
+    AppLanguage.fa =>
+      'حساب شما ساخته شده است، اما ایمیل شما هنوز تأیید نشده است.',
+  };
+
+  String get enterCode => switch (language) {
+    AppLanguage.en => 'Enter Code',
+    AppLanguage.fr => 'Entrer le code',
+    AppLanguage.fa => 'ورود کد',
   };
 }
 

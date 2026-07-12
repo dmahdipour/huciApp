@@ -113,7 +113,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              const TokensCard(),
+              const TokenCard(),
               const SizedBox(height: 16),
               const PlayButton(),
               const SizedBox(height: 8),

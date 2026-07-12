@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:telegram_bot/core/localization/app_localizations.dart';
+import 'package:telegram_bot/core/models/user_model.dart';
+import 'package:telegram_bot/core/providers/user_provider.dart';
+import 'package:provider/provider.dart';
 import '../../../../core/api/api_service.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
+import '../../../home/presentation/pages/email_verification_screen.dart';
 
 class LoginForm extends StatefulWidget {
   final AppLanguage language;
@@ -18,18 +22,26 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailOrUsernameController = TextEditingController();
   final _passwordController = TextEditingController();
+
   bool _isLoading = false;
   bool _obscurePassword = true;
+
+  // 🌟 NEW: State for the inline error banner
+  String? _formError;
+
+  // Helper to get localization
+  AppLocalizations get loc => AppLocalizations(widget.language);
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
-
-    final localization = AppLocalizations.of(widget.language);
+    setState(() {
+      _isLoading = true;
+      _formError = null; // Clear previous errors
+    });
 
     final input = _emailOrUsernameController.text.trim();
-    final bool isEmail = input.contains("@");
+    final bool isEmail = input.contains('@');
 
     final response = await ApiService.login(
       username: isEmail ? null : input,
@@ -37,74 +49,153 @@ class _LoginFormState extends State<LoginForm> {
       password: _passwordController.text,
     );
 
+    if (!mounted) return;
+
     if (response['success']) {
-      // Extract user data from response
       final userData = response['data'];
-
       if (userData != null) {
-        final prefs = await SharedPreferences.getInstance();
+        final user = UserModel.fromJson(userData);
+        final userProvider = context.read<UserProvider>();
+        await userProvider.updateUser(user);
 
-        // Save user ID
-        if (userData['id'] != null) {
-          await prefs.setString('user_id', userData['id'].toString());
+        if (mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            (route) => false,
+          );
         }
-
-        // Save username - prioritize user_name, then name, then email prefix
-        String displayName = '';
-        if (userData['user_name'] != null &&
-            userData['user_name'] != '-' &&
-            userData['user_name'].isNotEmpty) {
-          displayName = userData['user_name'];
-        } else if (userData['name'] != null &&
-            userData['name'] != '-' &&
-            userData['name'].isNotEmpty) {
-          displayName = userData['name'];
-        } else {
-          // Fallback to email prefix (part before @)
-          displayName = input.contains('@') ? input.split('@')[0] : input;
-        }
-
-        await prefs.setString('user_username', displayName);
-        await prefs.setString('user_email', userData['email'] ?? input);
-        await prefs.setBool('is_logged_in', true);
-      }
-
-      if (mounted) {
-        // Navigate to HomeScreen and remove all previous routes
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const HomeScreen()),
-          (route) => false,
-        );
       }
     } else {
-      if (mounted) {
-        // Handle specific error messages
-        final errorMessage = response['message'] ?? 'Login failed';
-        String userFriendlyMessage;
+      setState(() => _isLoading = false);
 
-        if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
-          userFriendlyMessage = localization.userNotFound;
-        } else if (errorMessage.contains('رمز عبور صحیح نمی‌باشد')) {
-          userFriendlyMessage = localization.incorrectPassword;
-        } else {
-          userFriendlyMessage = '❌ $errorMessage';
-        }
+      final responseData = response['data'];
+      final errorMessage =
+          responseData?['error'] ??
+          response['message'] ??
+          response['error'] ??
+          '';
 
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(userFriendlyMessage),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
+      // 1. Handle Unverified Email
+      if (errorMessage.contains('تایید نشده') ||
+          errorMessage.toLowerCase().contains('not verified')) {
+        _showUnverifiedEmailDialog(input);
+        return;
+      }
+
+      // 2. Handle Standard Auth Errors (Show Inline Banner)
+      if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
+        setState(() => _formError = loc.userNotFound);
+      } else if (errorMessage.contains('رمز عبور صحیح نمی‌باشد') ||
+          errorMessage.contains('incorrect')) {
+        setState(() => _formError = loc.incorrectPassword);
+      } else {
+        // Fallback for any other backend error
+        setState(
+          () =>
+              _formError =
+                  errorMessage.isNotEmpty
+                      ? '❌ $errorMessage'
+                      : loc.userNotFound,
         );
       }
     }
+  }
 
-    if (mounted) setState(() => _isLoading = false);
+  void _showUnverifiedEmailDialog(String email) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder:
+          (context) => AlertDialog(
+            backgroundColor: const Color(0xFF0f172a),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+            title: Row(
+              children: [
+                const Icon(
+                  Icons.mark_email_unread,
+                  color: Color(0xFFF59E0B),
+                  size: 24,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    loc.emailNotVerifiedTitle,
+                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                  ),
+                ),
+              ],
+            ),
+            content: Text(
+              loc.emailNotVerifiedMessage,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 14,
+                height: 1.5,
+              ),
+            ),
+            actions: [
+              TextButton.icon(
+                onPressed: () => _handleResendCode(email),
+                icon: const Icon(Icons.refresh, size: 18),
+                label: Text(loc.resendCode),
+                style: TextButton.styleFrom(
+                  foregroundColor: const Color(0xFF00CED1),
+                ),
+              ),
+              ElevatedButton.icon(
+                onPressed: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder:
+                          (context) => EmailVerificationScreen(email: email),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.arrow_forward, size: 18),
+                label: Text(loc.enterCode),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF00CED1),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ],
+          ),
+    );
+  }
+
+  Future<void> _handleResendCode(String email) async {
+    final response = await ApiService.resendConfirmEmail(email: email);
+    if (mounted) {
+      Navigator.pop(context); // Close dialog
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            response['success']
+                ? loc.verificationSent
+                : (response['message'] ?? 'Failed'),
+          ),
+          backgroundColor: response['success'] ? Colors.green : Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    }
+  }
+
+  // 🌟 Helper to clear error when user starts typing
+  void _clearError() {
+    if (_formError != null) {
+      setState(() => _formError = null);
+    }
   }
 
   @override
@@ -116,8 +207,6 @@ class _LoginFormState extends State<LoginForm> {
 
   @override
   Widget build(BuildContext context) {
-    final localization = AppLocalizations.of(widget.language);
-
     return Form(
       key: _formKey,
       child: Column(
@@ -128,27 +217,24 @@ class _LoginFormState extends State<LoginForm> {
             controller: _emailOrUsernameController,
             style: const TextStyle(color: Colors.white),
             keyboardType: TextInputType.emailAddress,
+            onChanged: (_) => _clearError(), // 🌟 Clear error on type
             decoration: InputDecoration(
-              labelText: localization.emailOrUsername,
+              labelText: loc.emailOrUsername,
               labelStyle: const TextStyle(color: Colors.white70),
               prefixIcon: const Icon(
                 Icons.person_outline,
                 color: Color(0xFF00CED1),
               ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withOpacity(0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
             ),
             validator: (value) {
-              if (value == null || value.isEmpty) {
-                return localization.enterEmailUsername;
-              }
-              if (value.length < 3) {
-                return localization.validEmailUsername;
-              }
+              if (value == null || value.isEmpty) return loc.enterEmailUsername;
+              if (value.length < 3) return loc.validEmailUsername;
               return null;
             },
           ),
@@ -159,8 +245,9 @@ class _LoginFormState extends State<LoginForm> {
             controller: _passwordController,
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
+            onChanged: (_) => _clearError(), // 🌟 Clear error on type
             decoration: InputDecoration(
-              labelText: localization.password,
+              labelText: loc.password,
               labelStyle: const TextStyle(color: Colors.white70),
               prefixIcon: const Icon(
                 Icons.lock_outline,
@@ -168,23 +255,23 @@ class _LoginFormState extends State<LoginForm> {
               ),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                  color: Colors.white70,
+                  _obscurePassword
+                      ? Icons.visibility_off_outlined
+                      : Icons.visibility_outlined,
+                  color: Colors.white54,
                 ),
                 onPressed:
                     () => setState(() => _obscurePassword = !_obscurePassword),
               ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withOpacity(0.05),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
               ),
             ),
             validator: (value) {
-              if (value == null || value.isEmpty) {
-                return localization.enterPassword;
-              }
+              if (value == null || value.isEmpty) return loc.enterPassword;
               return null;
             },
           ),
@@ -203,11 +290,27 @@ class _LoginFormState extends State<LoginForm> {
                 );
               },
               child: Text(
-                localization.forgotPassword,
-                style: const TextStyle(color: Color(0xFF00CED1), fontSize: 13),
+                loc.forgotPassword,
+                style: const TextStyle(
+                  color: Color(0xFF00CED1),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ),
+
+          // 🌟 INLINE ERROR BANNER
+          AnimatedCrossFade(
+            firstChild: const SizedBox.shrink(),
+            secondChild: _buildErrorBanner(),
+            crossFadeState:
+                _formError == null
+                    ? CrossFadeState.showFirst
+                    : CrossFadeState.showSecond,
+            duration: const Duration(milliseconds: 300),
+          ),
+
           const SizedBox(height: 16),
 
           // Login Button
@@ -220,7 +323,7 @@ class _LoginFormState extends State<LoginForm> {
                 borderRadius: BorderRadius.circular(12),
               ),
               elevation: 8,
-              shadowColor: const Color(0xFF00CED1).withOpacity(0.5),
+              shadowColor: const Color(0xFF00CED1).withOpacity(0.3),
             ),
             child:
                 _isLoading
@@ -233,13 +336,71 @@ class _LoginFormState extends State<LoginForm> {
                       ),
                     )
                     : Text(
-                      localization.login,
-                      style: TextStyle(
+                      loc.login,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // 🌟 Beautiful Glassmorphic Error Banner Widget
+  Widget _buildErrorBanner() {
+    if (_formError == null) return const SizedBox.shrink();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8, top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.redAccent.withOpacity(0.15),
+            Colors.red.withOpacity(0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.redAccent.withOpacity(0.4), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.redAccent.withOpacity(0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: Colors.redAccent.withOpacity(0.2),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.error_outline,
+              color: Colors.redAccent,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _formError!,
+              style: const TextStyle(
+                color:
+                    Colors
+                        .white, // Clean white text is easier to read on dark red bg than pure red text
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                height: 1.4,
+              ),
+            ),
           ),
         ],
       ),
