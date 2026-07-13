@@ -48,8 +48,10 @@ class ApiService {
       return {
         'success': isHttpSuccess && isApiSuccess,
         'statusCode': response.statusCode,
+        'apiStatusCode': apiStatusCode,
         'data': data,
-        'message': data['message'] ?? 'Unknown error',
+        'message': errorMessage,
+        'error': errorMessage,
       };
     } catch (e) {
       print('❌ Network error in _post: $e');
@@ -59,6 +61,7 @@ class ApiService {
         'apiStatusCode': null,
         'data': null,
         'message': 'Network error: ${e.toString()}',
+        'error': 'Network error: ${e.toString()}',
       };
     }
   }
@@ -114,7 +117,7 @@ class ApiService {
     required String password,
     String? referee,
   }) {
-    final body = {'username': username, 'email': email, 'password': password};
+    final body = {'user_name': username, 'email': email, 'password': password};
 
     if (referee != null && referee.isNotEmpty) {
       body['referee'] = referee;
