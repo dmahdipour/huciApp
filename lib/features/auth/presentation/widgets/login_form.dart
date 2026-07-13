@@ -52,11 +52,17 @@ class _LoginFormState extends State<LoginForm> {
     if (!mounted) return;
 
     if (response['success']) {
-      final userData = response['data'];
+      final raw = response['data'];
+      final userData =
+          (raw is Map && raw.containsKey('data')) ? raw['data'] : raw;
       if (userData != null) {
         final user = UserModel.fromJson(userData);
         final userProvider = context.read<UserProvider>();
         await userProvider.updateUser(user);
+
+        // Reset welcome overlay so it shows on each new login
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('show_welcome_overlay', true);
 
         if (mounted) {
           Navigator.of(context).pushAndRemoveUntil(

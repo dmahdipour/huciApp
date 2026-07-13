@@ -53,7 +53,7 @@ class AppLocalizations {
   String get joinCipher => switch (language) {
     AppLanguage.en => 'Join the Cipher',
     AppLanguage.fr => 'Rejoignez le Cipher',
-    AppLanguage.fa => 'به رمز بپیوندید',
+    AppLanguage.fa => 'به Cipher بپیوندید',
   };
 
   String get loginContinue => switch (language) {
