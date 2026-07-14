@@ -15,6 +15,9 @@ import 'basic_principles_screen.dart';
 import 'incomes.dart';
 import 'friends_screen.dart';
 import 'info_screen.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/network/api_service.dart';
+import '../../../../core/providers/user_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,6 +41,23 @@ class _HomeScreenState extends State<HomeScreen> {
     final prefs = await SharedPreferences.getInstance(); // fetched once
     _applyLanguage(prefs);
     _checkAndShowWelcome(prefs);
+    _fetchInitialUnreadCount();
+  }
+
+  Future<void> _fetchInitialUnreadCount() async {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+
+    if (!userProvider.isLoggedIn) return;
+
+    final userId = userProvider.userId.toString();
+    final response = await ApiService.instance.getUnreadMessageCount(
+      userId: userId,
+    );
+
+    if (response.success && response.data != null) {
+      final count = response.data!['message_count'] ?? 0;
+      await userProvider.updateNotificationCount(count);
+    }
   }
 
   void _applyLanguage(SharedPreferences prefs) {

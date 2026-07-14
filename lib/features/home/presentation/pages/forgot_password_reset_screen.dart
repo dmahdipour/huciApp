@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 
@@ -32,25 +31,14 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
   bool _obscureConfirmPassword = true;
   bool _canResend = false;
   int _resendTimer = 60;
-  late AppLanguage _currentLanguage;
 
   @override
   void initState() {
     super.initState();
-    _currentLanguage = widget.language;
-    _loadLanguage();
     _startResendTimer();
   }
 
-  Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final langCode = prefs.getString('app_language') ?? _currentLanguage.code;
-    if (mounted) {
-      setState(() => _currentLanguage = AppLanguageExtension.fromCode(langCode));
-    }
-  }
-
-  AppLocalizations get loc => AppLocalizations(_currentLanguage);
+  AppLocalizations get loc => AppLocalizations(widget.language);
 
   void _startResendTimer() {
     Future.delayed(const Duration(seconds: 1), () {

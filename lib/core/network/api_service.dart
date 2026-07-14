@@ -78,7 +78,7 @@ class ApiService {
     }
   }
 
-  Future<ApiResponse<Map<String, dynamic>>> _post(
+  Future<ApiResponse<Map<String, dynamic>>> post(
     String endpoint,
     Map<String, dynamic> body,
   ) => _request(method: 'POST', endpoint: endpoint, body: body);
@@ -96,7 +96,7 @@ class ApiService {
     required String password,
     String? referee,
   }) {
-    return _post('/member/signup', {
+    return post('/member/signup', {
       'user_name': username,
       'email': email,
       'password': password,
@@ -108,7 +108,7 @@ class ApiService {
     required String email,
     required String confirmCode,
   }) {
-    return _post('/member/confirm_email', {
+    return post('/member/confirm_email', {
       'email': email,
       'confirm_code': confirmCode,
     });
@@ -117,13 +117,13 @@ class ApiService {
   Future<ApiResponse<Map<String, dynamic>>> resendConfirmEmail({
     required String email,
   }) {
-    return _post('/member/resend_confirm_email', {'email': email});
+    return post('/member/resend_confirm_email', {'email': email});
   }
 
   Future<ApiResponse<Map<String, dynamic>>> forgetPassword({
     required String email,
   }) {
-    return _post('/member/forget_password', {'email': email});
+    return post('/member/forget_password', {'email': email});
   }
 
   Future<ApiResponse<Map<String, dynamic>>> changePassword({
@@ -131,7 +131,7 @@ class ApiService {
     required String newPassword,
     required String confirmCode,
   }) {
-    return _post('/member/change_password', {
+    return post('/member/change_password', {
       'email': email,
       'password': newPassword,
       'confirm_code': confirmCode,
@@ -151,7 +151,7 @@ class ApiService {
       body['email'] = email;
       body['login_type'] = 'email';
     }
-    return _post('/member/login', body);
+    return post('/member/login', body);
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -161,10 +161,32 @@ class ApiService {
   Future<ApiResponse<Map<String, dynamic>>> getReferrals({
     required String userId,
   }) {
-    return _post('/member/referals', {'id': userId});
+    return post('/member/referals', {'id': userId});
   }
 
   Future<ApiResponse<Map<String, dynamic>>> getScore({required String userId}) {
-    return _post('/member/get_score', {'id': userId});
+    return post('/member/get_score', {'id': userId});
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // MESSAGE APIs
+  // ────────────────────────────────────────────────────────────
+
+  Future<ApiResponse<Map<String, dynamic>>> getMessages({
+    required String userId,
+  }) {
+    return post('/message', {'id': userId});
+  }
+
+  Future<ApiResponse<Map<String, dynamic>>> markMessageAsRead({
+    required String messageId,
+  }) {
+    return post('/message/mark_as_read', {'message_id': messageId});
+  }
+
+  Future<ApiResponse<Map<String, dynamic>>> getUnreadMessageCount({
+    required String userId,
+  }) {
+    return post('/message/unread_message_count', {'id': userId});
   }
 }

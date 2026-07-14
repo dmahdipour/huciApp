@@ -430,6 +430,39 @@ class AppLocalizations {
     AppLanguage.fr => 'Code de vérification renvoyé !',
     AppLanguage.fa => 'کد تأیید مجدداً ارسال شد!',
   };
+
+  // Add these getters to AppLocalizations class
+
+  String get messages => switch (language) {
+    AppLanguage.en => 'Messages',
+    AppLanguage.fr => 'Messages',
+    AppLanguage.fa => 'پیام‌ها',
+  };
+
+  String get noMessages => switch (language) {
+    AppLanguage.en => 'No messages yet',
+    AppLanguage.fr => 'Aucun message pour le moment',
+    AppLanguage.fa => 'هنوز پیامی ندارید',
+  };
+
+  String get noMessagesSubtitle => switch (language) {
+    AppLanguage.en => 'When you receive messages, they will appear here',
+    AppLanguage.fr =>
+      'Lorsque vous recevrez des messages, ils apparaîtront ici',
+    AppLanguage.fa => 'وقتی پیامی دریافت کنید، اینجا نمایش داده می‌شود',
+  };
+
+  String get markAsRead => switch (language) {
+    AppLanguage.en => 'Mark as read',
+    AppLanguage.fr => 'Marquer comme lu',
+    AppLanguage.fa => 'علامت‌گذاری به عنوان خوانده شده',
+  };
+
+  String get unreadMessages => switch (language) {
+    AppLanguage.en => 'Unread messages',
+    AppLanguage.fr => 'Messages non lus',
+    AppLanguage.fa => 'پیام‌های خوانده نشده',
+  };
 }
 
 // ─── EXISTING GUIDE TEXTS ───
