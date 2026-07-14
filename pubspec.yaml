@@ -74,12 +74,12 @@ flutter:
     - assets/Apis/
     - assets/Pages/
     - assets/Zodiac/
-    - assets/Pages/Game Guides/Game Guide English/Game Guide English.jpeg
-    - assets/Pages/Game Guides/Game Guide French/Game Guide French.jpeg
-    - assets/Pages/Game Guides/Game Guide Persian/Game Guide Persian.jpeg
+    - assets/img/Game Guide English.jpeg
+    - assets/img/Game Guide French.jpeg
+    - assets/img/Game Guide Persian.jpeg
     - assets/logo.png
-    - assets/Pages/basicprinciple/basicprinciple.jpg
-    - assets/Pages/incomes/incomes.jpg
+    - assets/img/basicprinciple.jpg
+    - assets/img/incomes.jpg
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

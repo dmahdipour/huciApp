@@ -31,18 +31,22 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadLanguage();
+    _init();
   }
 
-  Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance(); // fetched once
+    _applyLanguage(prefs);
+    _checkAndShowWelcome(prefs);
+  }
+
+  void _applyLanguage(SharedPreferences prefs) {
     final code = prefs.getString('app_language') ?? 'en';
+    if (!mounted) return;
     setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
-    _checkAndShowWelcome();
   }
 
-  Future<void> _checkAndShowWelcome() async {
-    final prefs = await SharedPreferences.getInstance();
+  void _checkAndShowWelcome(SharedPreferences prefs) {
     final showWelcome = prefs.getBool('show_welcome_overlay') ?? true;
     if (showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -55,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder:
           (context) => WelcomeOverlay(
             language: _currentLanguage,

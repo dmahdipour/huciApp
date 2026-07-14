@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import '../../../../core/api/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_service.dart';
 import 'forgot_password_reset_screen.dart';
 
 class ForgotPasswordEmailScreen extends StatefulWidget {
-  const ForgotPasswordEmailScreen({super.key});
+  final AppLanguage language;
+  const ForgotPasswordEmailScreen({super.key, this.language = AppLanguage.en});
 
   @override
   State<ForgotPasswordEmailScreen> createState() =>
@@ -14,12 +17,29 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
+  late AppLanguage _currentLanguage;
+
+  @override
+  void initState() {
+    super.initState();
+    _currentLanguage = widget.language;
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final langCode = prefs.getString('app_language') ?? _currentLanguage.code;
+    if (mounted) {
+      setState(() => _currentLanguage = AppLanguageExtension.fromCode(langCode));
+    }
+  }
+
+  AppLocalizations get loc => AppLocalizations(_currentLanguage);
 
   bool _isValidEmail(String email) {
-    final emailRegex = RegExp(
+    return RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-    );
-    return emailRegex.hasMatch(email);
+    ).hasMatch(email);
   }
 
   Future<void> _sendCode() async {
@@ -27,31 +47,27 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
 
     setState(() => _isLoading = true);
 
-    final response = await ApiService.forgetPassword(
+    final response = await ApiService.instance.forgetPassword(
       email: _emailController.text.trim(),
     );
 
-    if (response['success']) {
-      if (mounted) {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder:
-                (context) => ForgotPasswordResetScreen(
-                  email: _emailController.text.trim(),
-                ),
-          ),
-        );
-      }
+    if (!mounted) return;
+
+    if (response.success) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) => ForgotPasswordResetScreen(
+                email: _emailController.text.trim(),
+                language: _currentLanguage,
+              ),
+        ),
+      );
     } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(response['message'] ?? 'Failed to send code'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(response.message), backgroundColor: Colors.red),
+      );
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -93,8 +109,6 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 40),
-
-                  // Icon
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -104,7 +118,7 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF00CED1).withOpacity(0.4),
+                          color: const Color(0xFF00CED1).withValues(alpha: 0.4),
                           blurRadius: 20,
                           spreadRadius: 2,
                         ),
@@ -117,42 +131,38 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                     ),
                   ),
                   const SizedBox(height: 30),
-
-                  const Text(
-                    'Forgot Password?',
-                    style: TextStyle(
+                  Text(
+                    loc.forgotPassword,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 12),
-
                   Text(
-                    'No worries! Enter your email and we\'ll send you a verification code to reset your password.',
+                    loc.forgotPasswordSubtitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 14,
                       height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 40),
-
-                  // Email Input
                   TextFormField(
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: 'Email Address',
+                      labelText: loc.emailAddress,
                       labelStyle: const TextStyle(color: Colors.white70),
                       prefixIcon: const Icon(
                         Icons.email,
                         color: Color(0xFF00CED1),
                       ),
                       filled: true,
-                      fillColor: Colors.white.withOpacity(0.1),
+                      fillColor: Colors.white.withValues(alpha: 0.1),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -160,17 +170,15 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
+                        return loc.enterEmailForReset;
                       }
                       if (!_isValidEmail(value)) {
-                        return 'Please enter a valid email address';
+                        return loc.validEmailForReset;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 30),
-
-                  // Send Code Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -182,7 +190,9 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         elevation: 8,
-                        shadowColor: const Color(0xFF00CED1).withOpacity(0.5),
+                        shadowColor: const Color(
+                          0xFF00CED1,
+                        ).withValues(alpha: 0.5),
                       ),
                       child:
                           _isLoading
@@ -196,9 +206,9 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
                                   ),
                                 ),
                               )
-                              : const Text(
-                                'Send Verification Code',
-                                style: TextStyle(
+                              : Text(
+                                loc.sendVerificationCode,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,

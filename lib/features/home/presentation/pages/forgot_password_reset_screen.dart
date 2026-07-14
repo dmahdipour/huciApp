@@ -1,9 +1,16 @@
 import 'package:flutter/material.dart';
-import '../../../../core/api/api_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_service.dart';
 
 class ForgotPasswordResetScreen extends StatefulWidget {
   final String email;
-  const ForgotPasswordResetScreen({super.key, required this.email});
+  final AppLanguage language;
+  const ForgotPasswordResetScreen({
+    super.key,
+    required this.email,
+    this.language = AppLanguage.en,
+  });
 
   @override
   State<ForgotPasswordResetScreen> createState() =>
@@ -25,12 +32,25 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
   bool _obscureConfirmPassword = true;
   bool _canResend = false;
   int _resendTimer = 60;
+  late AppLanguage _currentLanguage;
 
   @override
   void initState() {
     super.initState();
+    _currentLanguage = widget.language;
+    _loadLanguage();
     _startResendTimer();
   }
+
+  Future<void> _loadLanguage() async {
+    final prefs = await SharedPreferences.getInstance();
+    final langCode = prefs.getString('app_language') ?? _currentLanguage.code;
+    if (mounted) {
+      setState(() => _currentLanguage = AppLanguageExtension.fromCode(langCode));
+    }
+  }
+
+  AppLocalizations get loc => AppLocalizations(_currentLanguage);
 
   void _startResendTimer() {
     Future.delayed(const Duration(seconds: 1), () {
@@ -48,28 +68,25 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
 
     final code = _codeControllers.map((c) => c.text).join();
     if (code.length != 6) {
-      _showError('Please enter the complete 6-digit code');
+      _showError(loc.completeCode);
       return;
     }
 
     setState(() => _isLoading = true);
 
-    final response = await ApiService.changePassword(
+    final response = await ApiService.instance.changePassword(
       email: widget.email,
       newPassword: _passwordController.text,
       confirmCode: code,
     );
 
-    if (response['success']) {
-      _showSuccess(
-        'Password reset successfully! Please login with your new password.',
-      );
-      if (mounted) {
-        // Navigate back to login screen (remove all previous routes)
-        Navigator.of(context).popUntil((route) => route.isFirst);
-      }
+    if (!mounted) return;
+
+    if (response.success) {
+      _showSuccess(loc.passwordResetSuccess);
+      Navigator.of(context).popUntil((route) => route.isFirst);
     } else {
-      _showError(response['message'] ?? 'Failed to reset password');
+      _showError(response.message);
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -80,17 +97,21 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
 
     setState(() => _isLoading = true);
 
-    final response = await ApiService.forgetPassword(email: widget.email);
+    final response = await ApiService.instance.forgetPassword(
+      email: widget.email,
+    );
 
-    if (response['success']) {
-      _showSuccess('Verification code resent!');
+    if (!mounted) return;
+
+    if (response.success) {
+      _showSuccess(loc.verificationCodeResent);
       setState(() {
         _canResend = false;
         _resendTimer = 60;
       });
       _startResendTimer();
     } else {
-      _showError(response['message'] ?? 'Failed to resend code');
+      _showError(response.message);
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -118,8 +139,8 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
 
   @override
   void dispose() {
-    for (var c in _codeControllers) c.dispose();
-    for (var n in _focusNodes) n.dispose();
+    for (final c in _codeControllers) c.dispose();
+    for (final n in _focusNodes) n.dispose();
     _passwordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
@@ -155,8 +176,6 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   const SizedBox(height: 20),
-
-                  // Icon
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
@@ -166,7 +185,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF00CED1).withOpacity(0.4),
+                          color: const Color(0xFF00CED1).withValues(alpha: 0.4),
                           blurRadius: 20,
                           spreadRadius: 2,
                         ),
@@ -179,22 +198,20 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-
-                  const Text(
-                    'Reset Your Password',
-                    style: TextStyle(
+                  Text(
+                    loc.resetYourPassword,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   const SizedBox(height: 12),
-
                   Text(
-                    'Enter the 6-digit code sent to:',
+                    loc.enterCodeSentTo,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.7),
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 14,
                     ),
                   ),
@@ -208,8 +225,6 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     ),
                   ),
                   const SizedBox(height: 28),
-
-                  // 6-digit code input
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(6, (index) {
@@ -230,20 +245,20 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                           decoration: InputDecoration(
                             counterText: '',
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.1),
+                            fillColor: Colors.white.withValues(alpha: 0.1),
                             contentPadding: const EdgeInsets.symmetric(
                               vertical: 14,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
                               borderSide: BorderSide(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -266,12 +281,12 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     }),
                   ),
                   const SizedBox(height: 20),
-
-                  // Resend code button
                   TextButton(
                     onPressed: _canResend && !_isLoading ? _resendCode : null,
                     child: Text(
-                      _canResend ? 'Resend Code' : 'Resend in ${_resendTimer}s',
+                      _canResend
+                          ? loc.resendCode
+                          : '${loc.resendCode} ${_resendTimer}s',
                       style: TextStyle(
                         color:
                             _canResend
@@ -283,14 +298,12 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-
-                  // New Password
                   TextFormField(
                     controller: _passwordController,
                     obscureText: _obscurePassword,
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: 'New Password',
+                      labelText: loc.newPassword,
                       labelStyle: const TextStyle(color: Colors.white70),
                       prefixIcon: const Icon(
                         Icons.lock,
@@ -309,7 +322,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                             ),
                       ),
                       filled: true,
-                      fillColor: Colors.white.withOpacity(0.1),
+                      fillColor: Colors.white.withValues(alpha: 0.1),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -317,23 +330,21 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter a new password';
+                        return loc.enterNewPassword;
                       }
                       if (value.length < 6) {
-                        return 'Password must be at least 6 characters';
+                        return loc.passwordMinLength;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 14),
-
-                  // Confirm Password
                   TextFormField(
                     controller: _confirmPasswordController,
                     obscureText: _obscureConfirmPassword,
                     style: const TextStyle(color: Colors.white),
                     decoration: InputDecoration(
-                      labelText: 'Confirm New Password',
+                      labelText: loc.confirmNewPassword,
                       labelStyle: const TextStyle(color: Colors.white70),
                       prefixIcon: const Icon(
                         Icons.lock_outline,
@@ -354,7 +365,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                             ),
                       ),
                       filled: true,
-                      fillColor: Colors.white.withOpacity(0.1),
+                      fillColor: Colors.white.withValues(alpha: 0.1),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -362,17 +373,15 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                     ),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please confirm your password';
+                        return loc.pleaseConfirmPassword;
                       }
                       if (value != _passwordController.text) {
-                        return 'Passwords do not match';
+                        return loc.passwordsDoNotMatch;
                       }
                       return null;
                     },
                   ),
                   const SizedBox(height: 24),
-
-                  // Reset Button
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
@@ -384,7 +393,9 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         elevation: 8,
-                        shadowColor: const Color(0xFF00CED1).withOpacity(0.5),
+                        shadowColor: const Color(
+                          0xFF00CED1,
+                        ).withValues(alpha: 0.5),
                       ),
                       child:
                           _isLoading
@@ -398,9 +409,9 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                                   ),
                                 ),
                               )
-                              : const Text(
-                                'Reset Password',
-                                style: TextStyle(
+                              : Text(
+                                loc.resetPassword,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
