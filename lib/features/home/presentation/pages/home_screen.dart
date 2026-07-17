@@ -18,6 +18,7 @@ import 'info_screen.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -48,11 +49,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final userProvider = Provider.of<UserProvider>(context, listen: false);
 
     if (!userProvider.isLoggedIn) return;
-
-    final userId = userProvider.userId.toString();
-    final response = await ApiService.instance.getUnreadMessageCount(
-      userId: userId,
-    );
+    final response = await ApiService.instance.getUnreadMessageCount();
 
     if (response.success && response.data != null) {
       final count = response.data!['message_count'] ?? 0;
@@ -141,14 +138,21 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               const PlayButton(),
               const SizedBox(height: 8),
-              const Text(
-                'Score: 0',
-                style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.5,
-                ),
+              Consumer<UserProvider>(
+                builder: (context, userProvider, child) {
+                  final localizations = AppLocalizations(_currentLanguage);
+                  final currentScore = userProvider.score;
+
+                  return Text(
+                    '${localizations.score}: $currentScore',
+                    style: const TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.5,
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               const ActionButtons(),
@@ -179,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     children: [
                       const SizedBox(height: 4),
-                      const TopBar(),
+                      TopBar(language: _currentLanguage),
                       const SizedBox(height: 8),
                       AccountTypeSelector(
                         selectedType: _selectedAccountType,

@@ -27,6 +27,62 @@ class ApiService {
   // Generic HTTP core
   // ─────────────────────────────────────────────────────────────
 
+  // Future<ApiResponse<Map<String, dynamic>>> _request({
+  //   required String method,
+  //   required String endpoint,
+  //   Map<String, dynamic>? body,
+  //   bool unwrapDataField = false,
+  // }) async {
+  //   final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
+  //   try {
+  //     final http.Response raw;
+  //     if (method == 'GET') {
+  //       raw = await http.get(uri, headers: _headers).timeout(_timeout);
+  //     } else {
+  //       raw = await http
+  //           .post(uri, headers: _headers, body: jsonEncode(body ?? {}))
+  //           .timeout(_timeout);
+  //     }
+
+  //     final bool isSuccess = raw.statusCode >= 200 && raw.statusCode < 300;
+
+  //     Map<String, dynamic>? decoded;
+  //     try {
+  //       decoded = jsonDecode(raw.body) as Map<String, dynamic>?;
+  //     } catch (_) {
+  //       decoded = null;
+  //     }
+
+  //     final String message =
+  //         decoded?['message'] as String? ??
+  //         'Unknown error (Status: ${raw.statusCode})';
+
+  //     final dynamic responseData =
+  //         unwrapDataField ? (decoded?['data']) : decoded;
+
+  //     return ApiResponse(
+  //       success: isSuccess,
+  //       statusCode: raw.statusCode,
+  //       data: responseData,
+  //       message: message,
+  //     );
+  //   } on TimeoutException {
+  //     debugPrint('⏱ Timeout: $method $endpoint');
+  //     return const ApiResponse(
+  //       success: false,
+  //       statusCode: 0,
+  //       message: 'Request timed out. Please try again.',
+  //     );
+  //   } catch (e) {
+  //     debugPrint('❌ Network error: $method $endpoint — $e');
+  //     return ApiResponse(
+  //       success: false,
+  //       statusCode: 0,
+  //       message: 'Network error: $e',
+  //     );
+  //   }
+  // }
+
   Future<ApiResponse<Map<String, dynamic>>> _request({
     required String method,
     required String endpoint,
@@ -34,6 +90,15 @@ class ApiService {
     bool unwrapDataField = false,
   }) async {
     final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
+
+    // 🔍 DEBUG: Print headers
+    debugPrint('🔐 AUTH TOKEN: ${_authToken ?? "NULL"}');
+    debugPrint(' HEADERS: $_headers');
+    debugPrint('🚀 API $method: $uri');
+    if (body != null) {
+      debugPrint('📦 Body: ${jsonEncode(body)}');
+    }
+
     try {
       final http.Response raw;
       if (method == 'GET') {
@@ -44,26 +109,34 @@ class ApiService {
             .timeout(_timeout);
       }
 
-      final Map<String, dynamic> decoded =
-          jsonDecode(raw.body) as Map<String, dynamic>;
-      debugPrint('🔍 API $method ($endpoint): $decoded');
+      debugPrint('📥 Response (${raw.statusCode}): ${raw.body}');
 
-      final bool isSuccess = raw.statusCode == 200 || raw.statusCode == 201;
+      final bool isSuccess = raw.statusCode >= 200 && raw.statusCode < 300;
+
+      Map<String, dynamic>? decoded;
+      try {
+        decoded = jsonDecode(raw.body) as Map<String, dynamic>?;
+      } catch (_) {
+        decoded = null;
+      }
+
       final String message =
-          decoded['message'] as String? ??
-          decoded['error'] as String? ??
-          'Unknown error';
-      final dynamic responseData = unwrapDataField ? decoded['data'] : decoded;
+          decoded?['message'] as String? ??
+          decoded?['error'] as String? ??
+          'Unknown error (Status: ${raw.statusCode})';
+
+      final dynamic responseData =
+          unwrapDataField ? (decoded?['data']) : decoded;
 
       return ApiResponse(
         success: isSuccess,
         statusCode: raw.statusCode,
-        data: responseData is Map<String, dynamic> ? responseData : null,
+        data: responseData,
         message: message,
       );
     } on TimeoutException {
-      debugPrint('⏱ Timeout: $method $endpoint');
-      return const ApiResponse(
+      debugPrint(' Timeout: $method $endpoint');
+      return ApiResponse(
         success: false,
         statusCode: 0,
         message: 'Request timed out. Please try again.',
@@ -83,7 +156,7 @@ class ApiService {
     Map<String, dynamic> body,
   ) => _request(method: 'POST', endpoint: endpoint, body: body);
 
-  Future<ApiResponse<Map<String, dynamic>>> _get(String endpoint) =>
+  Future<ApiResponse<Map<String, dynamic>>> get(String endpoint) =>
       _request(method: 'GET', endpoint: endpoint, unwrapDataField: true);
 
   // ─────────────────────────────────────────────────────────────
@@ -158,24 +231,38 @@ class ApiService {
   // USER DATA APIs
   // ─────────────────────────────────────────────────────────────
 
-  Future<ApiResponse<Map<String, dynamic>>> getReferrals({
-    required String userId,
-  }) {
-    return post('/member/referals', {'id': userId});
+  Future<ApiResponse<dynamic>> getReferrals() async {
+    final response = await post('/member/referals', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
   }
 
-  Future<ApiResponse<Map<String, dynamic>>> getScore({required String userId}) {
-    return post('/member/get_score', {'id': userId});
+  Future<ApiResponse<dynamic>> getScore() async {
+    final response = await post('/member/get_score', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
   }
-
   // ─────────────────────────────────────────────────────────────
   // MESSAGE APIs
-  // ────────────────────────────────────────────────────────────
+  // ─────────────────────────────────────────────────────────────
 
-  Future<ApiResponse<Map<String, dynamic>>> getMessages({
-    required String userId,
-  }) {
-    return post('/message', {'id': userId});
+  Future<ApiResponse<dynamic>> getMessages() async {
+    // We call post, then manually extract the inner 'data' array
+    final response = await post('/message', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'], // This extracts the [] list
+      message: response.message,
+    );
   }
 
   Future<ApiResponse<Map<String, dynamic>>> markMessageAsRead({
@@ -184,9 +271,14 @@ class ApiService {
     return post('/message/mark_as_read', {'message_id': messageId});
   }
 
-  Future<ApiResponse<Map<String, dynamic>>> getUnreadMessageCount({
-    required String userId,
-  }) {
-    return post('/message/unread_message_count', {'id': userId});
+  Future<ApiResponse<dynamic>> getUnreadMessageCount() async {
+    // We call post, then manually extract the inner 'data' object
+    final response = await post('/message/unread_message_count', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
   }
 }

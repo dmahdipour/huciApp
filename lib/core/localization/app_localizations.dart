@@ -165,17 +165,34 @@ class AppLocalizations {
     AppLanguage.fa => 'آنلاین',
   };
 
-  String get daysMember => switch (language) {
-    AppLanguage.en => '$_daysMemberDays days member',
-    AppLanguage.fr => 'Membre depuis $_daysMemberDays jours',
-    AppLanguage.fa => '$_daysMemberDays روز عضو',
-  };
+  static const _monthNames = [
+    '',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
 
-  int _daysMemberDays = 0;
+  // String memberSinceDate(DateTime? date) {
+  //   if (date == null) return '';
 
-  void setDaysMember(int days) {
-    _daysMemberDays = days;
-  }
+  //   // Using a simple format for now. Can be expanded with intl package if needed.
+  //   final formattedDate =
+  //       "${date.day} ${AppLocalizations._monthNames[date.month]} ${date.year}";
+  //   return switch (language) {
+  //     AppLanguage.en => 'Member since $formattedDate',
+  //     AppLanguage.fr => 'Membre depuis le $formattedDate',
+  //     AppLanguage.fa => 'عضویت از $formattedDate',
+  //   };
+  // }
 
   // ─── ERROR MESSAGES ───
 
@@ -462,6 +479,45 @@ class AppLocalizations {
     AppLanguage.en => 'Unread messages',
     AppLanguage.fr => 'Messages non lus',
     AppLanguage.fa => 'پیام‌های خوانده نشده',
+  };
+
+  String memberSinceDate(DateTime? date) {
+    if (date == null) {
+      return switch (language) {
+        AppLanguage.en => 'Member since recently',
+        AppLanguage.fr => 'Membre depuis récemment',
+        AppLanguage.fa => 'عضو از اخیراً',
+      };
+    }
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final dateStr = '${date.day} ${months[date.month - 1]} ${date.year}';
+
+    return switch (language) {
+      AppLanguage.en => 'Member since $dateStr',
+      AppLanguage.fr => 'Membre depuis le $dateStr',
+      AppLanguage.fa => 'عضو از $dateStr',
+    };
+  }
+
+  String get score => switch (language) {
+    AppLanguage.en => 'Score',
+    AppLanguage.fr => 'Score',
+    AppLanguage.fa => 'امتیاز',
   };
 }
 

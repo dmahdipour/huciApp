@@ -50,14 +50,20 @@ class _LoginFormState extends State<LoginForm> {
 
     if (response.success) {
       final raw = response.data;
-      final userData =
-          (raw != null && raw.containsKey('data'))
-              ? raw['data'] as Map<String, dynamic>?
-              : raw;
 
-      if (userData != null) {
-        final user = UserModel.fromJson(userData);
+      final String? authToken = raw?['token'] as String?;
+
+      final Map<String, dynamic>? userData =
+          raw?['data'] as Map<String, dynamic>?;
+
+      if (authToken != null && userData != null) {
         final userProvider = context.read<UserProvider>();
+
+        // 1. Save the auth token (this saves to SharedPreferences AND ApiService headers)
+        await userProvider.setAuthToken(authToken);
+
+        // 2. Parse and save the user data
+        final user = UserModel.fromJson(userData);
         await userProvider.updateUser(user);
 
         final prefs = await SharedPreferences.getInstance();
@@ -69,6 +75,11 @@ class _LoginFormState extends State<LoginForm> {
             (route) => false,
           );
         }
+      } else {
+        setState(() {
+          _isLoading = false;
+          _formError = '❌ Invalid login response from server';
+        });
       }
     } else {
       setState(() => _isLoading = false);
@@ -278,9 +289,10 @@ class _LoginFormState extends State<LoginForm> {
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => ForgotPasswordEmailScreen(
-                        language: widget.language,
-                      ),
+                      builder:
+                          (context) => ForgotPasswordEmailScreen(
+                            language: widget.language,
+                          ),
                     ),
                   ),
               child: Text(

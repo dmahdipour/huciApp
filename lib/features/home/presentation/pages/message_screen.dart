@@ -6,6 +6,7 @@ import '../../../../core/models/message_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../widgets/message_card.dart';
+import '../pages/message_detail_screen.dart';
 
 class MessagesScreen extends StatefulWidget {
   final AppLanguage language;
@@ -36,11 +37,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     });
 
     try {
-      final userProvider = Provider.of<UserProvider>(context, listen: false);
-
-      final userId = userProvider.userId.toString();
-
-      final response = await ApiService.instance.getMessages(userId: userId);
+      final response = await ApiService.instance.getMessages();
 
       if (!mounted) return;
 
@@ -80,20 +77,32 @@ class _MessagesScreenState extends State<MessagesScreen> {
   }
 
   Future<void> _updateUnreadCount() async {
-    final userProvider = Provider.of<UserProvider>(context, listen: false);
-    final userId = userProvider.userId.toString();
-
-    final response = await ApiService.instance.getUnreadMessageCount(
-      userId: userId,
-    );
+    final response = await ApiService.instance.getUnreadMessageCount();
 
     if (response.success && response.data != null && mounted) {
       final count = response.data!['message_count'] ?? 0;
+      final userProvider = Provider.of<UserProvider>(context, listen: false);
       await userProvider.updateNotificationCount(count);
     }
   }
 
   Future<void> _markAsRead(int messageId) async {
+    // Find the message
+    final message = _messages.firstWhere((m) => m.id == messageId);
+
+    // Navigate to detail screen
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder:
+            (context) => MessageDetailScreen(
+              message: message,
+              language: widget.language,
+            ),
+      ),
+    );
+
+    // Mark as read when returning from detail screen
     try {
       final response = await ApiService.instance.markMessageAsRead(
         messageId: messageId.toString(),
@@ -106,6 +115,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             _messages[index] = MessageModel(
               id: _messages[index].id,
               sender: _messages[index].sender,
+              subject: _messages[index].subject,
               content: _messages[index].content,
               createdAt: _messages[index].createdAt,
               isRead: true,
@@ -132,9 +142,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            localizations.markAsRead,
-          ), // Updated to use provided key
+          content: Text(localizations.markAsRead),
           backgroundColor: Colors.green,
         ),
       );
@@ -163,7 +171,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
             TextButton(
               onPressed: _markAllAsRead,
               child: Text(
-                localizations.markAsRead, // Updated to use provided key
+                localizations.markAsRead,
                 style: const TextStyle(color: Color(0xFF00CED1), fontSize: 13),
               ),
             ),
@@ -265,25 +273,13 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ),
           const SizedBox(height: 24),
           Text(
-            localizations.noMessages, // Uses provided key
+            localizations.noMessages,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 8),
-          // Padding(
-          //   padding: const EdgeInsets.symmetric(horizontal: 32),
-          //   child: Text(
-          //     localizations.noMessagesSubtitle, // Uses provided key
-          //     textAlign: TextAlign.center,
-          //     style: TextStyle(
-          //       color: Colors.white.withOpacity(0.6),
-          //       fontSize: 14,
-          //     ),
-          //   ),
-          // ),
         ],
       ),
     );

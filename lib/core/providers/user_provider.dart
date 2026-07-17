@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../models/user_model.dart';
+import '../network/api_service.dart';
 
 class UserProvider extends ChangeNotifier {
   UserModel? _currentUser;
@@ -18,13 +19,47 @@ class UserProvider extends ChangeNotifier {
   int get score => _currentUser?.score ?? 0;
   String get displayName => _currentUser?.displayName ?? 'User';
   String get memberType => _currentUser?.memberType ?? 'Public';
+  DateTime? get registerDateTime => _currentUser?.registerDate;
   int get daysSinceRegistration => _currentUser?.daysSinceRegistration ?? 0;
   int get notificationCount => _currentUser?.notificationCount ?? 0;
   String get email => _currentUser?.email ?? '';
   int get userId => _currentUser?.id ?? 0;
 
+  // Future<void> loadUserFromPrefs() async {
+  //   if (_isInitialized) return;
+
+  //   _isLoading = true;
+  //   notifyListeners();
+
+  //   try {
+  //     final prefs = await SharedPreferences.getInstance();
+  //     final userData = prefs.getString('user_data');
+  //     final authToken = prefs.getString('auth_token');
+
+  //     if (authToken != null) {
+  //       ApiService.instance.setAuthToken(authToken);
+  //     }
+
+  //     if (userData != null) {
+  //       final Map<String, dynamic> jsonMap = jsonDecode(userData);
+  //       _currentUser = UserModel.fromJson(jsonMap);
+  //     } else {
+  //       _currentUser = null;
+  //     }
+
+  //     _isInitialized = true;
+  //   } catch (e) {
+  //     print('❌ Error loading user from prefs: $e');
+  //     _currentUser = null;
+  //     _isInitialized = true;
+  //   } finally {
+  //     _isLoading = false;
+  //     notifyListeners();
+  //   }
+  // }
+
   Future<void> loadUserFromPrefs() async {
-    if (_isInitialized) return; // Prevent multiple loads
+    if (_isInitialized) return;
 
     _isLoading = true;
     notifyListeners();
@@ -32,17 +67,25 @@ class UserProvider extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final userData = prefs.getString('user_data');
+      final authToken = prefs.getString('auth_token');
+
+      debugPrint('🔍 Loading from prefs...');
+      debugPrint('🎫 Auth token from prefs: $authToken');
+
+      if (authToken != null) {
+        ApiService.instance.setAuthToken(authToken);
+        debugPrint('✅ Token restored to ApiService');
+      }
 
       if (userData != null) {
         final Map<String, dynamic> jsonMap = jsonDecode(userData);
         _currentUser = UserModel.fromJson(jsonMap);
-      } else {
-        _currentUser = null;
+        debugPrint('👤 User loaded: ${_currentUser?.displayName}');
       }
 
       _isInitialized = true;
     } catch (e) {
-      print('❌ Error loading user from prefs: $e');
+      debugPrint('❌ Error loading user from prefs: $e');
       _currentUser = null;
       _isInitialized = true;
     } finally {
@@ -55,6 +98,12 @@ class UserProvider extends ChangeNotifier {
     _currentUser = user;
     await _saveToPrefs();
     notifyListeners();
+  }
+
+  Future<void> setAuthToken(String token) async {
+    ApiService.instance.setAuthToken(token);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('auth_token', token);
   }
 
   Future<void> updateToken(int newToken) async {
@@ -86,6 +135,7 @@ class UserProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('user_data');
     await prefs.remove('is_logged_in');
+    await prefs.remove('auth_token');
     notifyListeners();
   }
 

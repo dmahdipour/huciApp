@@ -66,10 +66,7 @@ class ProfileBottomSheet extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
         ),
-        border: Border.all(
-          color: Colors.white.withOpacity(0.2),
-          width: 2,
-        ),
+        border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
       ),
       child: Center(
         child: Text(
@@ -103,9 +100,7 @@ class ProfileBottomSheet extends StatelessWidget {
       decoration: BoxDecoration(
         color: _getMemberTypeColor(userProvider.memberType).withOpacity(0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: _getMemberTypeColor(userProvider.memberType),
-        ),
+        border: Border.all(color: _getMemberTypeColor(userProvider.memberType)),
       ),
       child: Text(
         userProvider.memberType,
@@ -118,18 +113,54 @@ class ProfileBottomSheet extends StatelessWidget {
     );
   }
 
+  // Widget _buildJoinDate(UserProvider userProvider) {
+  //   return Row(
+  //     mainAxisAlignment: MainAxisAlignment.center,
+  //     children: [
+  //       const Icon(Icons.calendar_today, size: 12, color: Colors.white60),
+  //       const SizedBox(width: 4),
+  //       Text(
+  //         'Joined ${userProvider.daysSinceRegistration} days ago',
+  //         style: const TextStyle(color: Colors.white60, fontSize: 12),
+  //       ),
+  //     ],
+  //   );
+  // }
+
   Widget _buildJoinDate(UserProvider userProvider) {
+    final registerDate = userProvider.registerDateTime;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(Icons.calendar_today, size: 12, color: Colors.white60),
         const SizedBox(width: 4),
         Text(
-          'Joined ${userProvider.daysSinceRegistration} days ago',
+          registerDate != null
+              ? 'Joined ${_formatDate(registerDate)}'
+              : 'Recently joined',
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
       ],
     );
+  }
+
+  String _formatDate(DateTime date) {
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   Color _getMemberTypeColor(String memberType) {
