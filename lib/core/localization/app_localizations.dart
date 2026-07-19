@@ -165,17 +165,34 @@ class AppLocalizations {
     AppLanguage.fa => 'آنلاین',
   };
 
-  String get daysMember => switch (language) {
-    AppLanguage.en => '$_daysMemberDays days member',
-    AppLanguage.fr => 'Membre depuis $_daysMemberDays jours',
-    AppLanguage.fa => '$_daysMemberDays روز عضو',
-  };
+  static const _monthNames = [
+    '',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
 
-  int _daysMemberDays = 0;
+  // String memberSinceDate(DateTime? date) {
+  //   if (date == null) return '';
 
-  void setDaysMember(int days) {
-    _daysMemberDays = days;
-  }
+  //   // Using a simple format for now. Can be expanded with intl package if needed.
+  //   final formattedDate =
+  //       "${date.day} ${AppLocalizations._monthNames[date.month]} ${date.year}";
+  //   return switch (language) {
+  //     AppLanguage.en => 'Member since $formattedDate',
+  //     AppLanguage.fr => 'Membre depuis le $formattedDate',
+  //     AppLanguage.fa => 'عضویت از $formattedDate',
+  //   };
+  // }
 
   // ─── ERROR MESSAGES ───
 
@@ -315,6 +332,192 @@ class AppLocalizations {
     AppLanguage.en => 'Enter Code',
     AppLanguage.fr => 'Entrer le code',
     AppLanguage.fa => 'ورود کد',
+  };
+
+  String get sendVerificationCode => switch (language) {
+    // Add this key
+    AppLanguage.en => 'Send Verification Code',
+    AppLanguage.fr => 'Envoyer le code de vérification',
+    AppLanguage.fa => 'ارسال کد تأیید',
+  };
+
+  String get forgotPasswordSubtitle => switch (language) {
+    // Optional: specific subtitle
+    AppLanguage.en =>
+      'No worries! Enter your email and we\'ll send you a verification code to reset your password.',
+    AppLanguage.fr =>
+      'Pas de soucis ! Entrez votre email et nous vous enverrons un code de vérification pour réinitialiser votre mot de passe.',
+    AppLanguage.fa =>
+      'نگران نباشید! ایمیل خود را وارد کنید و ما یک کد تأیید برای بازنشانی رمز عبورتان ارسال می‌کنیم.',
+  };
+
+  String get emailAddress => switch (language) {
+    // Optional: specific label
+    AppLanguage.en => 'Email Address',
+    AppLanguage.fr => 'Adresse Email',
+    AppLanguage.fa => 'آدرس ایمیل',
+  };
+
+  String get enterEmailForReset => switch (language) {
+    // Optional: specific validator
+    AppLanguage.en => 'Please enter your email address',
+    AppLanguage.fr => 'Veuillez entrer votre adresse email',
+    AppLanguage.fa => 'لطفاً آدرس ایمیل خود را وارد کنید',
+  };
+
+  String get validEmailForReset => switch (language) {
+    AppLanguage.en => 'Please enter a valid email address',
+    AppLanguage.fr => 'Veuillez entrer une adresse email valide',
+    AppLanguage.fa => 'لطفاً یک آدرس ایمیل معتبر وارد کنید',
+  };
+
+  // ─── RESET PASSWORD TRANSLATIONS ───
+
+  String get resetYourPassword => switch (language) {
+    AppLanguage.en => 'Reset Your Password',
+    AppLanguage.fr => 'Réinitialisez votre mot de passe',
+    AppLanguage.fa => 'رمز عبور خود را بازنشانی کنید',
+  };
+
+  String get enterCodeSentTo => switch (language) {
+    AppLanguage.en => 'Enter the 6-digit code sent to:',
+    AppLanguage.fr => 'Entrez le code à 6 chiffres envoyé à :',
+    AppLanguage.fa => 'کد ۶ رقمی ارسال شده به را وارد کنید:',
+  };
+
+  String get resendInSeconds => switch (language) {
+    AppLanguage.en => 'Resend in ${_resendTimerValue}s',
+    AppLanguage.fr => 'Renvoyer dans ${_resendTimerValue}s',
+    AppLanguage.fa => 'ارسال مجدد در ${_resendTimerValue} ثانیه',
+  };
+
+  int _resendTimerValue = 60;
+
+  void setResendTimer(int seconds) {
+    _resendTimerValue = seconds;
+  }
+
+  String get newPassword => switch (language) {
+    AppLanguage.en => 'New Password',
+    AppLanguage.fr => 'Nouveau mot de passe',
+    AppLanguage.fa => 'رمز عبور جدید',
+  };
+
+  String get enterNewPassword => switch (language) {
+    AppLanguage.en => 'Please enter a new password',
+    AppLanguage.fr => 'Veuillez entrer un nouveau mot de passe',
+    AppLanguage.fa => 'لطفاً رمز عبور جدید را وارد کنید',
+  };
+
+  String get confirmNewPassword => switch (language) {
+    AppLanguage.en => 'Confirm New Password',
+    AppLanguage.fr => 'Confirmer le nouveau mot de passe',
+    AppLanguage.fa => 'تأیید رمز عبور جدید',
+  };
+
+  String get pleaseConfirmPassword => switch (language) {
+    AppLanguage.en => 'Please confirm your password',
+    AppLanguage.fr => 'Veuillez confirmer votre mot de passe',
+    AppLanguage.fa => 'لطفاً رمز عبور خود را تأیید کنید',
+  };
+
+  String get passwordsDoNotMatch => switch (language) {
+    AppLanguage.en => 'Passwords do not match',
+    AppLanguage.fr => 'Les mots de passe ne correspondent pas',
+    AppLanguage.fa => 'رمزهای عبور مطابقت ندارند',
+  };
+
+  String get resetPassword => switch (language) {
+    AppLanguage.en => 'Reset Password',
+    AppLanguage.fr => 'Réinitialiser le mot de passe',
+    AppLanguage.fa => 'بازنشانی رمز عبور',
+  };
+
+  String get passwordResetSuccess => switch (language) {
+    AppLanguage.en =>
+      'Password reset successfully! Please login with your new password.',
+    AppLanguage.fr =>
+      'Mot de passe réinitialisé avec succès ! Veuillez vous connecter avec votre nouveau mot de passe.',
+    AppLanguage.fa =>
+      'رمز عبور با موفقیت بازنشانی شد! لطفاً با رمز عبور جدید خود وارد شوید.',
+  };
+
+  String get verificationCodeResent => switch (language) {
+    AppLanguage.en => 'Verification code resent!',
+    AppLanguage.fr => 'Code de vérification renvoyé !',
+    AppLanguage.fa => 'کد تأیید مجدداً ارسال شد!',
+  };
+
+  // Add these getters to AppLocalizations class
+
+  String get messages => switch (language) {
+    AppLanguage.en => 'Messages',
+    AppLanguage.fr => 'Messages',
+    AppLanguage.fa => 'پیام‌ها',
+  };
+
+  String get noMessages => switch (language) {
+    AppLanguage.en => 'No messages yet',
+    AppLanguage.fr => 'Aucun message pour le moment',
+    AppLanguage.fa => 'هنوز پیامی ندارید',
+  };
+
+  String get noMessagesSubtitle => switch (language) {
+    AppLanguage.en => 'When you receive messages, they will appear here',
+    AppLanguage.fr =>
+      'Lorsque vous recevrez des messages, ils apparaîtront ici',
+    AppLanguage.fa => 'وقتی پیامی دریافت کنید، اینجا نمایش داده می‌شود',
+  };
+
+  String get markAsRead => switch (language) {
+    AppLanguage.en => 'Mark as read',
+    AppLanguage.fr => 'Marquer comme lu',
+    AppLanguage.fa => 'علامت‌گذاری به عنوان خوانده شده',
+  };
+
+  String get unreadMessages => switch (language) {
+    AppLanguage.en => 'Unread messages',
+    AppLanguage.fr => 'Messages non lus',
+    AppLanguage.fa => 'پیام‌های خوانده نشده',
+  };
+
+  String memberSinceDate(DateTime? date) {
+    if (date == null) {
+      return switch (language) {
+        AppLanguage.en => 'Member since recently',
+        AppLanguage.fr => 'Membre depuis récemment',
+        AppLanguage.fa => 'عضو از اخیراً',
+      };
+    }
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final dateStr = '${date.day} ${months[date.month - 1]} ${date.year}';
+
+    return switch (language) {
+      AppLanguage.en => 'Member since $dateStr',
+      AppLanguage.fr => 'Membre depuis le $dateStr',
+      AppLanguage.fa => 'عضو از $dateStr',
+    };
+  }
+
+  String get score => switch (language) {
+    AppLanguage.en => 'Score',
+    AppLanguage.fr => 'Score',
+    AppLanguage.fa => 'امتیاز',
   };
 }
 

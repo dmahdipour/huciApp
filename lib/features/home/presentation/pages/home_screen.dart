@@ -15,6 +15,10 @@ import 'basic_principles_screen.dart';
 import 'incomes.dart';
 import 'friends_screen.dart';
 import 'info_screen.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/network/api_service.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -31,18 +35,35 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _loadLanguage();
+    _init();
   }
 
-  Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
+  Future<void> _init() async {
+    final prefs = await SharedPreferences.getInstance(); // fetched once
+    _applyLanguage(prefs);
+    _checkAndShowWelcome(prefs);
+    _fetchInitialUnreadCount();
+  }
+
+  Future<void> _fetchInitialUnreadCount() async {
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+
+    if (!userProvider.isLoggedIn) return;
+    final response = await ApiService.instance.getUnreadMessageCount();
+
+    if (response.success && response.data != null) {
+      final count = response.data!['message_count'] ?? 0;
+      await userProvider.updateNotificationCount(count);
+    }
+  }
+
+  void _applyLanguage(SharedPreferences prefs) {
     final code = prefs.getString('app_language') ?? 'en';
+    if (!mounted) return;
     setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
-    _checkAndShowWelcome();
   }
 
-  Future<void> _checkAndShowWelcome() async {
-    final prefs = await SharedPreferences.getInstance();
+  void _checkAndShowWelcome(SharedPreferences prefs) {
     final showWelcome = prefs.getBool('show_welcome_overlay') ?? true;
     if (showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback(
@@ -55,7 +76,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.7),
+      barrierColor: Colors.black.withValues(alpha: 0.7),
       builder:
           (context) => WelcomeOverlay(
             language: _currentLanguage,
@@ -117,14 +138,21 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               const PlayButton(),
               const SizedBox(height: 8),
-              const Text(
-                'Score: 0',
-                style: TextStyle(
-                  color: Color(0xFF64748B),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.5,
-                ),
+              Consumer<UserProvider>(
+                builder: (context, userProvider, child) {
+                  final localizations = AppLocalizations(_currentLanguage);
+                  final currentScore = userProvider.score;
+
+                  return Text(
+                    '${localizations.score}: $currentScore',
+                    style: const TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      letterSpacing: 0.5,
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               const ActionButtons(),
@@ -155,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     children: [
                       const SizedBox(height: 4),
-                      const TopBar(),
+                      TopBar(language: _currentLanguage),
                       const SizedBox(height: 8),
                       AccountTypeSelector(
                         selectedType: _selectedAccountType,

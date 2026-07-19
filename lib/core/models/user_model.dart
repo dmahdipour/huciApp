@@ -5,13 +5,13 @@ class UserModel {
   final String name;
   final String? telegramId;
   final String? avatar;
-  final String registerDate;
+  final DateTime registerDate; // was String
   final String memberType;
   final int score;
   final int token;
   final int notificationCount;
 
-  UserModel({
+  const UserModel({
     required this.id,
     required this.email,
     required this.userName,
@@ -27,35 +27,94 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'] ?? 0,
-      email: json['email'] ?? '',
-      userName: json['user_name'] ?? '',
-      name: json['name'] ?? '',
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      email: json['email'] as String? ?? '',
+      userName: json['user_name'] as String? ?? '',
+      name: json['name'] as String? ?? '',
       telegramId: json['telegram_id']?.toString(),
-      avatar: json['avatar'],
-      registerDate: json['register_date'] ?? '',
-      memberType: json['member_type'] ?? 'Public',
-      score: json['score'] ?? 0,
-      token: json['token'] ?? 0,
-      notificationCount: json['notification_count'] ?? 0,
+      avatar: json['avatar'] as String?,
+      registerDate: _parseDate(json['register_date'] as String? ?? ''),
+      memberType: json['member_type'] as String? ?? 'Public',
+      score: (json['score'] as num?)?.toInt() ?? 0,
+      token: (json['token'] as num?)?.toInt() ?? 0,
+      notificationCount: (json['notification_count'] as num?)?.toInt() ?? 0,
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'email': email,
-      'user_name': userName,
-      'name': name,
-      'telegram_id': telegramId,
-      'avatar': avatar,
-      'register_date': registerDate,
-      'member_type': memberType,
-      'score': score,
-      'token': token,
-      'notification_count': notificationCount,
-    };
+  static DateTime _parseDate(String raw) {
+    try {
+      final parts = raw.trim().split(' ');
+      if (parts.length == 3) {
+        return DateTime(
+          int.parse(parts[2]),
+          _monthNumber(parts[1]),
+          int.parse(parts[0]),
+        );
+      }
+    } catch (_) {}
+    return DateTime.now();
   }
+
+  static int _monthNumber(String name) {
+    // lowercase keys eliminate the duplicate 'May' bug
+    const months = {
+      'january': 1,
+      'february': 2,
+      'march': 3,
+      'april': 4,
+      'may': 5,
+      'june': 6,
+      'july': 7,
+      'august': 8,
+      'september': 9,
+      'october': 10,
+      'november': 11,
+      'december': 12,
+      'jan': 1,
+      'feb': 2,
+      'mar': 3,
+      'apr': 4,
+      'jun': 6,
+      'jul': 7,
+      'aug': 8,
+      'sep': 9,
+      'oct': 10,
+      'nov': 11,
+      'dec': 12,
+    };
+    return months[name.toLowerCase()] ?? 1;
+  }
+
+  static const _monthNames = [
+    '',
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December',
+  ];
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'email': email,
+    'user_name': userName,
+    'name': name,
+    'telegram_id': telegramId,
+    'avatar': avatar,
+    'register_date':
+        '${registerDate.day} ${_monthNames[registerDate.month]} ${registerDate.year}',
+    'member_type': memberType,
+    'score': score,
+    'token': token,
+    'notification_count': notificationCount,
+  };
 
   UserModel copyWith({
     int? id,
@@ -64,7 +123,7 @@ class UserModel {
     String? name,
     String? telegramId,
     String? avatar,
-    String? registerDate,
+    DateTime? registerDate,
     String? memberType,
     int? score,
     int? token,
@@ -91,51 +150,17 @@ class UserModel {
     return email.split('@').first;
   }
 
-  int get daysSinceRegistration {
-    try {
-      // Parse "10 July 2026"
-      final parts = registerDate.split(' ');
-      if (parts.length == 3) {
-        final day = int.parse(parts[0]);
-        final month = _getMonthNumber(parts[1]);
-        final year = int.parse(parts[2]);
-        final registrationDateTime = DateTime(year, month, day);
-        final now = DateTime.now();
-        return now.difference(registrationDateTime).inDays.abs();
-      }
-    } catch (e) {
-      print('Error parsing registration date: $e');
-    }
-    return 0;
-  }
+  // No more try/catch, no more .abs() — just clean DateTime arithmetic
+  int get daysSinceRegistration =>
+      DateTime.now().difference(registerDate).inDays;
 
-  int _getMonthNumber(String monthName) {
-    final months = {
-      'January': 1,
-      'February': 2,
-      'March': 3,
-      'April': 4,
-      'May': 5,
-      'June': 6,
-      'July': 7,
-      'August': 8,
-      'September': 9,
-      'October': 10,
-      'November': 11,
-      'December': 12,
-      'Jan': 1,
-      'Feb': 2,
-      'Mar': 3,
-      'Apr': 4,
-      'May': 5,
-      'Jun': 6,
-      'Jul': 7,
-      'Aug': 8,
-      'Sep': 9,
-      'Oct': 10,
-      'Nov': 11,
-      'Dec': 12,
-    };
-    return months[monthName] ?? 1;
-  }
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) || (other is UserModel && id == other.id);
+
+  @override
+  int get hashCode => id.hashCode;
+
+  @override
+  String toString() => 'UserModel(id: $id, userName: $userName, email: $email)';
 }

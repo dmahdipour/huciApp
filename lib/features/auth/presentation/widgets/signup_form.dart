@@ -1,13 +1,13 @@
+// signup_form.dart
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:telegram_bot/features/home/presentation/pages/email_verification_screen.dart';
-import '../../../../core/api/api_service.dart';
-import '../../../../core/localization/app_language.dart';
-import '../../../home/presentation/pages/home_screen.dart';
+import '../../../../core/localization/app_localizations.dart'; // Import the localization file
+import '../../../../core/network/api_service.dart';
+import '../../../home/presentation/pages/email_verification_screen.dart'; // Assuming this is the correct path
 
 class SignupForm extends StatefulWidget {
-  final AppLanguage language;
-
+  final AppLanguage
+  language; // Assuming AppLanguage is defined somewhere accessible
   const SignupForm({super.key, this.language = AppLanguage.en});
 
   @override
@@ -27,105 +27,97 @@ class _SignupFormState extends State<SignupForm> {
     final emailRegex = RegExp(
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
-
     if (!emailRegex.hasMatch(email)) return false;
-
-    final domain = email.split('@')[1];
-    if (!domain.contains('.')) return false;
-
+    final parts = email.split('@');
+    final domain = parts[1];
     final tld = domain.split('.').last;
-    if (tld.length < 2) return false;
-
-    final localPart = email.split('@')[0];
-    if (localPart.length < 3) return false;
-
+    final localPart = parts[0];
+    if (!domain.contains('.') || tld.length < 2 || localPart.length < 3) {
+      return false;
+    }
     final consonantPattern = RegExp(
       r'[bcdfghjklmnpqrstvwxyz]{5,}',
       caseSensitive: false,
     );
-    if (consonantPattern.hasMatch(localPart)) return false;
-
-    return true;
+    return !consonantPattern.hasMatch(localPart);
   }
 
   Future<void> _signup() async {
     if (!_formKey.currentState!.validate()) return;
 
-    if (!_isValidEmail(_emailController.text)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid email address'),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
-
     setState(() => _isLoading = true);
 
-    final response = await ApiService.signup(
-      username: _usernameController.text,
-      email: _emailController.text,
+    final response = await ApiService.instance.signup(
+      username: _usernameController.text.trim(),
+      email: _emailController.text.trim(),
       password: _passwordController.text,
       referee:
-          _referralController.text.isNotEmpty ? _referralController.text : null,
+          _referralController.text.isNotEmpty
+              ? _referralController.text.trim()
+              : null,
     );
 
-    if (response['success']) {
-      // Save user info
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('pending_email', _emailController.text);
-      await prefs.setString('pending_username', _usernameController.text);
+    if (!mounted) return;
 
-      // Show success message
+    if (response.success) {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('pending_email', _emailController.text.trim());
+      await prefs.setString(
+        'pending_username',
+        _usernameController.text.trim(),
+      );
+
       if (mounted) {
+        // Get localized string for success message
+        final localizations = AppLocalizations(widget.language);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Account created! Please verify your email.'),
+          SnackBar(
+            content: Text(
+              localizations.accountCreated,
+            ), // Use localized message
             backgroundColor: Colors.green,
           ),
         );
-
-        // Navigate to email verification screen
         Navigator.push(
           context,
           MaterialPageRoute(
             builder:
-                (context) =>
-                    EmailVerificationScreen(email: _emailController.text),
+                (context) => EmailVerificationScreen(
+                  email: _emailController.text.trim(),
+                  language: widget.language,
+                ),
           ),
         );
       }
     } else {
-      if (mounted) {
-        // Check for specific error types
-        final errorMessage = response['message'] ?? 'Signup failed';
+      final errorMessage = response.message;
+      final localizations = AppLocalizations(
+        widget.language,
+      ); // Get localizations instance
 
-        String userFriendlyMessage;
-        if (errorMessage.contains('با این ایمیل ثبت نام انجام شده است')) {
-          userFriendlyMessage =
-              '📧 This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.';
-        } else if (errorMessage.contains(
-          'این نام کاربری قبلاً انتخاب شده است',
-        )) {
-          userFriendlyMessage =
-              '👤 This username is already taken!\n\nPlease choose a different username.';
-        } else {
-          userFriendlyMessage = errorMessage;
-        }
-
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(userFriendlyMessage),
-            backgroundColor: Colors.red,
-            duration: const Duration(seconds: 4),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-        );
+      String userFriendlyMessage;
+      // Use localized strings for specific error messages
+      if (errorMessage.contains('با این ایمیل ثبت نام انجام شده است')) {
+        userFriendlyMessage = localizations.emailRegistered;
+      } else if (errorMessage.contains('این نام کاربری قبلاً انتخاب شده است')) {
+        userFriendlyMessage = localizations.usernameTaken;
+      } else {
+        // Fallback for unknown errors - you might want to localize this generic error too
+        // Or keep the original API error if it's already localized server-side
+        userFriendlyMessage = errorMessage;
       }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(userFriendlyMessage),
+          backgroundColor: Colors.red,
+          duration: const Duration(seconds: 4),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -142,6 +134,9 @@ class _SignupFormState extends State<SignupForm> {
 
   @override
   Widget build(BuildContext context) {
+    // Get the localization instance for the current widget's language
+    final localizations = AppLocalizations(widget.language);
+
     return Form(
       key: _formKey,
       child: Column(
@@ -151,11 +146,14 @@ class _SignupFormState extends State<SignupForm> {
             controller: _usernameController,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Username',
+              labelText: localizations.username, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
-              prefixIcon: const Icon(Icons.person, color: Color(0xFF00CED1)),
+              prefixIcon: const Icon(
+                Icons.person_outline,
+                color: Color(0xFF00CED1),
+              ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withValues(alpha: 0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -163,10 +161,12 @@ class _SignupFormState extends State<SignupForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter a username';
+                return localizations
+                    .enterUsername; // Use localized validation message
               }
               if (value.length < 3) {
-                return 'Username must be at least 3 characters';
+                return localizations
+                    .usernameMinLength; // Use localized validation message
               }
               return null;
             },
@@ -178,11 +178,14 @@ class _SignupFormState extends State<SignupForm> {
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Email',
+              labelText: localizations.email, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
-              prefixIcon: const Icon(Icons.email, color: Color(0xFF00CED1)),
+              prefixIcon: const Icon(
+                Icons.email_outlined,
+                color: Color(0xFF00CED1),
+              ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withValues(alpha: 0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -190,10 +193,12 @@ class _SignupFormState extends State<SignupForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter an email';
+                return localizations
+                    .enterEmail; // Use localized validation message
               }
               if (!_isValidEmail(value)) {
-                return 'Please enter a valid email address';
+                return localizations
+                    .validEmail; // Use localized validation message
               }
               return null;
             },
@@ -205,19 +210,24 @@ class _SignupFormState extends State<SignupForm> {
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Password',
+              labelText: localizations.password, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
-              prefixIcon: const Icon(Icons.lock, color: Color(0xFF00CED1)),
+              prefixIcon: const Icon(
+                Icons.lock_outline,
+                color: Color(0xFF00CED1),
+              ),
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? Icons.visibility : Icons.visibility_off,
+                  _obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                   color: Colors.white70,
                 ),
                 onPressed:
                     () => setState(() => _obscurePassword = !_obscurePassword),
               ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withValues(alpha: 0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -225,10 +235,12 @@ class _SignupFormState extends State<SignupForm> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter a password';
+                return localizations
+                    .enterPassword; // Use localized validation message
               }
               if (value.length < 6) {
-                return 'Password must be at least 6 characters';
+                return localizations
+                    .passwordMinLength; // Use localized validation message
               }
               return null;
             },
@@ -239,14 +251,14 @@ class _SignupFormState extends State<SignupForm> {
             controller: _referralController,
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
-              labelText: 'Referral Code (Optional)',
+              labelText: localizations.referralCode, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
               prefixIcon: const Icon(
-                Icons.card_giftcard,
+                Icons.card_giftcard_outlined,
                 color: Color(0xFF00CED1),
               ),
               filled: true,
-              fillColor: Colors.white.withOpacity(0.1),
+              fillColor: Colors.white.withValues(alpha: 0.1),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
                 borderSide: BorderSide.none,
@@ -264,7 +276,7 @@ class _SignupFormState extends State<SignupForm> {
                 borderRadius: BorderRadius.circular(12),
               ),
               elevation: 8,
-              shadowColor: const Color(0xFF00CED1).withOpacity(0.5),
+              shadowColor: const Color(0xFF00CED1).withValues(alpha: 0.5),
             ),
             child:
                 _isLoading
@@ -276,9 +288,9 @@ class _SignupFormState extends State<SignupForm> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                    : const Text(
-                      'Sign Up',
-                      style: TextStyle(
+                    : Text(
+                      localizations.signup, // Use localized button text
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.bold,

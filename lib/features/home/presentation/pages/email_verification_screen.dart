@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:telegram_bot/features/home/presentation/pages/home_screen.dart';
-import '../../../../core/localization/app_language.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/api/api_service.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_service.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
@@ -35,6 +35,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     _startResendTimer();
   }
 
+  AppLocalizations get loc => AppLocalizations(widget.language);
+
   void _startResendTimer() {
     Future.delayed(const Duration(seconds: 1), () {
       if (mounted && _resendTimer > 0) {
@@ -47,48 +49,42 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   }
 
   Future<void> _verifyCode() async {
-    String code = _codeControllers.map((c) => c.text).join();
-
+    final code = _codeControllers.map((c) => c.text).join();
     if (code.length != 6) {
-      _showError('Please enter the complete 6-digit code');
+      _showError(loc.completeCode);
       return;
     }
 
     setState(() => _isLoading = true);
 
-    // Use centralized API
-    final response = await ApiService.confirmEmail(
+    final response = await ApiService.instance.confirmEmail(
       email: widget.email,
       confirmCode: code,
     );
 
-    if (response['success']) {
-      _showSuccess('Email verified successfully!');
+    if (!mounted) return;
 
-      // Save user info and login status
+    if (response.success) {
+      _showSuccess(loc.emailVerified);
+
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('user_email', widget.email);
-
-      // Get the username we saved during signup
       final username = prefs.getString('pending_username') ?? '';
       if (username.isNotEmpty) {
         await prefs.setString('user_username', username);
       }
-
       await prefs.setBool('is_logged_in', true);
-
-      // Clear pending data
       await prefs.remove('pending_username');
       await prefs.remove('pending_email');
 
       if (mounted) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => HomeScreen()),
-          (route) => false, // Remove all previous routes (auth screens)
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
         );
       }
     } else {
-      _showError(response['message'] ?? 'Invalid verification code');
+      _showError(response.message);
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -99,18 +95,21 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
     setState(() => _isLoading = true);
 
-    // Use centralized API
-    final response = await ApiService.resendConfirmEmail(email: widget.email);
+    final response = await ApiService.instance.resendConfirmEmail(
+      email: widget.email,
+    );
 
-    if (response['success']) {
-      _showSuccess('Verification code resent!');
+    if (!mounted) return;
+
+    if (response.success) {
+      _showSuccess(loc.verificationCodeResent);
       setState(() {
         _canResend = false;
         _resendTimer = 60;
       });
       _startResendTimer();
     } else {
-      _showError(response['message'] ?? 'Failed to resend code');
+      _showError(response.message);
     }
 
     if (mounted) setState(() => _isLoading = false);
@@ -138,12 +137,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
   @override
   void dispose() {
-    for (var controller in _codeControllers) {
-      controller.dispose();
-    }
-    for (var node in _focusNodes) {
-      node.dispose();
-    }
+    for (final c in _codeControllers) c.dispose();
+    for (final n in _focusNodes) n.dispose();
     super.dispose();
   }
 
@@ -175,8 +170,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const SizedBox(height: 40),
-
-                // Icon
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -186,7 +179,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF00CED1).withOpacity(0.4),
+                        color: const Color(0xFF00CED1).withValues(alpha: 0.4),
                         blurRadius: 20,
                         spreadRadius: 2,
                       ),
@@ -199,24 +192,20 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   ),
                 ),
                 const SizedBox(height: 30),
-
-                // Title
-                const Text(
-                  'Verify Your Email',
-                  style: TextStyle(
+                Text(
+                  loc.verifyEmail,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 12),
-
-                // Description
                 Text(
-                  'We\'ve sent a 6-digit verification code to:',
+                  loc.verificationSent,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: Colors.white.withOpacity(0.7),
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 14,
                   ),
                 ),
@@ -230,8 +219,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   ),
                 ),
                 const SizedBox(height: 40),
-
-                // Code Input Fields
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(6, (index) {
@@ -252,17 +239,17 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         decoration: InputDecoration(
                           counterText: '',
                           filled: true,
-                          fillColor: Colors.white.withOpacity(0.1),
+                          fillColor: Colors.white.withValues(alpha: 0.1),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
-                              color: Colors.white.withOpacity(0.3),
+                              color: Colors.white.withValues(alpha: 0.3),
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(
-                              color: Colors.white.withOpacity(0.3),
+                              color: Colors.white.withValues(alpha: 0.3),
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -285,8 +272,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   }),
                 ),
                 const SizedBox(height: 30),
-
-                // Verify Button
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
@@ -298,7 +283,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       elevation: 8,
-                      shadowColor: const Color(0xFF00CED1).withOpacity(0.5),
+                      shadowColor: const Color(
+                        0xFF00CED1,
+                      ).withValues(alpha: 0.5),
                     ),
                     child:
                         _isLoading
@@ -312,9 +299,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                                 ),
                               ),
                             )
-                            : const Text(
-                              'Verify Email',
-                              style: TextStyle(
+                            : Text(
+                              loc.verify,
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -323,12 +310,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                // Resend Code
                 TextButton(
                   onPressed: _canResend && !_isLoading ? _resendCode : null,
                   child: Text(
-                    _canResend ? 'Resend Code' : 'Resend in ${_resendTimer}s',
+                    _canResend
+                        ? loc.resendCode
+                        : '${loc.resendCode} ${_resendTimer}s',
                     style: TextStyle(
                       color:
                           _canResend ? const Color(0xFF00CED1) : Colors.white38,
