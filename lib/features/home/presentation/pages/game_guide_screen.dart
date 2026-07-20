@@ -5,7 +5,7 @@ import '../../../../core/localization/info_data.dart';
 
 class GameGuideScreen extends StatelessWidget {
   final AppLanguage language;
-  const GameGuideScreen({super.key, this.language = AppLanguage.en});
+  const GameGuideScreen({super.key, this.language = AppLanguage.fa});
 
   Future<void> _launchURL(String url) async {
     final uri = Uri.parse(url);

@@ -12,7 +12,7 @@ import '../../../home/presentation/pages/email_verification_screen.dart';
 
 class LoginForm extends StatefulWidget {
   final AppLanguage language;
-  const LoginForm({super.key, this.language = AppLanguage.en});
+  const LoginForm({super.key, this.language = AppLanguage.fa});
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -50,9 +50,7 @@ class _LoginFormState extends State<LoginForm> {
 
     if (response.success) {
       final raw = response.data;
-
       final String? authToken = raw?['token'] as String?;
-
       final Map<String, dynamic>? userData =
           raw?['data'] as Map<String, dynamic>?;
 

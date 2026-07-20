@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'api_response.dart';
 
 class ApiService {
@@ -112,6 +113,15 @@ class ApiService {
       debugPrint('📥 Response (${raw.statusCode}): ${raw.body}');
 
       final bool isSuccess = raw.statusCode >= 200 && raw.statusCode < 300;
+
+      if (raw.statusCode == 401) {
+        debugPrint('401 unauthorized: Token expired. Clearing old session... ');
+        clearAuthToken();
+
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.remove('auth_token');
+        await prefs.remove('user_data');
+      }
 
       Map<String, dynamic>? decoded;
       try {

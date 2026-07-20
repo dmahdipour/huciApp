@@ -5,7 +5,7 @@ import 'forgot_password_reset_screen.dart';
 
 class ForgotPasswordEmailScreen extends StatefulWidget {
   final AppLanguage language;
-  const ForgotPasswordEmailScreen({super.key, this.language = AppLanguage.en});
+  const ForgotPasswordEmailScreen({super.key, this.language = AppLanguage.fa});
 
   @override
   State<ForgotPasswordEmailScreen> createState() =>

@@ -1,5 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:telegram_bot/core/models/membership_type.dart';
+import 'package:telegram_bot/features/home/presentation/pages/membership_page.dart';
 
 class AccountTypeSelector extends StatelessWidget {
   final String selectedType;
@@ -16,6 +18,31 @@ class AccountTypeSelector extends StatelessWidget {
     _AccType('Developer', Color(0xFF22C55E), Icons.code_rounded),
     _AccType('Producer', Color(0xFFA855F7), Icons.auto_awesome_rounded),
   ];
+
+  void handleTap(BuildContext context, String label) {
+    if (label == 'Developer') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) => const MembershipPage(
+                membershipType: MembershipType.developer,
+              ),
+        ),
+      );
+    } else if (label == 'Producer') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) =>
+                  const MembershipPage(membershipType: MembershipType.producer),
+        ),
+      );
+    } else {
+      onSelected(label);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +67,7 @@ class AccountTypeSelector extends StatelessWidget {
                     final isSelected = selectedType == type.label;
                     return Expanded(
                       child: GestureDetector(
-                        onTap: () => onSelected(type.label),
+                        onTap: () => handleTap(context, type.label),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,

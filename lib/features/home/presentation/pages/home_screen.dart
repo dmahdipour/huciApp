@@ -27,22 +27,41 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
   String _selectedAccountType = 'Public';
-  AppLanguage _currentLanguage = AppLanguage.en;
+  AppLanguage _currentLanguage = AppLanguage.fa;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _init();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   Future<void> _init() async {
-    final prefs = await SharedPreferences.getInstance(); // fetched once
+    final prefs = await SharedPreferences.getInstance();
     _applyLanguage(prefs);
     _checkAndShowWelcome(prefs);
     _fetchInitialUnreadCount();
+  }
+
+  void _applyLanguage(SharedPreferences prefs) {
+    final code = prefs.getString('app_language') ?? 'fa';
+    if (!mounted) return;
+    setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
+  }
+
+  void _handleLanguageChanged(AppLanguage newLanguage) {
+    setState(() {
+      _currentLanguage = newLanguage;
+    });
   }
 
   Future<void> _fetchInitialUnreadCount() async {
@@ -55,12 +74,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final count = response.data!['message_count'] ?? 0;
       await userProvider.updateNotificationCount(count);
     }
-  }
-
-  void _applyLanguage(SharedPreferences prefs) {
-    final code = prefs.getString('app_language') ?? 'en';
-    if (!mounted) return;
-    setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
   }
 
   void _checkAndShowWelcome(SharedPreferences prefs) {
@@ -183,7 +196,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     children: [
                       const SizedBox(height: 4),
-                      TopBar(language: _currentLanguage),
+                      TopBar(
+                        language: _currentLanguage,
+                        onLanguageChanged: _handleLanguageChanged,
+                      ),
                       const SizedBox(height: 8),
                       AccountTypeSelector(
                         selectedType: _selectedAccountType,
@@ -251,18 +267,17 @@ class _AmbientGlowPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: const [
-              Color(0xFF0F2847), // muted blue peak (blue-950 zone)
-              Color(0xFF0C1E36), // slate-900 + blue tint
-              Color(0xFF0A1628), // between slate-950 and slate-900
-              Color(0xFF050C18), // approaching slate-950
-              Color(0xFF020617), // slate-950 (scaffold base)
+              Color(0xFF0F2847),
+              Color(0xFF0C1E36),
+              Color(0xFF0A1628),
+              Color(0xFF050C18),
+              Color(0xFF020617),
             ],
             stops: const [0.0, 0.22, 0.50, 0.78, 1.0],
           ).createShader(Rect.fromCircle(center: centerA, radius: radiusA));
 
     canvas.drawRect(Offset.zero & size, paintA);
 
-    // Blob B — cool indigo, bottom-right (additive blend)
     final centerB = Offset(w * 1.08, h * 0.92);
     final radiusB = w * 1.65;
     final paintB =

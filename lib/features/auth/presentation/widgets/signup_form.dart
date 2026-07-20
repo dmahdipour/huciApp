@@ -8,7 +8,7 @@ import '../../../home/presentation/pages/email_verification_screen.dart'; // Ass
 class SignupForm extends StatefulWidget {
   final AppLanguage
   language; // Assuming AppLanguage is defined somewhere accessible
-  const SignupForm({super.key, this.language = AppLanguage.en});
+  const SignupForm({super.key, this.language = AppLanguage.fa});
 
   @override
   State<SignupForm> createState() => _SignupFormState();

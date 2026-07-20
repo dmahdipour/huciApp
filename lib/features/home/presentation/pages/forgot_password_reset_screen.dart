@@ -8,7 +8,7 @@ class ForgotPasswordResetScreen extends StatefulWidget {
   const ForgotPasswordResetScreen({
     super.key,
     required this.email,
-    this.language = AppLanguage.en,
+    this.language = AppLanguage.fa,
   });
 
   @override

@@ -1,21 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/features/home/presentation/pages/settings_screen.dart';
+import '../../../../core/localization/app_language.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../auth/presentation/pages/auth_screen.dart';
+import 'language_selector_dialog.dart';
 
 class ProfileBottomSheet extends StatelessWidget {
-  const ProfileBottomSheet({super.key});
+  final AppLanguage language;
+  final Function(AppLanguage) onLanguageChanged;
 
-  static void show(BuildContext context) {
+  const ProfileBottomSheet({
+    super.key,
+    this.language = AppLanguage.en,
+    required this.onLanguageChanged,
+  });
+
+  static void show(
+    BuildContext context, {
+    required AppLanguage language,
+    required Function(AppLanguage) onLanguageChanged,
+  }) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder: (context) => const ProfileBottomSheet(),
+      builder:
+          (context) => ProfileBottomSheet(
+            language: language,
+            onLanguageChanged: onLanguageChanged,
+          ),
     );
+  }
+
+  void _showLanguageSelector(BuildContext context) {
+    Navigator.pop(context); // Close profile sheet
+    Future.delayed(const Duration(milliseconds: 300), () {
+      showDialog(
+        context: context,
+        barrierDismissible: true,
+        builder:
+            (context) => LanguageSelectorDialog(
+              currentLanguage: language,
+              onLanguageChanged: onLanguageChanged,
+            ),
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations(language);
+
     return Consumer<UserProvider>(
       builder: (context, userProvider, child) {
         return Container(
@@ -39,13 +76,36 @@ class ProfileBottomSheet extends StatelessWidget {
               const SizedBox(height: 8),
               _buildJoinDate(userProvider),
               const SizedBox(height: 24),
-              _buildSheetItem(context, Icons.person_outline, 'Edit Profile'),
-              _buildSheetItem(context, Icons.settings_outlined, 'Settings'),
+              _buildSheetItem(
+                context,
+                Icons.person_outline,
+                localizations.editProfile,
+              ),
+              _buildSheetItem(
+                context,
+                Icons.settings_outlined,
+                localizations.settings,
+                onTap:
+                    () => {
+                      Navigator.pop(context),
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder:
+                              (context) => SettingsScreen(
+                                language: language,
+                                currentLanguage: language,
+                                onLanguageChanged: onLanguageChanged,
+                              ),
+                        ),
+                      ),
+                    },
+              ),
               const Divider(color: Color(0xFF334155), height: 32),
               _buildSheetItem(
                 context,
                 Icons.logout,
-                'Logout',
+                localizations.logout,
                 isLogout: true,
                 userProvider: userProvider,
               ),
@@ -113,54 +173,18 @@ class ProfileBottomSheet extends StatelessWidget {
     );
   }
 
-  // Widget _buildJoinDate(UserProvider userProvider) {
-  //   return Row(
-  //     mainAxisAlignment: MainAxisAlignment.center,
-  //     children: [
-  //       const Icon(Icons.calendar_today, size: 12, color: Colors.white60),
-  //       const SizedBox(width: 4),
-  //       Text(
-  //         'Joined ${userProvider.daysSinceRegistration} days ago',
-  //         style: const TextStyle(color: Colors.white60, fontSize: 12),
-  //       ),
-  //     ],
-  //   );
-  // }
-
   Widget _buildJoinDate(UserProvider userProvider) {
-    final registerDate = userProvider.registerDateTime;
-
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(Icons.calendar_today, size: 12, color: Colors.white60),
         const SizedBox(width: 4),
         Text(
-          registerDate != null
-              ? 'Joined ${_formatDate(registerDate)}'
-              : 'Recently joined',
+          'Joined ${userProvider.daysSinceRegistration} days ago',
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
       ],
     );
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ];
-    return '${months[date.month - 1]} ${date.day}, ${date.year}';
   }
 
   Color _getMemberTypeColor(String memberType) {
@@ -182,14 +206,17 @@ class ProfileBottomSheet extends StatelessWidget {
     String title, {
     bool isLogout = false,
     UserProvider? userProvider,
+    VoidCallback? onTap,
   }) {
     return InkWell(
-      onTap: () {
-        Navigator.pop(context);
-        if (isLogout && userProvider != null) {
-          _logout(context, userProvider);
-        }
-      },
+      onTap:
+          onTap ??
+          () {
+            Navigator.pop(context);
+            if (isLogout && userProvider != null) {
+              _logout(context, userProvider);
+            }
+          },
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
@@ -215,6 +242,8 @@ class ProfileBottomSheet extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context, UserProvider userProvider) async {
+    final localizations = AppLocalizations(language);
+
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder:
@@ -223,22 +252,25 @@ class ProfileBottomSheet extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            title: const Row(
+            title: Row(
               children: [
                 Icon(Icons.logout, color: Colors.redAccent),
                 SizedBox(width: 12),
-                Text('Logout', style: TextStyle(color: Colors.white)),
+                Text(
+                  localizations.logout,
+                  style: TextStyle(color: Colors.white),
+                ),
               ],
             ),
-            content: const Text(
-              'Are you sure you want to logout?',
+            content: Text(
+              localizations.logoutConfirm,
               style: TextStyle(color: Colors.white70),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
-                child: const Text(
-                  'Cancel',
+                child: Text(
+                  localizations.cancel,
                   style: TextStyle(color: Colors.white70),
                 ),
               ),
@@ -250,8 +282,8 @@ class ProfileBottomSheet extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                 ),
-                child: const Text(
-                  'Logout',
+                child: Text(
+                  localizations.logout,
                   style: TextStyle(color: Colors.white),
                 ),
               ),

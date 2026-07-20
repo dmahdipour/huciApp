@@ -101,9 +101,10 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> setAuthToken(String token) async {
-    ApiService.instance.setAuthToken(token);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', token);
+    ApiService.instance.setAuthToken(token);
+    notifyListeners();
   }
 
   Future<void> updateToken(int newToken) async {

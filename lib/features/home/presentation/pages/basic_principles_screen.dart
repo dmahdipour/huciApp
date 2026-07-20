@@ -5,7 +5,7 @@ import '../../../../core/localization/principles_data.dart';
 class BasicPrinciplesScreen extends StatelessWidget {
   final AppLanguage language;
 
-  const BasicPrinciplesScreen({super.key, this.language = AppLanguage.en});
+  const BasicPrinciplesScreen({super.key, this.language = AppLanguage.fa});
 
   @override
   Widget build(BuildContext context) {

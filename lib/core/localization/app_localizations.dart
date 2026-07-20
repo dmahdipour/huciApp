@@ -1,5 +1,7 @@
 import 'app_language.dart';
+import 'incomes_data.dart';
 export 'app_language.dart';
+export 'incomes_data.dart';
 
 class AppLocalizations {
   final AppLanguage language;
@@ -519,9 +521,259 @@ class AppLocalizations {
     AppLanguage.fr => 'Score',
     AppLanguage.fa => 'امتیاز',
   };
+
+  String get selectLanguage => switch (language) {
+    AppLanguage.en => 'Select Language',
+    AppLanguage.fr => 'Choisir la langue',
+    AppLanguage.fa => 'انتخاب زبان',
+  };
+
+  String get settings => switch (language) {
+    AppLanguage.en => 'Settings',
+    AppLanguage.fr => 'Paramètres',
+    AppLanguage.fa => 'تنظیمات',
+  };
+
+  String get changeLanguage => switch (language) {
+    AppLanguage.en => 'Change Language',
+    AppLanguage.fr => 'Changer de langue',
+    AppLanguage.fa => 'تغییر زبان',
+  };
+  String get editProfile => switch (language) {
+    AppLanguage.en => 'Edit Profile',
+    AppLanguage.fr => 'Modifier le profil',
+    AppLanguage.fa => 'ویرایش پروفایل',
+  };
+
+  // Membership Page
+  String get becomeProducer => switch (language) {
+    AppLanguage.en => 'Become a Producer',
+    AppLanguage.fr => 'Devenir Producteur',
+    AppLanguage.fa => 'تبدیل به تولیدکننده شوید',
+  };
+
+  String get becomeDeveloper => switch (language) {
+    AppLanguage.en => 'Become a Developer',
+    AppLanguage.fr => 'Devenir Développeur',
+    AppLanguage.fa => 'تبدیل به توسعه‌دهنده شوید',
+  };
+
+  String get unlockExclusiveBenefits => switch (language) {
+    AppLanguage.en => 'Unlock Exclusive Benefits!',
+    AppLanguage.fr => 'Débloquez des avantages exclusifs !',
+    AppLanguage.fa => 'مزایای انحصاری را باز کنید!',
+  };
+
+  String get asAProducer => switch (language) {
+    AppLanguage.en => 'As a Producer, you\'ll enjoy:',
+    AppLanguage.fr => 'En tant que Producteur, vous profiterez de :',
+    AppLanguage.fa => 'به عنوان تولیدکننده، از این مزایا بهره‌مند می‌شوید:',
+  };
+
+  String get asADeveloper => switch (language) {
+    AppLanguage.en => 'As a Developer, you\'ll enjoy:',
+    AppLanguage.fr => 'En tant que Développeur, vous profiterez de :',
+    AppLanguage.fa => 'به عنوان توسعه‌دهنده، از این مزایا بهره‌مند می‌شوید:',
+  };
+
+  String get bonusPointsBenefit => switch (language) {
+    AppLanguage.en =>
+      'At least 10% bonus points added to your score (depending on the impact of your contribution)',
+    AppLanguage.fr =>
+      'Au moins 10% de points bonus ajoutés à votre score (selon l\'impact de votre contribution)',
+    AppLanguage.fa =>
+      'حداقل ۱۰٪ امتیاز اضافی به نمره شما اضافه می‌شود (بسته به تأثیر مشارکت شما)',
+  };
+
+  String get extraChancesBenefit => switch (language) {
+    AppLanguage.en =>
+      'Extra chances in the prize draws (the more meaningful your input, the higher your chances)',
+    AppLanguage.fr =>
+      'Plus de chances dans les tirages au sort (plus votre contribution est significative, plus vos chances sont élevées)',
+    AppLanguage.fa =>
+      'شانس اضافی در قرعه‌کشی‌ها (هرچه ورودی شما معنادارتر باشد، شانس شما بیشتر است)',
+  };
+
+  String get requestToBecome => switch (language) {
+    AppLanguage.en => 'Request to Become',
+    AppLanguage.fr => 'Demander à devenir',
+    AppLanguage.fa => 'درخواست تبدیل شدن',
+  };
+
+  String get requestSubmitted => switch (language) {
+    AppLanguage.en => 'Request submitted successfully!',
+    AppLanguage.fr => 'Demande soumise avec succès !',
+    AppLanguage.fa => 'درخواست با موفقیت ارسال شد!',
+  };
+
+  String get producerDescription => switch (language) {
+    AppLanguage.en =>
+      'Producers create meaningful content and drive cultural impact',
+    AppLanguage.fr =>
+      'Les producteurs créent un contenu significatif et ont un impact culturel',
+    AppLanguage.fa =>
+      'تولیدکنندگان محتوای معنادار ایجاد می‌کنند و تأثیر فرهنگی دارند',
+  };
+
+  String get developerDescription => switch (language) {
+    AppLanguage.en =>
+      'Developers build innovative features and shape the platform',
+    AppLanguage.fr =>
+      'Les développeurs créent des fonctionnalités innovantes et façonnent la plateforme',
+    AppLanguage.fa =>
+      'توسعه‌دهندگان ویژگی‌های نوآورانه می‌سازند و پلتفرم را شکل می‌دهند',
+  };
+
+  // ─── INCOMES PAGE TRANSLATIONS ───
+
+  String get incomesSubtitle => switch (language) {
+    AppLanguage.en =>
+      'Get ready—because your points are about to become something much more powerful!',
+    AppLanguage.fr =>
+      'Préparez-vous\u2009— car vos points sont sur le point de devenir quelque chose de bien plus puissant\u2009!',
+    AppLanguage.fa =>
+      'آماده باشید — زیرا امتیازات شما قرار است به چیزی بسیار قدرتمندتر تبدیل شوند!',
+  };
+
+  String get incomesTitle => switch (language) {
+    AppLanguage.en => '\uD83D\uDCB8 HUCI Game Revenue Model',
+    AppLanguage.fr => '\uD83D\uDCB8 Modèle de revenu du HUCI Game',
+    AppLanguage.fa => '\uD83D\uDCB8 مدل درآمدی بازی HUCI',
+  };
+
+  String get incomesIntroText => switch (language) {
+    AppLanguage.en =>
+      'HUCI leverages its interactive structure and culturally diverse user community to pursue multiple revenue streams:',
+    AppLanguage.fr =>
+      'HUCI exploite sa structure interactive et sa communauté d\'utilisateurs culturellement diversifiée pour pursuing plusieurs flux de revenus\u2009:',
+    AppLanguage.fa =>
+      'HUCI از ساختار تعاملی و جامعه کاربران متنوع فرهنگی خود برای دنبال کردن چندین جریان درآمدی بهره می\u200Cبرد:',
+  };
+
+  String get incomesConclusion => switch (language) {
+    AppLanguage.en =>
+      'In essence, HUCI is more than a game\u2014it\'s a platform for generating cultural, social, and economic value.',
+    AppLanguage.fr =>
+      'En essence, HUCI est plus qu\'un jeu\u2009— c\'est une plateforme pour générer de la valeur culturelle, sociale et économique.',
+    AppLanguage.fa =>
+      'در اصل، HUCI فراتر از یک بازی است — این یک پلتفرم برای ایجاد ارزش فرهنگی، اجتماعی و اقتصادی است.',
+  };
+
+  String get incomesCallToAction => switch (language) {
+    AppLanguage.en =>
+      'Are you ready to turn your points into powerful tokens and unlock real earning potential? The future is yours\u2014grab it!',
+    AppLanguage.fr =>
+      'Êtes-vous prêt à transformer vos points en jetons puissants et à libérer un potentiel de gain réel\u2009? L\'avenir est à vous\u2009— saisissez-le\u2009!',
+    AppLanguage.fa =>
+      'آیا آماده هستید امتیازات خود را به توکن\u200Cهای قدرتمند تبدیل کنید و پتانسیل درآمد واقعی را آزاد کنید؟ آینده از آن شماست — آن را در دست بگیرید!',
+  };
+
+  List<IncomeStream> get incomeStreams => switch (language) {
+    AppLanguage.en => _englishIncomeStreams,
+    AppLanguage.fr => _frenchIncomeStreams,
+    AppLanguage.fa => _persianIncomeStreams,
+  };
 }
 
-// ─── EXISTING GUIDE TEXTS ───
+const _englishIncomeStreams = [
+  IncomeStream(
+    title: 'Direct Sales & Premium Subscriptions',
+    description:
+        'Players can purchase digital items or subscribe to premium plans that unlock exclusive storylines, advanced features, or special game levels.',
+  ),
+  IncomeStream(
+    title: 'Targeted Advertising',
+    description:
+        'Given the wide cultural and age diversity of its players, HUCI offers a unique opportunity for creative, content-relevant advertising partnerships.',
+  ),
+  IncomeStream(
+    title: 'Social Media Monetization',
+    description:
+        'By publishing humorous, scientific, and narrative-driven content in the form of short videos and episodic series, HUCI can attract audiences and generate income through platforms like YouTube and TikTok.',
+  ),
+  IncomeStream(
+    title: 'Custom Artistic Collaborations',
+    description:
+        'Thanks to active user participation in storytelling, HUCI can collaborate with brands, artists, and cultural institutions to co-create bespoke artistic content.',
+  ),
+  IncomeStream(
+    title: 'Sale of In-Game Cultural Creations',
+    description:
+        'Some user-generated stories, characters, and humorous narratives have the potential to be transformed into marketable cultural products.',
+  ),
+  IncomeStream(
+    title: 'Real-Value Tokens',
+    description:
+        'Unlike many virtual tokens, HUCI\'s tokens are not limited to digital use—they can be exchanged in the real world. This enhances their value stability and reduces the risk of devaluation.',
+  ),
+];
+
+const _frenchIncomeStreams = [
+  IncomeStream(
+    title: 'Ventes directes et abonnements premium',
+    description:
+        'Les joueurs peuvent acheter des objets numériques ou s\'abonner à des plans premium qui débloquent des scénarios exclusifs, des fonctionnalités avancées ou des niveaux de jeu spéciaux.',
+  ),
+  IncomeStream(
+    title: 'Publicité ciblée',
+    description:
+        'Compte tenu de la grande diversité culturelle et de l\'âge de ses joueurs, HUCI offre une occasion unique de partenariats publicitaires créatifs et pertinents pour le contenu.',
+  ),
+  IncomeStream(
+    title: 'Monétisation des réseaux sociaux',
+    description:
+        'En publiant du contenu humoristique, scientifique et narratif sous forme de vidéos courtes et de séries épisodiques, HUCI peut attirer des audiences et générer des revenus via des plateformes comme YouTube et TikTok.',
+  ),
+  IncomeStream(
+    title: 'Collaborations artistiques personnalisées',
+    description:
+        'Grâce à la participation active des utilisateurs à la narration, HUCI peut collaborer avec des marques, des artistes et des institutions culturelles pour co-créer du contenu artistique sur mesure.',
+  ),
+  IncomeStream(
+    title: 'Vente de créations culturelles in-game',
+    description:
+        'Certaines histoires, personnages et récits humoristiques générés par les utilisateurs ont le potentiel d\'être transformés en produits culturels commercialisables.',
+  ),
+  IncomeStream(
+    title: 'Jetons à valeur réelle',
+    description:
+        'Contrairement à de nombreux jetons virtuels, les jetons de HUCI ne se limitent pas à un usage numérique\u2009— ils peuvent être échangés dans le monde réel. Cela renforce leur stabilité de valeur et réduit le risque de dépréciation.',
+  ),
+];
+
+const _persianIncomeStreams = [
+  IncomeStream(
+    title: 'فروش مستقیم و اشتراک\u200Cهای پریمیوم',
+    description:
+        'بازیکنان می\u200Cتوانند اقلام دیجیتال خریداری کنند یا به طرح\u200Cهای پریمیوم مشترک شوند که داستان\u200Cهای انحصاری، ویژگی\u200Cهای پیشرفته یا سطوح ویژه بازی را باز می\u200Cکند.',
+  ),
+  IncomeStream(
+    title: 'تبلیغات هدفمند',
+    description:
+        'با توجه به تنوع فرهنگی و سنی گسترده بازیکنان، HUCI فرصتی منحصربه\u200Cفرد برای مشارکت\u200Cهای تبلیغاتی خلاقانه و مرتبط با محتوا ارائه می\u200Cدهد.',
+  ),
+  IncomeStream(
+    title: 'کسب درآمد از شبکه\u200Cهای اجتماعی',
+    description:
+        'با انتشار محتوای طنزآمیز، علمی و روایت\u200Cمحور به صورت ویدیوهای کوتاه و مجموعه\u200Cهای اپیزودی، HUCI می\u200Cتواند مخاطب جذب کند و از طریق پلتفرم\u200Cهایی مانند YouTube و TikTok درآمد کسب کند.',
+  ),
+  IncomeStream(
+    title: 'همکاری\u200Cهای هنری سفارشی',
+    description:
+        'به لطف مشارکت فعال کاربران در داستان\u200Cسرایی، HUCI می\u200Cتواند با برندها، هنرمندان و نهادهای فرهنگی برای همکاری در تولید محتوای هنری اختصاصی همکاری کند.',
+  ),
+  IncomeStream(
+    title: 'فروش آفرینش\u200Cهای فرهنگی درون بازی',
+    description:
+        'برخی از داستان\u200Cها، شخصیت\u200Cها و روایت\u200Cهای طنزآمیز تولید شده توسط کاربران پتانسیل تبدیل شدن به محصولات فرهنگی قابل فروش را دارند.',
+  ),
+  IncomeStream(
+    title: 'توکن\u200Cهای ارزش واقعی',
+    description:
+        'برخلاف بسیاری از توکن\u200Cهای مجازی، توکن\u200Cهای HUCI محدود به استفاده دیجیتال نیستند — آن\u200Cها قابل مبادله در دنیای واقعی هستند. این امر ثبات ارزش آن\u200Cها را افزایش می\u200Cدهد و خطر کاهش ارزش را کاهش می\u200Cدهد.',
+  ),
+];
+
 const _englishGuide =
     'Here, it\'s more than just playing:\n\n'
     'You earn points (that turn into tokens and eventually real money),\n'

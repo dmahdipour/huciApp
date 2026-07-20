@@ -11,7 +11,7 @@ class EmailVerificationScreen extends StatefulWidget {
   const EmailVerificationScreen({
     super.key,
     required this.email,
-    this.language = AppLanguage.en,
+    this.language = AppLanguage.fa,
   });
 
   @override

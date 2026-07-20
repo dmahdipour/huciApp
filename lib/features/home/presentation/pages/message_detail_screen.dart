@@ -11,7 +11,7 @@ class MessageDetailScreen extends StatelessWidget {
   const MessageDetailScreen({
     super.key,
     required this.message,
-    this.language = AppLanguage.en,
+    this.language = AppLanguage.fa,
   });
 
   @override
