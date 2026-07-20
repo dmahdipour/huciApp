@@ -31,8 +31,8 @@ class MembershipPage extends StatelessWidget {
     final asText =
         isProducer ? localizations.asAProducer : localizations.asADeveloper;
 
-    final buttonText =
-        '${localizations.requestToBecome} ${isProducer ? localizations.becomeProducer : localizations.becomeDeveloper}';
+    // ✅ Shortened button text
+    final buttonText = localizations.request;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -158,7 +158,7 @@ class MembershipPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: (isProducer
-                              ? Color.fromARGB(255, 135, 2, 196)
+                              ? const Color.fromARGB(255, 135, 2, 196)
                               : const Color(0xFF3B82F6))
                           .withOpacity(0.3),
                       width: 1.5,
@@ -173,7 +173,7 @@ class MembershipPage extends StatelessWidget {
                             Icons.star,
                             color:
                                 isProducer
-                                    ? Color.fromARGB(255, 135, 2, 196)
+                                    ? const Color.fromARGB(255, 135, 2, 196)
                                     : const Color(0xFF3B82F6),
                             size: 18,
                           ),
@@ -181,7 +181,7 @@ class MembershipPage extends StatelessWidget {
                           Expanded(
                             child: Text(
                               asText,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
@@ -219,8 +219,7 @@ class MembershipPage extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed:
-                        () => _showRequestDialog(context, localizations, title),
+                    onPressed: () => _showRequestDialog(context, localizations),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           isProducer
@@ -286,7 +285,6 @@ class MembershipPage extends StatelessWidget {
   void _showRequestDialog(
     BuildContext context,
     AppLocalizations localizations,
-    String title,
   ) {
     showDialog(
       context: context,
@@ -302,7 +300,7 @@ class MembershipPage extends StatelessWidget {
                   Icons.check_circle,
                   color:
                       membershipType == MembershipType.producer
-                          ? Color.fromARGB(255, 135, 2, 196)
+                          ? const Color.fromARGB(255, 135, 2, 196)
                           : const Color(0xFF3B82F6),
                   size: 28,
                 ),
@@ -315,8 +313,9 @@ class MembershipPage extends StatelessWidget {
                 ),
               ],
             ),
+            // ✅ Fully localized content, no hardcoded English text
             content: Text(
-              'Your request to become a ${membershipType == MembershipType.producer ? "Producer" : "Developer"} has been submitted. We will review your application and contact you soon.',
+              localizations.requestSubmittedMessage,
               style: TextStyle(color: Colors.white.withOpacity(0.8)),
             ),
             actions: [
@@ -325,7 +324,7 @@ class MembershipPage extends StatelessWidget {
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
                       membershipType == MembershipType.producer
-                          ? Color.fromARGB(255, 135, 2, 196)
+                          ? const Color.fromARGB(255, 135, 2, 196)
                           : const Color(0xFF3B82F6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),

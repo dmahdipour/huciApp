@@ -29,7 +29,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
-  String _selectedAccountType = 'Public';
   AppLanguage _currentLanguage = AppLanguage.fa;
 
   @override
@@ -101,8 +100,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   void _onBottomNavTapped(int index) => setState(() => _selectedIndex = index);
-  void _onAccountTypeSelected(String type) =>
-      setState(() => _selectedAccountType = type);
 
   Widget _buildCurrentPage() {
     switch (_selectedIndex) {
@@ -151,6 +148,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 16),
               const PlayButton(),
               const SizedBox(height: 8),
+
+              // ✅ RESTORED SCORE DISPLAY
               Consumer<UserProvider>(
                 builder: (context, userProvider, child) {
                   final localizations = AppLocalizations(_currentLanguage);
@@ -167,6 +166,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   );
                 },
               ),
+
               const SizedBox(height: 16),
               const ActionButtons(),
               const SizedBox(height: 14),
@@ -201,9 +201,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onLanguageChanged: _handleLanguageChanged,
                       ),
                       const SizedBox(height: 8),
-                      AccountTypeSelector(
-                        selectedType: _selectedAccountType,
-                        onSelected: _onAccountTypeSelected,
+
+                      // ✅ FIXED: Wrapped in Consumer to use the real API memberType
+                      Consumer<UserProvider>(
+                        builder: (context, userProvider, child) {
+                          return AccountTypeSelector(
+                            selectedType: userProvider.memberType,
+                            onSelected: (type) {
+                              // Handled internally by AccountTypeSelector
+                            },
+                          );
+                        },
                       ),
                     ],
                   ),

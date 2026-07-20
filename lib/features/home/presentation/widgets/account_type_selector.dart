@@ -1,16 +1,20 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:telegram_bot/core/models/membership_type.dart';
-import 'package:telegram_bot/features/home/presentation/pages/membership_page.dart';
+import '../pages/membership_page.dart';
+import '../../../../core/models/membership_type.dart';
+import '../../../../core/localization/app_language.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class AccountTypeSelector extends StatelessWidget {
   final String selectedType;
   final ValueChanged<String> onSelected;
+  final AppLanguage language;
 
   const AccountTypeSelector({
     super.key,
     required this.selectedType,
     required this.onSelected,
+    this.language = AppLanguage.fa,
   });
 
   static const _types = [
@@ -19,14 +23,40 @@ class AccountTypeSelector extends StatelessWidget {
     _AccType('Producer', Color(0xFFA855F7), Icons.auto_awesome_rounded),
   ];
 
-  void handleTap(BuildContext context, String label) {
+  void _handleTap(BuildContext context, String label) {
+    final loc = AppLocalizations(language);
+
+    // If tapping the currently selected role
+    if (label == selectedType) {
+      // If it's Public, just silently accept it (no annoying SnackBar)
+      if (label == 'Public') {
+        onSelected(label);
+        return;
+      }
+
+      // For Developer/Producer, show the localized SnackBar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(loc.alreadyMember(label)),
+          backgroundColor: const Color(0xFF22C55E),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Otherwise, navigate to the request page
     if (label == 'Developer') {
       Navigator.push(
         context,
         MaterialPageRoute(
           builder:
-              (context) => const MembershipPage(
+              (context) => MembershipPage(
                 membershipType: MembershipType.developer,
+                language: language,
               ),
         ),
       );
@@ -35,8 +65,10 @@ class AccountTypeSelector extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder:
-              (context) =>
-                  const MembershipPage(membershipType: MembershipType.producer),
+              (context) => MembershipPage(
+                membershipType: MembershipType.producer,
+                language: language, // Pass language down
+              ),
         ),
       );
     } else {
@@ -67,7 +99,7 @@ class AccountTypeSelector extends StatelessWidget {
                     final isSelected = selectedType == type.label;
                     return Expanded(
                       child: GestureDetector(
-                        onTap: () => handleTap(context, type.label),
+                        onTap: () => _handleTap(context, type.label),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,

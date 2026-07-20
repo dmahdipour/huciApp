@@ -549,7 +549,7 @@ class AppLocalizations {
   String get becomeProducer => switch (language) {
     AppLanguage.en => 'Become a Producer',
     AppLanguage.fr => 'Devenir Producteur',
-    AppLanguage.fa => 'تبدیل به تولیدکننده شوید',
+    AppLanguage.fa => 'تبدیل به تهیه‌کننده شوید',
   };
 
   String get becomeDeveloper => switch (language) {
@@ -562,6 +562,21 @@ class AppLocalizations {
     AppLanguage.en => 'Unlock Exclusive Benefits!',
     AppLanguage.fr => 'Débloquez des avantages exclusifs !',
     AppLanguage.fa => 'مزایای انحصاری را باز کنید!',
+  };
+
+  String get request => switch (language) {
+    AppLanguage.en => 'Request',
+    AppLanguage.fr => 'Demande',
+    AppLanguage.fa => 'درخواست',
+  };
+
+  String get requestSubmittedMessage => switch (language) {
+    AppLanguage.en =>
+      'Your request has been submitted successfully. We will review your application and contact you soon.',
+    AppLanguage.fr =>
+      'Votre demande a été soumise avec succès. Nous examinerons votre candidature et vous contacterons bientôt.',
+    AppLanguage.fa =>
+      'درخواست شما با موفقیت ثبت شد. ما درخواست شما را بررسی کرده و به زودی با شما تماس خواهیم گرفت.',
   };
 
   String get asAProducer => switch (language) {
@@ -672,6 +687,11 @@ class AppLocalizations {
     AppLanguage.en => _englishIncomeStreams,
     AppLanguage.fr => _frenchIncomeStreams,
     AppLanguage.fa => _persianIncomeStreams,
+  };
+  String alreadyMember(String role) => switch (language) {
+    AppLanguage.en => 'You are already a $role!',
+    AppLanguage.fr => 'Vous êtes déjà $role !',
+    AppLanguage.fa => 'شما در حال حاضر $role هستید!',
   };
 }
 
