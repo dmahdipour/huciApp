@@ -241,16 +241,6 @@ class ApiService {
   // USER DATA APIs
   // ─────────────────────────────────────────────────────────────
 
-  Future<ApiResponse<dynamic>> getReferrals() async {
-    final response = await post('/member/referals', {});
-    return ApiResponse<dynamic>(
-      success: response.success,
-      statusCode: response.statusCode,
-      data: response.data?['data'],
-      message: response.message,
-    );
-  }
-
   Future<ApiResponse<dynamic>> getScore() async {
     final response = await post('/member/get_score', {});
     return ApiResponse<dynamic>(
@@ -260,6 +250,21 @@ class ApiService {
       message: response.message,
     );
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // SETTINGS / CONFIG APIs
+  // ─────────────────────────────────────────────────────────────
+
+  Future<ApiResponse<dynamic>> getReferralScore() async {
+    final response = await post('/setting', {'name': 'Referal_Score'});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
   // ─────────────────────────────────────────────────────────────
   // MESSAGE APIs
   // ─────────────────────────────────────────────────────────────
@@ -284,6 +289,19 @@ class ApiService {
   Future<ApiResponse<dynamic>> getUnreadMessageCount() async {
     // We call post, then manually extract the inner 'data' object
     final response = await post('/message/unread_message_count', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // REFERRALS APIs
+  // ─────────────────────────────────────────────────────────────
+  Future<ApiResponse<dynamic>> getReferrals() async {
+    final response = await post('/member/referals', {});
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,

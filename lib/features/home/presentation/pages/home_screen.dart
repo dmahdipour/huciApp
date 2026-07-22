@@ -18,7 +18,8 @@ import 'info_screen.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/providers/language_provider.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,7 +30,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
-  AppLanguage _currentLanguage = AppLanguage.fa;
 
   @override
   void initState() {
@@ -46,21 +46,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _init() async {
     final prefs = await SharedPreferences.getInstance();
-    _applyLanguage(prefs);
     _checkAndShowWelcome(prefs);
     _fetchInitialUnreadCount();
-  }
-
-  void _applyLanguage(SharedPreferences prefs) {
-    final code = prefs.getString('app_language') ?? 'fa';
-    if (!mounted) return;
-    setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
-  }
-
-  void _handleLanguageChanged(AppLanguage newLanguage) {
-    setState(() {
-      _currentLanguage = newLanguage;
-    });
   }
 
   Future<void> _fetchInitialUnreadCount() async {
@@ -91,9 +78,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       barrierColor: Colors.black.withValues(alpha: 0.7),
       builder:
           (context) => WelcomeOverlay(
-            language: _currentLanguage,
-            onLanguageChanged:
-                (lang) => setState(() => _currentLanguage = lang),
             onClose: () => Navigator.of(context).pop(),
           ),
     );
@@ -106,19 +90,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       case 1:
         return BasicPrinciplesScreen(
           key: const ValueKey(1),
-          language: _currentLanguage,
         );
       case 2:
         return const FriendsScreen(key: ValueKey(2));
       case 3:
-        return MyWidget(key: const ValueKey(3), language: _currentLanguage);
+        return MyWidget(key: const ValueKey(3));
       case 4:
         return GameGuideScreen(
           key: const ValueKey(4),
-          language: _currentLanguage,
         );
       case 5:
-        return InfoScreen(key: const ValueKey(5), language: _currentLanguage);
+        return InfoScreen(key: const ValueKey(5));
       default:
         return SingleChildScrollView(
           key: const ValueKey(0),
@@ -152,7 +134,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               // ✅ RESTORED SCORE DISPLAY
               Consumer<UserProvider>(
                 builder: (context, userProvider, child) {
-                  final localizations = AppLocalizations(_currentLanguage);
+                  final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+                  final localizations = AppLocalizations(currentLanguage);
                   final currentScore = userProvider.score;
 
                   return Text(
@@ -196,10 +179,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Column(
                     children: [
                       const SizedBox(height: 4),
-                      TopBar(
-                        language: _currentLanguage,
-                        onLanguageChanged: _handleLanguageChanged,
-                      ),
+                      TopBar(),
                       const SizedBox(height: 8),
 
                       // ✅ FIXED: Wrapped in Consumer to use the real API memberType

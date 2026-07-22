@@ -5,32 +5,18 @@ import 'package:telegram_bot/features/home/presentation/pages/settings_screen.da
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../auth/presentation/pages/auth_screen.dart';
 import 'language_selector_dialog.dart';
 
 class ProfileBottomSheet extends StatelessWidget {
-  final AppLanguage language;
-  final Function(AppLanguage) onLanguageChanged;
+  const ProfileBottomSheet({super.key});
 
-  const ProfileBottomSheet({
-    super.key,
-    this.language = AppLanguage.en,
-    required this.onLanguageChanged,
-  });
-
-  static void show(
-    BuildContext context, {
-    required AppLanguage language,
-    required Function(AppLanguage) onLanguageChanged,
-  }) {
+  static void show(BuildContext context) {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
-      builder:
-          (context) => ProfileBottomSheet(
-            language: language,
-            onLanguageChanged: onLanguageChanged,
-          ),
+      builder: (context) => const ProfileBottomSheet(),
     );
   }
 
@@ -40,18 +26,15 @@ class ProfileBottomSheet extends StatelessWidget {
       showDialog(
         context: context,
         barrierDismissible: true,
-        builder:
-            (context) => LanguageSelectorDialog(
-              currentLanguage: language,
-              onLanguageChanged: onLanguageChanged,
-            ),
+        builder: (context) => LanguageSelectorDialog(),
       );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Consumer<UserProvider>(
       builder: (context, userProvider, child) {
@@ -74,7 +57,7 @@ class ProfileBottomSheet extends StatelessWidget {
               const SizedBox(height: 4),
               _buildMemberBadge(userProvider),
               const SizedBox(height: 8),
-              _buildJoinDate(userProvider),
+              _buildJoinDate(userProvider, localizations),
               const SizedBox(height: 24),
               _buildSheetItem(
                 context,
@@ -85,21 +68,15 @@ class ProfileBottomSheet extends StatelessWidget {
                 context,
                 Icons.settings_outlined,
                 localizations.settings,
-                onTap:
-                    () => {
-                      Navigator.pop(context),
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder:
-                              (context) => SettingsScreen(
-                                language: language,
-                                currentLanguage: language,
-                                onLanguageChanged: onLanguageChanged,
-                              ),
-                        ),
-                      ),
-                    },
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const SettingsScreen(),
+                    ),
+                  );
+                },
               ),
               const Divider(color: Color(0xFF334155), height: 32),
               _buildSheetItem(
@@ -173,14 +150,17 @@ class ProfileBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildJoinDate(UserProvider userProvider) {
+  Widget _buildJoinDate(
+    UserProvider userProvider,
+    AppLocalizations localizations,
+  ) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         const Icon(Icons.calendar_today, size: 12, color: Colors.white60),
         const SizedBox(width: 4),
         Text(
-          'Joined ${userProvider.daysSinceRegistration} days ago',
+          localizations.memberSinceDate(userProvider.registerDateTime),
           style: const TextStyle(color: Colors.white60, fontSize: 12),
         ),
       ],
@@ -242,7 +222,8 @@ class ProfileBottomSheet extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context, UserProvider userProvider) async {
-    final localizations = AppLocalizations(language);
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     final shouldLogout = await showDialog<bool>(
       context: context,
@@ -254,24 +235,24 @@ class ProfileBottomSheet extends StatelessWidget {
             ),
             title: Row(
               children: [
-                Icon(Icons.logout, color: Colors.redAccent),
-                SizedBox(width: 12),
+                const Icon(Icons.logout, color: Colors.redAccent),
+                const SizedBox(width: 12),
                 Text(
                   localizations.logout,
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ],
             ),
             content: Text(
               localizations.logoutConfirm,
-              style: TextStyle(color: Colors.white70),
+              style: const TextStyle(color: Colors.white70),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
                   localizations.cancel,
-                  style: TextStyle(color: Colors.white70),
+                  style: const TextStyle(color: Colors.white70),
                 ),
               ),
               ElevatedButton(
@@ -284,7 +265,7 @@ class ProfileBottomSheet extends StatelessWidget {
                 ),
                 child: Text(
                   localizations.logout,
-                  style: TextStyle(color: Colors.white),
+                  style: const TextStyle(color: Colors.white),
                 ),
               ),
             ],

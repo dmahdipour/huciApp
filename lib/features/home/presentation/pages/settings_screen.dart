@@ -1,18 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/localization/app_language.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 class SettingsScreen extends StatefulWidget {
-  final AppLanguage language;
-  final AppLanguage currentLanguage;
-  final Function(AppLanguage) onLanguageChanged;
-
   const SettingsScreen({
     super.key,
-    this.language = AppLanguage.fa,
-    required this.currentLanguage,
-    required this.onLanguageChanged,
   });
 
   @override
@@ -20,14 +14,12 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  late AppLanguage _selectedLanguage;
   late AppLanguage _pendingLanguage;
 
   @override
   void initState() {
     super.initState();
-    _selectedLanguage = widget.currentLanguage;
-    _pendingLanguage = widget.currentLanguage;
+    _pendingLanguage = context.read<LanguageProvider>().currentLanguage;
   }
 
   Future<void> _changeLanguage(AppLanguage language) async {
@@ -35,16 +27,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString('app_language', language.code);
 
     setState(() {
-      _selectedLanguage = language;
       _pendingLanguage = language;
     });
 
-    widget.onLanguageChanged(language);
+    context.read<LanguageProvider>().setLanguage(language);
   }
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(widget.language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -101,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () {
-                          setState(() => _pendingLanguage = _selectedLanguage);
+                          setState(() => _pendingLanguage = currentLanguage);
                           Navigator.pop(context);
                         },
                         style: OutlinedButton.styleFrom(
@@ -114,7 +106,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ),
                         child: Text(
-                          'Cancel',
+                          localizations.cancel,
                           style: TextStyle(
                             color: Colors.white.withOpacity(0.55),
                             fontSize: 14,
@@ -126,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     Expanded(
                       child: ElevatedButton(
                         onPressed:
-                            _pendingLanguage != _selectedLanguage
+                            _pendingLanguage != currentLanguage
                                 ? () => _changeLanguage(_pendingLanguage)
                                 : null,
                         style: ElevatedButton.styleFrom(
@@ -140,9 +132,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                           elevation: 0,
                         ),
-                        child: const Text(
-                          'Apply',
-                          style: TextStyle(
+                        child: Text(
+                          localizations.apply,
+                          style: const TextStyle(
                             color: Colors.black,
                             fontWeight: FontWeight.bold,
                             fontSize: 14,

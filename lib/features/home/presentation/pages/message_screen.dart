@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:telegram_bot/features/auth/presentation/pages/auth_screen.dart';
-import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/message_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../widgets/message_card.dart';
 import '../pages/message_detail_screen.dart';
 
 class MessagesScreen extends StatefulWidget {
-  final AppLanguage language;
-  const MessagesScreen({super.key, this.language = AppLanguage.fa});
+  const MessagesScreen({super.key});
 
   @override
   State<MessagesScreen> createState() => _MessagesScreenState();
@@ -29,7 +28,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
     Future.delayed(const Duration(seconds: 1), _loadMessages);
   }
 
-  AppLocalizations get localizations => AppLocalizations.of(widget.language);
+  AppLocalizations get localizations {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
 
   Future<void> _loadMessages() async {
     setState(() {
@@ -109,7 +111,6 @@ class _MessagesScreenState extends State<MessagesScreen> {
         builder:
             (context) => MessageDetailScreen(
               message: message,
-              language: widget.language,
             ),
       ),
     );
@@ -228,7 +229,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           const Icon(Icons.error_outline, color: Colors.red, size: 64),
           const SizedBox(height: 16),
           Text(
-            'Error loading messages',
+            localizations.errorLoadingMessages,
             style: TextStyle(
               color: Colors.white.withOpacity(0.8),
               fontSize: 18,
@@ -256,7 +257,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text('Retry', style: TextStyle(color: Colors.white)),
+            child: Text(localizations.retry, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),

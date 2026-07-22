@@ -1,20 +1,20 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; // Added import for Provider
 import '../pages/membership_page.dart';
 import '../../../../core/models/membership_type.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/providers/language_provider.dart'; // Added import for LanguageProvider
 
 class AccountTypeSelector extends StatelessWidget {
   final String selectedType;
   final ValueChanged<String> onSelected;
-  final AppLanguage language;
 
   const AccountTypeSelector({
     super.key,
     required this.selectedType,
     required this.onSelected,
-    this.language = AppLanguage.fa,
   });
 
   static const _types = [
@@ -24,7 +24,11 @@ class AccountTypeSelector extends StatelessWidget {
   ];
 
   void _handleTap(BuildContext context, String label) {
-    final loc = AppLocalizations(language);
+    final currentLanguage =
+        context
+            .read<LanguageProvider>()
+            .currentLanguage; // Get language from provider
+    final loc = AppLocalizations(currentLanguage);
 
     // If tapping the currently selected role
     if (label == selectedType) {
@@ -54,9 +58,9 @@ class AccountTypeSelector extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder:
-              (context) => MembershipPage(
+              (context) => const MembershipPage(
                 membershipType: MembershipType.developer,
-                language: language,
+                // language: language, // Removed language parameter
               ),
         ),
       );
@@ -65,9 +69,9 @@ class AccountTypeSelector extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder:
-              (context) => MembershipPage(
+              (context) => const MembershipPage(
                 membershipType: MembershipType.producer,
-                language: language, // Pass language down
+                // language: language, // Removed language parameter
               ),
         ),
       );

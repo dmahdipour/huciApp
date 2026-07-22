@@ -58,17 +58,21 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class ActionButtons extends StatelessWidget {
   const ActionButtons({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations(context.watch<LanguageProvider>().currentLanguage);
     return Row(
       children: [
         Expanded(
           child: _ActionButton(
-            label: 'Mini Games',
+            label: localizations.miniGamesLabel,
             icon: Icons.sports_esports_rounded,
             accentColor: const Color(0xFF3B82F6),
             onTap: () => debugPrint('Mini Games tapped'),
@@ -77,7 +81,7 @@ class ActionButtons extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: _ActionButton(
-            label: 'Media',
+            label: localizations.mediaLabel,
             icon: Icons.play_circle_outline_rounded,
             accentColor: const Color(0xFF8B5CF6),
             onTap: () => debugPrint('Media tapped'),

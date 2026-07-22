@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../../../../core/localization/app_language.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
 
 class GameGuideScreen extends StatelessWidget {
-  final AppLanguage language;
-  const GameGuideScreen({super.key, this.language = AppLanguage.fa});
+  const GameGuideScreen({super.key});
 
   Future<void> _launchURL(String url) async {
     final uri = Uri.parse(url);
@@ -16,7 +17,9 @@ class GameGuideScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final data = getInfoData(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+    final data = getInfoData(currentLanguage);
 
     return Container(
       width: double.infinity,
@@ -38,10 +41,10 @@ class GameGuideScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               child: Column(
                 children: [
-                  const Text(
-                    'Join the Heart of the Game!',
+                  Text(
+                    localizations.joinHeartOfGame,
                     textAlign: TextAlign.center,
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -57,9 +60,9 @@ class GameGuideScreen extends StatelessWidget {
                       color: Colors.white.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Text(
-                      'Game Guides',
-                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                    child: Text(
+                      localizations.gameGuides,
+                      style: const TextStyle(color: Colors.white70, fontSize: 16),
                     ),
                   ),
                 ],
@@ -74,7 +77,7 @@ class GameGuideScreen extends StatelessWidget {
                   Expanded(
                     child: _buildColorButton(
                       context,
-                      label: 'Game',
+                      label: localizations.game,
                       color: const Color(0xFFFFC107), // Amber
                       icon: Icons.sports_esports,
                       onTap: () => _showGameDetails(context, data.play),
@@ -84,7 +87,7 @@ class GameGuideScreen extends StatelessWidget {
                   Expanded(
                     child: _buildColorButton(
                       context,
-                      label: 'Play',
+                      label: localizations.play,
                       color: const Color(0xFFFF5722), // Deep Orange
                       icon: Icons.play_arrow,
                       onTap: () => _showPlayDetails(context, data.play),
@@ -101,7 +104,7 @@ class GameGuideScreen extends StatelessWidget {
                   Expanded(
                     child: _buildColorButton(
                       context,
-                      label: 'MiniGame',
+                      label: localizations.miniGame,
                       color: const Color(0xFF2196F3), // Blue
                       icon: Icons.casino,
                       onTap:
@@ -112,7 +115,7 @@ class GameGuideScreen extends StatelessWidget {
                   Expanded(
                     child: _buildColorButton(
                       context,
-                      label: 'Media',
+                      label: localizations.mediaLabel,
                       color: const Color(0xFF4CAF50), // Green
                       icon: Icons.movie,
                       onTap: () => _showMediaDetails(context, data.media),
@@ -131,9 +134,9 @@ class GameGuideScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'This game is generally divided into three main sections:',
-                      style: TextStyle(
+                    Text(
+                      localizations.gameDividedIntoThree,
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
@@ -143,24 +146,24 @@ class GameGuideScreen extends StatelessWidget {
 
                     // Overview Cards
                     _buildOverviewCard(
-                      '🎮 Game & Play',
-                      'Story Relay & Voting System',
+                      '🎮 ${localizations.gameAndPlay}',
+                      localizations.storyRelayVoting,
                       data.play.fullContent,
                       const Color(0xFFFF5722),
                     ),
                     const SizedBox(height: 16),
 
                     _buildOverviewCard(
-                      '🎲 Mini Games',
-                      'Chance Flip - Test Your Luck',
+                      '🎲 ${localizations.miniGamesLabel}',
+                      localizations.chanceFlipTestLuck,
                       data.miniGames.fullContent,
                       const Color(0xFFFFC107),
                     ),
                     const SizedBox(height: 16),
 
                     _buildOverviewCard(
-                      '🎬 Media',
-                      'Zodiac Emotion Voting',
+                      '🎬 ${localizations.mediaLabel}',
+                      localizations.zodiacEmotionVoting,
                       data.media.fullContent,
                       const Color(0xFF26C6DA),
                     ),
@@ -199,9 +202,9 @@ class GameGuideScreen extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              const Text(
-                                'Important Note',
-                                style: TextStyle(
+                              Text(
+                                localizations.importantNote,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
@@ -367,16 +370,16 @@ class GameGuideScreen extends StatelessWidget {
                     Navigator.pop(context);
                     _launchURL(section.videoUrl);
                   },
-                  child: const Text(
-                    'Watch Video',
-                    style: TextStyle(color: Color(0xFF80DEEA)),
+                  child: Text(
+                    AppLocalizations.of(context.read<LanguageProvider>().currentLanguage).watchVideo,
+                    style: const TextStyle(color: Color(0xFF80DEEA)),
                   ),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
-                  'Close',
-                  style: TextStyle(color: Colors.white70),
+                child: Text(
+                  AppLocalizations.of(context.read<LanguageProvider>().currentLanguage).close,
+                  style: const TextStyle(color: Colors.white70),
                 ),
               ),
             ],

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/app_language.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/membership_type.dart';
 
 class MembershipPage extends StatelessWidget {
   final MembershipType membershipType;
-  final AppLanguage language;
 
   const MembershipPage({
     super.key,
     required this.membershipType,
-    this.language = AppLanguage.en,
   });
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
     final isProducer = membershipType == MembershipType.producer;
 
     final title =

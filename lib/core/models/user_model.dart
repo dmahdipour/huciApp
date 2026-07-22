@@ -5,11 +5,12 @@ class UserModel {
   final String name;
   final String? telegramId;
   final String? avatar;
-  final DateTime registerDate; // was String
+  final DateTime registerDate;
   final String memberType;
   final int score;
   final int token;
   final int notificationCount;
+  final int referralCode;
 
   const UserModel({
     required this.id,
@@ -23,6 +24,7 @@ class UserModel {
     required this.score,
     required this.token,
     required this.notificationCount,
+    required this.referralCode,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class UserModel {
       score: (json['score'] as num?)?.toInt() ?? 0,
       token: (json['token'] as num?)?.toInt() ?? 0,
       notificationCount: (json['notification_count'] as num?)?.toInt() ?? 0,
+      referralCode: (json['referal_code'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -114,6 +117,7 @@ class UserModel {
     'score': score,
     'token': token,
     'notification_count': notificationCount,
+    'referal_code': referralCode,
   };
 
   UserModel copyWith({
@@ -128,6 +132,7 @@ class UserModel {
     int? score,
     int? token,
     int? notificationCount,
+    int? referralCode,
   }) {
     return UserModel(
       id: id ?? this.id,
@@ -141,6 +146,7 @@ class UserModel {
       score: score ?? this.score,
       token: token ?? this.token,
       notificationCount: notificationCount ?? this.notificationCount,
+      referralCode: referralCode ?? this.referralCode,
     );
   }
 

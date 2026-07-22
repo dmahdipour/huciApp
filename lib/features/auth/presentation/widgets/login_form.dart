@@ -5,14 +5,13 @@ import 'package:telegram_bot/core/models/user_model.dart';
 import 'package:telegram_bot/core/providers/user_provider.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
-import '../../../../core/localization/app_language.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
 
 class LoginForm extends StatefulWidget {
-  final AppLanguage language;
-  const LoginForm({super.key, this.language = AppLanguage.fa});
+  const LoginForm({super.key});
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -27,7 +26,10 @@ class _LoginFormState extends State<LoginForm> {
   bool _obscurePassword = true;
   String? _formError;
 
-  AppLocalizations get loc => AppLocalizations(widget.language);
+  AppLocalizations get loc {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -160,7 +162,6 @@ class _LoginFormState extends State<LoginForm> {
                       builder:
                           (context) => EmailVerificationScreen(
                             email: email,
-                            language: widget.language,
                           ),
                     ),
                   );
@@ -288,9 +289,7 @@ class _LoginFormState extends State<LoginForm> {
                     context,
                     MaterialPageRoute(
                       builder:
-                          (context) => ForgotPasswordEmailScreen(
-                            language: widget.language,
-                          ),
+                          (context) => ForgotPasswordEmailScreen(),
                     ),
                   ),
               child: Text(

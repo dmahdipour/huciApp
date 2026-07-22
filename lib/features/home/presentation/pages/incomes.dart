@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 class MyWidget extends StatelessWidget {
-  final AppLanguage language;
-  const MyWidget({super.key, required this.language});
+  const MyWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final loc = AppLocalizations(currentLanguage);
 
     return Container(
       width: double.infinity,
@@ -58,7 +60,7 @@ class MyWidget extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/Pages/incomes/incomes.jpg',
+                      'assets/img/incomes.jpg',
                       fit: BoxFit.cover,
                       errorBuilder:
                           (_, __, ___) => Container(

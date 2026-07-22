@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 
 class ForgotPasswordResetScreen extends StatefulWidget {
   final String email;
-  final AppLanguage language;
   const ForgotPasswordResetScreen({
     super.key,
     required this.email,
-    this.language = AppLanguage.fa,
   });
 
   @override
@@ -38,7 +38,10 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
     _startResendTimer();
   }
 
-  AppLocalizations get loc => AppLocalizations(widget.language);
+  AppLocalizations get loc {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
 
   void _startResendTimer() {
     Future.delayed(const Duration(seconds: 1), () {

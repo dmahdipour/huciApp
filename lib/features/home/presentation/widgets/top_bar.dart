@@ -2,39 +2,29 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import 'profile_bottom_sheet.dart';
 import 'top_bar_icon_button.dart';
 import 'language_selector_dialog.dart';
 import '../pages/message_screen.dart';
 
 class TopBar extends StatelessWidget {
-  final AppLanguage language;
-  final Function(AppLanguage) onLanguageChanged;
-
-  const TopBar({
-    super.key,
-    this.language = AppLanguage.en,
-    required this.onLanguageChanged,
-  });
+  const TopBar({super.key});
 
   void _showLanguageSelector(BuildContext context) {
     showDialog(
       context: context,
       barrierDismissible: true,
-      builder:
-          (context) => LanguageSelectorDialog(
-            currentLanguage: language,
-            onLanguageChanged: onLanguageChanged,
-          ),
+      builder: (context) => LanguageSelectorDialog(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Consumer<UserProvider>(
       builder: (context, userProvider, child) {
@@ -62,12 +52,7 @@ class TopBar extends StatelessWidget {
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap:
-                          () => ProfileBottomSheet.show(
-                            context,
-                            language: language,
-                            onLanguageChanged: onLanguageChanged,
-                          ),
+                      onTap: () => ProfileBottomSheet.show(context),
                       child: Container(
                         width: 34,
                         height: 34,
@@ -131,7 +116,7 @@ class TopBar extends StatelessWidget {
                               const SizedBox(width: 5),
                               Text(
                                 registerDate != null
-                                    ? _formatDate(registerDate)
+                                    ? _formatDate(context, registerDate)
                                     : '',
                                 style: const TextStyle(
                                   color: Color(0xFF64748B),
@@ -158,8 +143,7 @@ class TopBar extends StatelessWidget {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder:
-                                (context) => MessagesScreen(language: language),
+                            builder: (context) => MessagesScreen(),
                           ),
                         );
                       },
@@ -174,21 +158,9 @@ class TopBar extends StatelessWidget {
     );
   }
 
-  String _formatDate(DateTime date) {
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return 'Member since ${date.day} ${months[date.month - 1]} ${date.year}';
+  String _formatDate(BuildContext context, DateTime date) {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+    return localizations.memberSinceDate(date);
   }
 }

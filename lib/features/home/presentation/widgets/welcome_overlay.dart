@@ -282,18 +282,16 @@
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 
 class WelcomeOverlay extends StatefulWidget {
-  final AppLanguage language;
-  final ValueChanged<AppLanguage> onLanguageChanged;
   final VoidCallback onClose;
 
   const WelcomeOverlay({
     super.key,
-    required this.language,
-    required this.onLanguageChanged,
     required this.onClose,
   });
 
@@ -304,14 +302,12 @@ class WelcomeOverlay extends StatefulWidget {
 class _WelcomeOverlayState extends State<WelcomeOverlay>
     with SingleTickerProviderStateMixin {
   bool _dontShowAgain = false;
-  late AppLanguage _currentLanguage;
   late final AnimationController _animController;
   late final Animation<double> _scaleAnim;
 
   @override
   void initState() {
     super.initState();
-    _currentLanguage = widget.language;
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 350),
@@ -329,8 +325,12 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
     super.dispose();
   }
 
-  AppLocalizations get _loc => AppLocalizations.of(_currentLanguage);
-  bool get _isRtl => _currentLanguage == AppLanguage.fa;
+  AppLocalizations get _loc {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
+
+  bool get _isRtl => context.watch<LanguageProvider>().currentLanguage == AppLanguage.fa;
   TextDirection get _textDirection =>
       _isRtl ? TextDirection.rtl : TextDirection.ltr;
   CrossAxisAlignment get _crossAlign =>
@@ -449,6 +449,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
   }
 
   Widget _buildLanguageToggle() {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: Row(
@@ -456,15 +457,12 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
         textDirection: TextDirection.ltr,
         children:
             AppLanguage.values.map((lang) {
-              final isSelected = _currentLanguage == lang;
+              final isSelected = currentLanguage == lang;
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: GestureDetector(
                   onTap: () async {
-                    setState(() => _currentLanguage = lang);
-                    widget.onLanguageChanged(lang);
-                    final prefs = await SharedPreferences.getInstance();
-                    await prefs.setString('app_language', lang.code);
+                    context.read<LanguageProvider>().setLanguage(lang);
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),

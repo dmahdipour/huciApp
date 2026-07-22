@@ -41,6 +41,9 @@
 // }
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class PlayButton extends StatefulWidget {
   const PlayButton({super.key});
@@ -75,6 +78,7 @@ class _PlayButtonState extends State<PlayButton>
 
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations(context.watch<LanguageProvider>().currentLanguage);
     return AnimatedBuilder(
       animation: _glowAnimation,
       builder: (context, child) {
@@ -98,18 +102,18 @@ class _PlayButtonState extends State<PlayButton>
                 ),
               ],
             ),
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
+                const Icon(
                   Icons.play_arrow_rounded,
                   color: Color(0xFF1C1105),
                   size: 24,
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
-                  'Play',
-                  style: TextStyle(
+                  localizations.play,
+                  style: const TextStyle(
                     color: Color(0xFF1C1105),
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

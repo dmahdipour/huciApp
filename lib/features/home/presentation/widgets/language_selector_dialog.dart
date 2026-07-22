@@ -1,17 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart'; // Keep for now if _saveLanguage still uses it, but will remove if not needed
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/providers/language_provider.dart';
 
 class LanguageSelectorDialog extends StatefulWidget {
-  final AppLanguage currentLanguage;
-  final Function(AppLanguage) onLanguageChanged;
-
-  const LanguageSelectorDialog({
-    super.key,
-    required this.currentLanguage,
-    required this.onLanguageChanged,
-  });
+  const LanguageSelectorDialog({super.key});
 
   @override
   State<LanguageSelectorDialog> createState() => _LanguageSelectorDialogState();
@@ -23,18 +18,16 @@ class _LanguageSelectorDialogState extends State<LanguageSelectorDialog> {
   @override
   void initState() {
     super.initState();
-    _selectedLanguage = widget.currentLanguage;
+    _selectedLanguage = context.read<LanguageProvider>().currentLanguage;
   }
 
   Future<void> _saveLanguage(AppLanguage language) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_language', language.code);
+    // LanguageProvider will handle saving to SharedPreferences and notifying listeners
+    context.read<LanguageProvider>().setLanguage(language);
 
     setState(() {
       _selectedLanguage = language;
     });
-
-    widget.onLanguageChanged(language);
 
     if (mounted) {
       Navigator.of(context).pop();
@@ -43,22 +36,23 @@ class _LanguageSelectorDialogState extends State<LanguageSelectorDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(widget.currentLanguage);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Dialog(
-      backgroundColor: Color(0xFF0f172a),
+      backgroundColor: const Color(0xFF0f172a),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: const Color(0xFF334155).withValues(alpha: 0.4)),
+        side: BorderSide(color: const Color(0xFF334155).withOpacity(0.4)),
       ),
       child: Padding(
-        padding: EdgeInsets.all(24),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.language_outlined,
                   color: Color.fromARGB(255, 241, 244, 245),
                   size: 28,

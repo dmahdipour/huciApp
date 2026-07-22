@@ -36,12 +36,82 @@ class AppLocalizations {
   };
 
   String get guideImagePath => switch (language) {
-    AppLanguage.en =>
-      'assets/Pages/Game Guides/Game Guide English/Game Guide English.jpeg',
-    AppLanguage.fr =>
-      'assets/Pages/Game Guides/Game Guide French/Game Guide French.jpeg',
-    AppLanguage.fa =>
-      'assets/Pages/Game Guides/Game Guide Persian/Game Guide Persian.jpeg',
+    AppLanguage.en => 'assets/img/GameGuideEnglish.jpeg',
+    AppLanguage.fr => 'assets/img/GameGuideFrench.jpeg',
+    AppLanguage.fa => 'assets/img/GameGuidePersian.jpeg',
+  };
+
+  // Referral screen
+  String get friendsAndReferral => switch (language) {
+    AppLanguage.en => 'Friends & Referral',
+    AppLanguage.fr => 'Amis et Parrainage',
+    AppLanguage.fa => 'دوستان و دعوت',
+  };
+
+  String get inviteFriendsEarnRewards => switch (language) {
+    AppLanguage.en => 'Invite friends and earn rewards',
+    AppLanguage.fr => 'Invitez des amis et gagnez des recompenses',
+    AppLanguage.fa => 'دوستان خود را دعوت کنید و پاداش بگیرید',
+  };
+
+  String get myReferralCode => switch (language) {
+    AppLanguage.en => 'My Referral Code:',
+    AppLanguage.fr => 'Mon code de parrainage :',
+    AppLanguage.fa => 'کد دعوت من:',
+  };
+
+  String get referralCodeCopied => switch (language) {
+    AppLanguage.en => 'Referral code copied!',
+    AppLanguage.fr => 'Code de parrainage copie !',
+    AppLanguage.fa => 'کد دعوت کپی شد!',
+  };
+
+  String get joinHuciUsingMyReferralCode => switch (language) {
+    AppLanguage.en => 'Join HUCI using my referral code:',
+    AppLanguage.fr => 'Rejoignez HUCI en utilisant mon code de parrainage :',
+    AppLanguage.fa => 'با استفاده از کد دعوت من به HUCI بپیوندید:',
+  };
+
+  String getPercentFromScore(String percent) => switch (language) {
+    AppLanguage.en => 'Get $percent% from each individual\'s score',
+    AppLanguage.fr => 'Obtenez $percent% du score de chaque personne',
+    AppLanguage.fa => '$percent٪ از امتیاز هر فرد را دریافت کنید',
+  };
+
+  String get referralBenefitUnavailable => switch (language) {
+    AppLanguage.en => 'Benefit percentage currently unavailable',
+    AppLanguage.fr => 'Pourcentage de avantage actuellement indisponible',
+    AppLanguage.fa => 'درصد پاداش در حال حاضر در دسترس نیست',
+  };
+
+  String get yourReferralStats => switch (language) {
+    AppLanguage.en => 'Your Referral Stats',
+    AppLanguage.fr => 'Vos statistiques de parrainage',
+    AppLanguage.fa => 'آمار دعوت شما',
+  };
+
+  String get totalReferrals => switch (language) {
+    AppLanguage.en => 'Total Referrals',
+    AppLanguage.fr => 'Total des parrainages',
+    AppLanguage.fa => 'مجموع دعوت‌ها',
+  };
+
+  String get totalEarned => switch (language) {
+    AppLanguage.en => 'Total Earned',
+    AppLanguage.fr => 'Total gagne',
+    AppLanguage.fa => 'مجموع درآمد',
+  };
+
+  String get noReferrals => switch (language) {
+    AppLanguage.en => 'No referrals yet',
+    AppLanguage.fr => 'Aucun parrainage pour l\'instant',
+    AppLanguage.fa => 'هیچ دوستی ندارید',
+  };
+
+  String get noReferralsDescription => switch (language) {
+    AppLanguage.en => 'Invite friends to see them here',
+    AppLanguage.fr => 'Invitez des amis pour les voir ici',
+    AppLanguage.fa => 'دوستان خود را دعوت کنید تا آنها را در اینجا ببینید',
   };
 
   // ─── NEW AUTH TRANSLATIONS ──
@@ -692,6 +762,224 @@ class AppLocalizations {
     AppLanguage.en => 'You are already a $role!',
     AppLanguage.fr => 'Vous êtes déjà $role !',
     AppLanguage.fa => 'شما در حال حاضر $role هستید!',
+  };
+
+  // ─── INFO SCREEN TRANSLATIONS ───
+  String get informationHub => switch (language) {
+    AppLanguage.en => 'Information Hub',
+    AppLanguage.fr => 'Centre d\'information',
+    AppLanguage.fa => 'مرکز اطلاعات',
+  };
+
+  String get exploreWorldOfHuci => switch (language) {
+    AppLanguage.en => 'Explore The World of HUCI',
+    AppLanguage.fr => 'Explorez le monde de HUCI',
+    AppLanguage.fa => 'دنیای HUCI را کاوش کنید',
+  };
+
+  // ─── GAME GUIDE TRANSLATIONS ───
+  String get joinHeartOfGame => switch (language) {
+    AppLanguage.en => 'Join the Heart of the Game!',
+    AppLanguage.fr => 'Rejoignez le cœur du jeu !',
+    AppLanguage.fa => 'به قلب بازی بپیوندید!',
+  };
+
+  String get gameGuides => switch (language) {
+    AppLanguage.en => 'Game Guides',
+    AppLanguage.fr => 'Guides du jeu',
+    AppLanguage.fa => 'راهنمای بازی',
+  };
+
+  String get game => switch (language) {
+    AppLanguage.en => 'Game',
+    AppLanguage.fr => 'Jeu',
+    AppLanguage.fa => 'بازی',
+  };
+
+  String get play => switch (language) {
+    AppLanguage.en => 'Play',
+    AppLanguage.fr => 'Jouer',
+    AppLanguage.fa => 'بازی کن',
+  };
+
+  String get miniGame => switch (language) {
+    AppLanguage.en => 'MiniGame',
+    AppLanguage.fr => 'Mini Jeu',
+    AppLanguage.fa => 'بازی کوچک',
+  };
+
+  String get mediaLabel => switch (language) {
+    AppLanguage.en => 'Media',
+    AppLanguage.fr => 'Média',
+    AppLanguage.fa => 'رسانه',
+  };
+
+  String get gameDividedIntoThree => switch (language) {
+    AppLanguage.en =>
+      'This game is generally divided into three main sections:',
+    AppLanguage.fr =>
+      'Ce jeu est généralement divisé en trois sections principales :',
+    AppLanguage.fa => 'این بازی به طور کلی به سه بخش اصلی تقسیم می‌شود:',
+  };
+
+  String get gameAndPlay => switch (language) {
+    AppLanguage.en => 'Game & Play',
+    AppLanguage.fr => 'Jeu & Jouer',
+    AppLanguage.fa => 'بازی و بازی کردن',
+  };
+
+  String get storyRelayVoting => switch (language) {
+    AppLanguage.en => 'Story Relay & Voting System',
+    AppLanguage.fr => 'Relais d\'histoire et système de vote',
+    AppLanguage.fa => 'امداد داستان و سیستم رأی‌گیری',
+  };
+
+  String get miniGamesLabel => switch (language) {
+    AppLanguage.en => 'Mini Games',
+    AppLanguage.fr => 'Mini Jeux',
+    AppLanguage.fa => 'بازی‌های کوچک',
+  };
+
+  String get chanceFlipTestLuck => switch (language) {
+    AppLanguage.en => 'Chance Flip - Test Your Luck',
+    AppLanguage.fr => 'Pile ou Face - Testez votre chance',
+    AppLanguage.fa => 'شیر یا خط - شانس خود را تست کنید',
+  };
+
+  String get zodiacEmotionVoting => switch (language) {
+    AppLanguage.en => 'Zodiac Emotion Voting',
+    AppLanguage.fr => 'Vote d\'émotion du Zodiaque',
+    AppLanguage.fa => 'رأی‌گیری احساسات زودیاک',
+  };
+
+  String get importantNote => switch (language) {
+    AppLanguage.en => 'Important Note',
+    AppLanguage.fr => 'Note importante',
+    AppLanguage.fa => 'نکته مهم',
+  };
+
+  String get watchVideo => switch (language) {
+    AppLanguage.en => 'Watch Video',
+    AppLanguage.fr => 'Regarder la vidéo',
+    AppLanguage.fa => 'تماشای ویدیو',
+  };
+
+  String get watchTutorialVideo => switch (language) {
+    AppLanguage.en => 'Watch Tutorial Video',
+    AppLanguage.fr => 'Regarder le tutoriel vidéo',
+    AppLanguage.fa => 'تماشای ویدیوی آموزشی',
+  };
+
+  String get close => switch (language) {
+    AppLanguage.en => 'Close',
+    AppLanguage.fr => 'Fermer',
+    AppLanguage.fa => 'بستن',
+  };
+
+  // ─── BASIC PRINCIPLES TRANSLATIONS ───
+  String get basicPrinciples => switch (language) {
+    AppLanguage.en => 'Basic Principles',
+    AppLanguage.fr => 'Principes de base',
+    AppLanguage.fa => 'اصول اولیه',
+  };
+
+  // ─── MESSAGES SCREEN TRANSLATIONS ───
+  String get errorLoadingMessages => switch (language) {
+    AppLanguage.en => 'Error loading messages',
+    AppLanguage.fr => 'Erreur lors du chargement des messages',
+    AppLanguage.fa => 'خطا در بارگذاری پیام‌ها',
+  };
+
+  String get retry => switch (language) {
+    AppLanguage.en => 'Retry',
+    AppLanguage.fr => 'Réessayer',
+    AppLanguage.fa => 'تلاش مجدد',
+  };
+
+  String get messageRead => switch (language) {
+    AppLanguage.en => 'Read',
+    AppLanguage.fr => 'Lu',
+    AppLanguage.fa => 'خوانده شده',
+  };
+
+  String get messageUnread => switch (language) {
+    AppLanguage.en => 'Unread',
+    AppLanguage.fr => 'Non lu',
+    AppLanguage.fa => 'خوانده نشده',
+  };
+
+  String messageId(int id) => switch (language) {
+    AppLanguage.en => 'Message ID: #$id',
+    AppLanguage.fr => 'ID du message : #$id',
+    AppLanguage.fa => 'شناسه پیام: #$id',
+  };
+
+  String get justNow => switch (language) {
+    AppLanguage.en => 'Just now',
+    AppLanguage.fr => 'À l\'instant',
+    AppLanguage.fa => 'همین الان',
+  };
+
+  String minutesAgo(int minutes) => switch (language) {
+    AppLanguage.en => '${minutes}m ago',
+    AppLanguage.fr => 'il y a ${minutes}min',
+    AppLanguage.fa => '$minutes دقیقه پیش',
+  };
+
+  String hoursAgo(int hours) => switch (language) {
+    AppLanguage.en => '${hours}h ago',
+    AppLanguage.fr => 'il y a ${hours}h',
+    AppLanguage.fa => '$hours ساعت پیش',
+  };
+
+  String daysAgo(int days) => switch (language) {
+    AppLanguage.en => '${days}d ago',
+    AppLanguage.fr => 'il y a ${days}j',
+    AppLanguage.fa => '$days روز پیش',
+  };
+
+  // ─── BOTTOM NAV TRANSLATIONS ───
+  String get navHome => switch (language) {
+    AppLanguage.en => 'Home',
+    AppLanguage.fr => 'Accueil',
+    AppLanguage.fa => 'خانه',
+  };
+
+  String get navPrinciples => switch (language) {
+    AppLanguage.en => 'Principles',
+    AppLanguage.fr => 'Principes',
+    AppLanguage.fa => 'اصول',
+  };
+
+  String get navFriends => switch (language) {
+    AppLanguage.en => 'Friends',
+    AppLanguage.fr => 'Amis',
+    AppLanguage.fa => 'دوستان',
+  };
+
+  String get navIncomes => switch (language) {
+    AppLanguage.en => 'Incomes',
+    AppLanguage.fr => 'Revenus',
+    AppLanguage.fa => 'درآمدها',
+  };
+
+  String get navGuide => switch (language) {
+    AppLanguage.en => 'Guide',
+    AppLanguage.fr => 'Guide',
+    AppLanguage.fa => 'راهنما',
+  };
+
+  String get navInfo => switch (language) {
+    AppLanguage.en => 'Info',
+    AppLanguage.fr => 'Info',
+    AppLanguage.fa => 'اطلاعات',
+  };
+
+  // ─── SETTINGS TRANSLATIONS ───
+  String get apply => switch (language) {
+    AppLanguage.en => 'Apply',
+    AppLanguage.fr => 'Appliquer',
+    AppLanguage.fa => 'اعمال',
   };
 }
 
