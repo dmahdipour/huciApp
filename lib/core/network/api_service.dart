@@ -112,7 +112,9 @@ class ApiService {
 
       debugPrint('📥 Response (${raw.statusCode}): ${raw.body}');
 
-      final bool isSuccess = raw.statusCode >= 200 && raw.statusCode < 300;
+      final bool isSuccess =
+          (raw.statusCode >= 200 && raw.statusCode < 300) ||
+          raw.statusCode == 302;
 
       if (raw.statusCode == 401) {
         debugPrint('401 unauthorized: Token expired. Clearing old session... ');
@@ -133,7 +135,7 @@ class ApiService {
       final String message =
           decoded?['message'] as String? ??
           decoded?['error'] as String? ??
-          'Unknown error (Status: ${raw.statusCode})';
+          (isSuccess ? 'Success' : 'Unknown error (Status: ${raw.statusCode})');
 
       final dynamic responseData =
           unwrapDataField ? (decoded?['data']) : decoded;
@@ -308,5 +310,105 @@ class ApiService {
       data: response.data?['data'],
       message: response.message,
     );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // PROFILE APIs
+  // ─────────────────────────────────────────────────────────────
+
+  Future<ApiResponse<dynamic>> setProfile({
+    String? email,
+    String? userName,
+    int? token,
+    String? avatarPath,
+  }) async {
+    final Map<String, dynamic> body = {};
+
+    if (email != null) body['email'] = email;
+    if (userName != null) body['user_name'] = userName;
+    if (token != null) body['token'] = token;
+
+    // If avatar file path is provided, we need to use multipart request
+    if (avatarPath != null) {
+      return _uploadAvatarWithMultipart(avatarPath, body);
+    }
+
+    return post('/member/set_profile', body);
+  }
+
+  Future<ApiResponse<dynamic>> _uploadAvatarWithMultipart(
+    String filePath,
+    Map<String, dynamic> fields,
+  ) async {
+    try {
+      final uri = Uri.parse('$_baseUrl$_apiVersion/member/set_profile');
+      final request = http.MultipartRequest('POST', uri);
+
+      // Add auth header
+      if (_authToken != null) {
+        request.headers['Authorization'] = 'Bearer $_authToken';
+      }
+      // request.headers['Content-Type'] = 'multipart/form-data';
+
+      fields.forEach((key, value) {
+        request.fields[key] = value.toString();
+      });
+
+      debugPrint('📤 Uploading avatar from: $filePath');
+
+      request.files.add(await http.MultipartFile.fromPath('avatar', filePath));
+
+      debugPrint('🚀 Sending multipart request to: $uri');
+
+      final streamedResponse = await request.send().timeout(_timeout);
+      ;
+      final response = await http.Response.fromStream(streamedResponse);
+
+      debugPrint(
+        '📥 Multipart Response (${response.statusCode}): ${response.body}',
+      );
+
+      final bool isSuccess =
+          response.statusCode >= 200 && response.statusCode < 300;
+
+      Map<String, dynamic>? decoded;
+      try {
+        decoded = jsonDecode(response.body) as Map<String, dynamic>?;
+      } catch (_) {
+        decoded = null;
+      }
+
+      final String message =
+          decoded?['message'] as String? ??
+          decoded?['error'] as String? ??
+          (isSuccess
+              ? 'Success'
+              : 'Unknown error (Status: ${response.statusCode})');
+
+      return ApiResponse(
+        success: isSuccess,
+        statusCode: response.statusCode,
+        data: decoded?['data'],
+        message: message,
+      );
+    } catch (e) {
+      debugPrint('❌ Error uploading avatar: $e');
+      return ApiResponse(
+        success: false,
+        statusCode: 0,
+        message: 'Failed to upload image: $e',
+      );
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // HELPER METHODS
+  // ────────────────────────────────────────────────────────────
+
+  String getFullAvatarUrl(String? avatarPath) {
+    if (avatarPath == null || avatarPath.isEmpty || avatarPath == '-')
+      return '';
+    if (avatarPath.startsWith('http')) return avatarPath;
+    return '$_baseUrl/$avatarPath';
   }
 }

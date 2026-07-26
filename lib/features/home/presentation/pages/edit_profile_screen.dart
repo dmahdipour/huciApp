@@ -1,0 +1,335 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/network/api_service.dart';
+import '../../../../core/localization/app_localizations.dart';
+
+class EditProfileScreen extends StatefulWidget {
+  const EditProfileScreen({super.key});
+
+  @override
+  State<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends State<EditProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _usernameController;
+  late TextEditingController _emailController;
+  File? _avatarFile;
+  bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final userProvider = context.read<UserProvider>();
+    _usernameController = TextEditingController(text: userProvider.displayName);
+    _emailController = TextEditingController(text: userProvider.email);
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickImage() async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile != null) {
+      setState(() {
+        _avatarFile = File(pickedFile.path);
+      });
+    }
+  }
+
+  Future<void> _saveProfile() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isLoading = true);
+
+    final userProvider = context.read<UserProvider>();
+
+    final response = await ApiService.instance.setProfile(
+      userName: _usernameController.text.trim(),
+      email: _emailController.text.trim(),
+      avatarPath: _avatarFile?.path,
+    );
+
+    debugPrint('📥 set_profile response: ${response.data}');
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (response.success) {
+      String newAvatar = userProvider.currentUser?.avatar ?? '';
+
+      if (response.data != null && response.data['avatar'] != null) {
+        newAvatar = response.data['avatar'];
+      }
+
+      final updatedUser = userProvider.currentUser!.copyWith(
+        userName: _usernameController.text.trim(),
+        email: _emailController.text.trim(),
+        avatar: newAvatar,
+      );
+
+      await userProvider.updateUser(updatedUser);
+
+      if (mounted) {
+        final localizations = AppLocalizations(
+          context.read<LanguageProvider>().currentLanguage,
+        );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizations.profileUpdatedSuccessfully),
+            backgroundColor: Colors.green,
+          ),
+        );
+        Navigator.pop(context);
+
+        if (_avatarFile != null && response.data?['avatar'] == null) {
+          await Future.delayed(const Duration(milliseconds: 500));
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Avatar uploaded! Please re-login to see it.'),
+                backgroundColor: Colors.orange,
+                duration: Duration(seconds: 3),
+              ),
+            );
+          }
+        }
+      }
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(response.message),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+    final userProvider = context.watch<UserProvider>();
+    final displayName = userProvider.displayName;
+    final currentAvatar = userProvider.currentUser?.avatar;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(
+          localizations.editProfileTitle,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF07101E), Color(0xFF0A1628), Color(0xFF0F1D32)],
+            stops: [0.0, 0.45, 1.0],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                children: [
+                  const SizedBox(height: 20),
+
+                  GestureDetector(
+                    onTap: _pickImage,
+                    child: Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+                        ),
+                        border: Border.all(
+                          color: Colors.white.withOpacity(0.2),
+                          width: 3,
+                        ),
+                      ),
+                      child:
+                          _avatarFile != null
+                              ? ClipOval(
+                                child: Image.file(
+                                  _avatarFile!,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                              : currentAvatar != null &&
+                                  currentAvatar != '-' &&
+                                  currentAvatar.isNotEmpty
+                              ? ClipOval(
+                                child: Image.network(
+                                  currentAvatar.startsWith('http')
+                                      ? currentAvatar
+                                      : 'https://testapi.chanceflip.com/$currentAvatar',
+
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (context, error, stackTrace) {
+                                    return Center(
+                                      child: Text(
+                                        displayName.isNotEmpty
+                                            ? displayName[0].toUpperCase()
+                                            : 'U',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 48,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              )
+                              : Center(
+                                child: Text(
+                                  displayName.isNotEmpty
+                                      ? displayName[0].toUpperCase()
+                                      : 'U',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 48,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    localizations.tapToChangeAvatar,
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.6),
+                      fontSize: 14,
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  TextFormField(
+                    controller: _usernameController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                      labelText: localizations.username,
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      prefixIcon: const Icon(
+                        Icons.person_outline,
+                        color: Color(0xFF00CED1),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withOpacity(0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty)
+                        return localizations.pleaseEnterUsername;
+                      if (value.length < 3)
+                        return localizations.usernameMinLength;
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+
+                  TextFormField(
+                    controller: _emailController,
+                    style: const TextStyle(color: Colors.white),
+                    keyboardType: TextInputType.emailAddress,
+                    decoration: InputDecoration(
+                      labelText: localizations.email,
+                      labelStyle: const TextStyle(color: Colors.white70),
+                      prefixIcon: const Icon(
+                        Icons.email_outlined,
+                        color: Color(0xFF00CED1),
+                      ),
+                      filled: true,
+                      fillColor: Colors.white.withOpacity(0.05),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ),
+                    validator: (value) {
+                      if (value == null || value.isEmpty)
+                        return localizations.pleaseEnterEmail;
+                      if (!value.contains('@'))
+                        return localizations.pleaseEnterValidEmail;
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 32),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: 56,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _saveProfile,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00CED1),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        elevation: 8,
+                      ),
+                      child:
+                          _isLoading
+                              ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    Colors.white,
+                                  ),
+                                ),
+                              )
+                              : Text(
+                                localizations.saveChanges,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                    ),
+                  ),
+                  const SizedBox(height: 80),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

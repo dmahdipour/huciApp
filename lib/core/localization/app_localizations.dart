@@ -640,6 +640,49 @@ class AppLocalizations {
     AppLanguage.fa => 'درخواست',
   };
 
+  // change profile info
+  String get editProfileTitle => switch (language) {
+    AppLanguage.en => 'Edit Profile',
+    AppLanguage.fr => 'Modifier le profil',
+    AppLanguage.fa => 'ویرایش پروفایل',
+  };
+
+  String get tapToChangeAvatar => switch (language) {
+    AppLanguage.en => 'Tap to change avatar',
+    AppLanguage.fr => 'Appuyez pour changer l\'avatar',
+    AppLanguage.fa => 'برای تغییر آواتار ضربه بزنید',
+  };
+
+  String get pleaseEnterUsername => switch (language) {
+    AppLanguage.en => 'Please enter username',
+    AppLanguage.fr => 'Veuillez entrer un nom d\'utilisateur',
+    AppLanguage.fa => 'لطفاً نام کاربری را وارد کنید',
+  };
+
+  String get pleaseEnterEmail => switch (language) {
+    AppLanguage.en => 'Please enter email',
+    AppLanguage.fr => 'Veuillez entrer l\'email',
+    AppLanguage.fa => 'لطفاً ایمیل را وارد کنید',
+  };
+
+  String get pleaseEnterValidEmail => switch (language) {
+    AppLanguage.en => 'Please enter valid email',
+    AppLanguage.fr => 'Veuillez entrer un email valide',
+    AppLanguage.fa => 'لطفاً یک ایمیل معتبر وارد کنید',
+  };
+
+  String get saveChanges => switch (language) {
+    AppLanguage.en => 'Save Changes',
+    AppLanguage.fr => 'Enregistrer les modifications',
+    AppLanguage.fa => 'ذخیره تغییرات',
+  };
+
+  String get profileUpdatedSuccessfully => switch (language) {
+    AppLanguage.en => 'Profile updated successfully!',
+    AppLanguage.fr => 'Profil mis à jour avec succès !',
+    AppLanguage.fa => 'پروفایل با موفقیت به‌روزرسانی شد!',
+  };
+
   String get requestSubmittedMessage => switch (language) {
     AppLanguage.en =>
       'Your request has been submitted successfully. We will review your application and contact you soon.',

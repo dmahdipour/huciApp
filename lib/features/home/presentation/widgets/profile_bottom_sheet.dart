@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:telegram_bot/features/home/presentation/pages/settings_screen.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../auth/presentation/pages/auth_screen.dart';
+import '../pages/edit_profile_screen.dart';
+import '../pages/settings_screen.dart';
 import 'language_selector_dialog.dart';
 
 class ProfileBottomSheet extends StatelessWidget {
@@ -26,7 +27,7 @@ class ProfileBottomSheet extends StatelessWidget {
       showDialog(
         context: context,
         barrierDismissible: true,
-        builder: (context) => LanguageSelectorDialog(),
+        builder: (context) => const LanguageSelectorDialog(),
       );
     });
   }
@@ -51,7 +52,8 @@ class ProfileBottomSheet extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _buildAvatar(userProvider),
+              // ✅ PASS CONTEXT HERE
+              _buildAvatar(context, userProvider),
               const SizedBox(height: 16),
               _buildUsername(userProvider),
               const SizedBox(height: 4),
@@ -63,6 +65,15 @@ class ProfileBottomSheet extends StatelessWidget {
                 context,
                 Icons.person_outline,
                 localizations.editProfile,
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const EditProfileScreen(),
+                    ),
+                  );
+                },
               ),
               _buildSheetItem(
                 context,
@@ -94,28 +105,89 @@ class ProfileBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildAvatar(UserProvider userProvider) {
-    return Container(
-      width: 70,
-      height: 70,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
-        ),
-        border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
-      ),
-      child: Center(
-        child: Text(
-          userProvider.displayName.isNotEmpty
-              ? userProvider.displayName[0].toUpperCase()
-              : 'U',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
+  Widget _buildAvatar(BuildContext context, UserProvider userProvider) {
+    final currentAvatar = userProvider.currentUser?.avatar;
+    final displayName = userProvider.displayName;
+
+    String avatarUrl = '';
+    if (currentAvatar != null &&
+        currentAvatar != '-' &&
+        currentAvatar.isNotEmpty) {
+      if (currentAvatar.startsWith('http')) {
+        avatarUrl = currentAvatar;
+      } else {
+        avatarUrl = 'https://testapi.chanceflip.com/$currentAvatar';
+      }
+    }
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const EditProfileScreen()),
+        );
+      },
+      child: Container(
+        width: 70,
+        height: 70,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
           ),
+          border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
         ),
+        child:
+            avatarUrl.isNotEmpty
+                ? ClipOval(
+                  child: Image.network(
+                    avatarUrl,
+                    fit: BoxFit.cover,
+                    loadingBuilder: (context, child, loadingProgress) {
+                      if (loadingProgress == null) return child;
+                      return Center(
+                        child: CircularProgressIndicator(
+                          value:
+                              loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded /
+                                      loadingProgress.expectedTotalBytes!
+                                  : null,
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white.withOpacity(0.5),
+                          ),
+                        ),
+                      );
+                    },
+                    errorBuilder: (context, error, stackTrace) {
+                      debugPrint('❌ Failed to load avatar: $avatarUrl');
+                      debugPrint('Error: $error');
+                      return Center(
+                        child: Text(
+                          displayName.isNotEmpty
+                              ? displayName[0].toUpperCase()
+                              : 'U',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 28,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                )
+                : Center(
+                  child: Text(
+                    displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 28,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
       ),
     );
   }

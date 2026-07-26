@@ -65,18 +65,7 @@ class TopBar extends StatelessWidget {
                             color: Colors.white.withOpacity(0.15),
                           ),
                         ),
-                        child: Center(
-                          child: Text(
-                            displayName.isNotEmpty
-                                ? displayName[0].toUpperCase()
-                                : 'U',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
+                        child: ClipOval(child: _buildAvatar(userProvider)),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -162,5 +151,69 @@ class TopBar extends StatelessWidget {
     final currentLanguage = context.read<LanguageProvider>().currentLanguage;
     final localizations = AppLocalizations(currentLanguage);
     return localizations.memberSinceDate(date);
+  }
+
+  Widget _buildAvatar(UserProvider userProvider) {
+    final currentAvatar = userProvider.currentUser?.avatar;
+    final displayName = userProvider.displayName;
+
+    String avatarUrl = '';
+    if (currentAvatar != null &&
+        currentAvatar != '-' &&
+        currentAvatar.isNotEmpty) {
+      if (currentAvatar.startsWith('http')) {
+        avatarUrl = currentAvatar;
+      } else {
+        avatarUrl = 'https://testapi.chanceflip.com/$currentAvatar';
+      }
+    }
+
+    if (avatarUrl.isNotEmpty) {
+      return Image.network(
+        avatarUrl,
+        fit: BoxFit.cover,
+        loadingBuilder: (context, child, loadingProgress) {
+          if (loadingProgress == null) return child;
+          return Container(
+            color: Colors.white.withOpacity(0.1),
+            child: Center(
+              child: SizedBox(
+                width: 12,
+                height: 12,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    Colors.white.withOpacity(0.5),
+                  ),
+                  value:
+                      loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                              loadingProgress.expectedTotalBytes!
+                          : null,
+                ),
+              ),
+            ),
+          );
+        },
+        errorBuilder: (context, error, stackTrace) {
+          return _buildInitials(displayName);
+        },
+      );
+    }
+
+    return _buildInitials(displayName);
+  }
+
+  Widget _buildInitials(String displayName) {
+    return Center(
+      child: Text(
+        displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
   }
 }
