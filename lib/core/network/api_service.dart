@@ -411,4 +411,18 @@ class ApiService {
     if (avatarPath.startsWith('http')) return avatarPath;
     return '$_baseUrl/$avatarPath';
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // GAME APIs
+  // ─────────────────────────────────────────────────────────────
+
+  Future<ApiResponse<Map<String, dynamic>>> checkGamePlayable() async {
+    final response = await post('/game/chanceflip_playable', {});
+    return ApiResponse<Map<String, dynamic>>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
 }

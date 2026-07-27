@@ -62,7 +62,10 @@ class GameGuideScreen extends StatelessWidget {
                     ),
                     child: Text(
                       localizations.gameGuides,
-                      style: const TextStyle(color: Colors.white70, fontSize: 16),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 16,
+                      ),
                     ),
                   ),
                 ],
@@ -89,7 +92,7 @@ class GameGuideScreen extends StatelessWidget {
                       context,
                       label: localizations.play,
                       color: const Color(0xFFFF5722), // Deep Orange
-                      icon: Icons.play_arrow,
+                      icon: Icons.play_arrow_outlined,
                       onTap: () => _showPlayDetails(context, data.play),
                     ),
                   ),
@@ -371,14 +374,18 @@ class GameGuideScreen extends StatelessWidget {
                     _launchURL(section.videoUrl);
                   },
                   child: Text(
-                    AppLocalizations.of(context.read<LanguageProvider>().currentLanguage).watchVideo,
+                    AppLocalizations.of(
+                      context.read<LanguageProvider>().currentLanguage,
+                    ).watchVideo,
                     style: const TextStyle(color: Color(0xFF80DEEA)),
                   ),
                 ),
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 child: Text(
-                  AppLocalizations.of(context.read<LanguageProvider>().currentLanguage).close,
+                  AppLocalizations.of(
+                    context.read<LanguageProvider>().currentLanguage,
+                  ).close,
                   style: const TextStyle(color: Colors.white70),
                 ),
               ),

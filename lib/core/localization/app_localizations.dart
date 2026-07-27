@@ -889,6 +889,60 @@ class AppLocalizations {
     AppLanguage.fa => 'شیر یا خط - شانس خود را تست کنید',
   };
 
+  String get chanceFlipTitle => switch (language) {
+    AppLanguage.en => 'Chance Flip',
+    AppLanguage.fr => 'Pile ou Face',
+    AppLanguage.fa => 'شانس فلیپ',
+  };
+
+  String get playChanceFlip => switch (language) {
+    AppLanguage.en => 'Play Chance Flip',
+    AppLanguage.fr => 'Jouer à Pile ou Face',
+    AppLanguage.fa => 'Chance Flip',
+  };
+
+  String get gameUnavailable => switch (language) {
+    AppLanguage.en => 'Game Unavailable',
+    AppLanguage.fr => 'Jeu indisponible',
+    AppLanguage.fa => 'بازی در دسترس نیست',
+  };
+
+  String get gameReadyStatus => switch (language) {
+    AppLanguage.en => 'Game is ready to play!',
+    AppLanguage.fr => 'Le jeu est prêt à jouer !',
+    AppLanguage.fa => 'بازی آماده‌ی انجام است!',
+  };
+
+  String get gameCheckingStatus => switch (language) {
+    AppLanguage.en => 'Game will be available soon. Checking...',
+    AppLanguage.fr => 'Le jeu sera bientôt disponible. Vérification...',
+    AppLanguage.fa => 'بازی به زودی در دسترس خواهد بود. در حال بررسی...',
+  };
+
+  String get viewVideoIn => switch (language) {
+    AppLanguage.en => 'View Video in:',
+    AppLanguage.fr => 'Voir la vidéo dans :',
+    AppLanguage.fa => 'مشاهده ویدیو در:',
+  };
+
+  String get watchTutorialOnYouTube => switch (language) {
+    AppLanguage.en => 'Watch Tutorial on YouTube',
+    AppLanguage.fr => 'Regarder le tutoriel sur YouTube',
+    AppLanguage.fa => 'تماشای آموزش در یوتیوب',
+  };
+
+  String get openingYouTubeTutorial => switch (language) {
+    AppLanguage.en => 'Opening YouTube tutorial...',
+    AppLanguage.fr => 'Ouverture du tutoriel YouTube...',
+    AppLanguage.fa => 'در حال باز کردن آموزش یوتیوب...',
+  };
+
+  String get launchingChanceFlipGame => switch (language) {
+    AppLanguage.en => 'Launching Chance Flip Game...',
+    AppLanguage.fr => 'Lancement du jeu Chance Flip...',
+    AppLanguage.fa => 'در حال راه‌اندازی بازی ...',
+  };
+
   String get zodiacEmotionVoting => switch (language) {
     AppLanguage.en => 'Zodiac Emotion Voting',
     AppLanguage.fr => 'Vote d\'émotion du Zodiaque',

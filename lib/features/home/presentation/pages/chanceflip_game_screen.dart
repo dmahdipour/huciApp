@@ -1,0 +1,473 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'dart:async';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_service.dart';
+
+class ChanceflipGameScreen extends StatefulWidget {
+  const ChanceflipGameScreen({super.key});
+
+  @override
+  State<ChanceflipGameScreen> createState() => _ChanceflipGameScreenState();
+}
+
+class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
+  bool _isPlayable = false;
+  bool _isLoading = true;
+  bool _isChecking = false;
+  Timer? _pollingTimer;
+  int _retryCount = 0;
+  static const int _maxRetries = 100;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkPlayableStatus();
+  }
+
+  @override
+  void dispose() {
+    _pollingTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _checkPlayableStatus() async {
+    if (_isChecking) return;
+
+    setState(() => _isChecking = true);
+
+    try {
+      // Note: Ensure this method exists in api_service.dart as discussed
+      final response = await ApiService.instance.checkGamePlayable();
+
+      if (!mounted) return;
+
+      if (response.success && response.data != null) {
+        final playable = response.data!['playable'] as bool? ?? false;
+
+        setState(() {
+          _isPlayable = playable;
+          _isLoading = false;
+        });
+
+        if (!playable && _retryCount < _maxRetries) {
+          _startPolling();
+        } else {
+          _pollingTimer?.cancel();
+        }
+      } else {
+        _handleError();
+      }
+    } catch (e) {
+      debugPrint('❌ Error checking playable status: $e');
+      _handleError();
+    } finally {
+      if (mounted) {
+        setState(() => _isChecking = false);
+      }
+    }
+  }
+
+  void _startPolling() {
+    _pollingTimer?.cancel();
+    _pollingTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
+      if (_retryCount >= _maxRetries) {
+        timer.cancel();
+        return;
+      }
+      _retryCount++;
+      _checkPlayableStatus();
+    });
+  }
+
+  void _handleError() {
+    setState(() {
+      _isLoading = false;
+    });
+
+    Future.delayed(const Duration(seconds: 5), () {
+      if (mounted) {
+        _checkPlayableStatus();
+      }
+    });
+  }
+
+  void _handlePlayButtonTap(AppLocalizations localizations) {
+    if (_isPlayable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(localizations.launchingChanceFlipGame),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  Future<void> _launchURL(String url, AppLocalizations localizations) async {
+    final uri = Uri.parse(url);
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(localizations.openingYouTubeTutorial),
+            backgroundColor: const Color(0xFFEF4444),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+
+    return Scaffold(
+      backgroundColor: const Color(0xFF020617),
+      body: Stack(
+        children: [
+          // Ambient background
+          Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
+
+          // Main content
+          SafeArea(
+            child: Column(
+              children: [
+                // Header
+                _buildHeader(context, localizations),
+
+                // Main content
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      children: [
+                        // Game image card
+                        _buildGameImageCard(),
+
+                        const SizedBox(height: 24),
+
+                        // Play button
+                        _buildPlayButton(localizations),
+
+                        const SizedBox(height: 24),
+
+                        // Tutorial section
+                        _buildTutorialSection(localizations),
+
+                        // Status indicator
+                        if (!_isLoading) _buildStatusIndicator(localizations),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, AppLocalizations localizations) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          IconButton(
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+            onPressed: () => Navigator.pop(context),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            localizations.chanceFlipTitle,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildGameImageCard() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child:
+        // Main image
+        Image.asset('assets/img/ChanceFlip.png'),
+      ),
+    );
+  }
+
+  Widget _buildPlayButton(AppLocalizations localizations) {
+    if (_isLoading) {
+      return Container(
+        height: 56,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          color: const Color(0xFF1e293b),
+        ),
+        child: const Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00CED1)),
+          ),
+        ),
+      );
+    }
+
+    final buttonColor =
+        _isPlayable
+            ? const LinearGradient(
+              colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
+            )
+            : const LinearGradient(
+              colors: [Color(0xFF475569), Color(0xFF64748B)],
+            );
+
+    return Container(
+      height: 56,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        gradient: buttonColor,
+        boxShadow:
+            _isPlayable
+                ? [
+                  BoxShadow(
+                    color: const Color(0xFF3B82F6).withOpacity(0.4),
+                    blurRadius: 15,
+                    offset: const Offset(0, 5),
+                  ),
+                ]
+                : null,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _isPlayable ? () => _handlePlayButtonTap(localizations) : null,
+          borderRadius: BorderRadius.circular(16),
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (_isChecking)
+                  const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                else
+                  Icon(
+                    _isPlayable
+                        ? Icons.play_arrow_rounded
+                        : Icons.lock_outline_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
+                const SizedBox(width: 8),
+                Text(
+                  _isPlayable
+                      ? localizations.playChanceFlip
+                      : localizations.gameUnavailable,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTutorialSection(AppLocalizations localizations) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: const Color(0xFF0f172a),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF334155)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3B82F6).withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(
+                  Icons.video_library,
+                  color: Color(0xFF3B82F6),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                localizations.viewVideoIn,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          InkWell(
+            onTap: () {
+              const url =
+                  'https://youtube.com/shorts/-_f0ljGKSno?feature=share';
+              _launchURL(url, localizations);
+            },
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1e293b),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.play_circle_outline,
+                    color: Color(0xFFEF4444),
+                    size: 24,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      localizations.watchTutorialOnYouTube,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                  const Icon(
+                    Icons.open_in_new,
+                    color: Colors.white54,
+                    size: 16,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatusIndicator(AppLocalizations localizations) {
+    return Container(
+      margin: const EdgeInsets.only(top: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color:
+            _isPlayable
+                ? const Color(0xFF10B981).withOpacity(0.2)
+                : const Color(0xFFF59E0B).withOpacity(0.2),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color:
+              _isPlayable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            _isPlayable ? Icons.check_circle_outline : Icons.hourglass_empty,
+            color:
+                _isPlayable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _isPlayable
+                  ? localizations.gameReadyStatus
+                  : localizations.gameCheckingStatus,
+              style: TextStyle(
+                color:
+                    _isPlayable
+                        ? const Color(0xFF10B981)
+                        : const Color(0xFFF59E0B),
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          if (!_isPlayable)
+            Text(
+              '$_retryCount/$_maxRetries',
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// Ambient glow painter (same as home screen)
+class _AmbientGlowPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final centerA = Offset(w * -0.10, h * 0.08);
+    final radiusA = w * 1.6;
+    final paintA =
+        Paint()
+          ..shader = RadialGradient(
+            colors: const [
+              Color(0xFF0F2847),
+              Color(0xFF0C1E36),
+              Color(0xFF0A1628),
+              Color(0xFF050C18),
+              Color(0xFF020617),
+            ],
+            stops: const [0.0, 0.22, 0.50, 0.78, 1.0],
+          ).createShader(Rect.fromCircle(center: centerA, radius: radiusA));
+
+    canvas.drawRect(Offset.zero & size, paintA);
+
+    final centerB = Offset(w * 1.08, h * 0.92);
+    final radiusB = w * 1.65;
+    final paintB =
+        Paint()
+          ..blendMode = BlendMode.plus
+          ..shader = RadialGradient(
+            colors: const [
+              Color(0xFF1E1145),
+              Color(0xFF130D30),
+              Color(0xFF0A071C),
+              Color(0xFF040310),
+              Color(0xFF020617),
+            ],
+            stops: const [0.0, 0.28, 0.55, 0.78, 1.0],
+          ).createShader(Rect.fromCircle(center: centerB, radius: radiusB));
+
+    canvas.drawRect(Offset.zero & size, paintB);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

@@ -160,13 +160,11 @@ class _LoginFormState extends State<LoginForm> {
                     context,
                     MaterialPageRoute(
                       builder:
-                          (context) => EmailVerificationScreen(
-                            email: email,
-                          ),
+                          (context) => EmailVerificationScreen(email: email),
                     ),
                   );
                 },
-                icon: const Icon(Icons.arrow_forward, size: 18),
+                icon: const Icon(Icons.arrow_forward_ios_outlined, size: 18),
                 label: Text(loc.enterCode),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00CED1),
@@ -288,8 +286,7 @@ class _LoginFormState extends State<LoginForm> {
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder:
-                          (context) => ForgotPasswordEmailScreen(),
+                      builder: (context) => ForgotPasswordEmailScreen(),
                     ),
                   ),
               child: Text(
