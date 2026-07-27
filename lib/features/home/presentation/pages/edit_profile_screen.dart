@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+import 'package:telegram_bot/features/home/presentation/pages/avatar_cropper_screen.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/network/api_service.dart';
@@ -41,9 +42,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
     if (pickedFile != null) {
-      setState(() {
-        _avatarFile = File(pickedFile.path);
-      });
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) => AvatarCropperScreen(
+                imagePath: pickedFile.path,
+                onCropComplete: (croppedPath) {
+                  setState(() {
+                    _avatarFile = File(croppedPath);
+                  });
+                },
+              ),
+        ),
+      );
     }
   }
 
@@ -67,9 +80,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     if (response.success) {
       String newAvatar = userProvider.currentUser?.avatar ?? '';
-
-      if (response.data != null && response.data['avatar'] != null) {
-        newAvatar = response.data['avatar'];
+      if (response.data != null) {
+        if (response.data['data'] != null &&
+            response.data['data']['avatar'] != null) {
+          newAvatar = response.data['data']['avatar'];
+        } else if (response.data['avatar'] != null) {
+          newAvatar = response.data['avatar'];
+        }
       }
 
       final updatedUser = userProvider.currentUser!.copyWith(
@@ -91,19 +108,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         );
         Navigator.pop(context);
-
-        if (_avatarFile != null && response.data?['avatar'] == null) {
-          await Future.delayed(const Duration(milliseconds: 500));
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Avatar uploaded! Please re-login to see it.'),
-                backgroundColor: Colors.orange,
-                duration: Duration(seconds: 3),
-              ),
-            );
-          }
-        }
       }
     } else {
       if (mounted) {

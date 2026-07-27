@@ -91,7 +91,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
           );
         }
 
-        // Show appropriate screen based on login status
         return userProvider.isLoggedIn
             ? const HomeScreen()
             : const AuthScreen();

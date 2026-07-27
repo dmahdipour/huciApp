@@ -848,7 +848,7 @@ class AppLocalizations {
   String get miniGame => switch (language) {
     AppLanguage.en => 'MiniGame',
     AppLanguage.fr => 'Mini Jeu',
-    AppLanguage.fa => 'بازی کوچک',
+    AppLanguage.fa => 'مینی گیم',
   };
 
   String get mediaLabel => switch (language) {
@@ -880,7 +880,7 @@ class AppLocalizations {
   String get miniGamesLabel => switch (language) {
     AppLanguage.en => 'Mini Games',
     AppLanguage.fr => 'Mini Jeux',
-    AppLanguage.fa => 'بازی‌های کوچک',
+    AppLanguage.fa => 'مینی گیم‌ها',
   };
 
   String get chanceFlipTestLuck => switch (language) {
@@ -917,6 +917,31 @@ class AppLocalizations {
     AppLanguage.en => 'Close',
     AppLanguage.fr => 'Fermer',
     AppLanguage.fa => 'بستن',
+  };
+
+  // ---- Edit profile -----------------
+  String get editProfilePicture => switch (language) {
+    AppLanguage.en => 'Edit Profile',
+    AppLanguage.fr => 'Modifier le profil',
+    AppLanguage.fa => 'ویرایش پروفایل',
+  };
+
+  String get done => switch (language) {
+    AppLanguage.en => 'Done',
+    AppLanguage.fr => 'Terminé',
+    AppLanguage.fa => 'انجام شد',
+  };
+
+  String get pinchToZoomAndDrag => switch (language) {
+    AppLanguage.en => 'Pinch to zoom • Drag to move',
+    AppLanguage.fr => 'Pincez pour zoomer • Faites glisser pour déplacer',
+    AppLanguage.fa => 'برای زوم کردن دو انگشت بزنید • برای جابه‌جایی بکشید',
+  };
+
+  String cropErrorMessage(String error) => switch (language) {
+    AppLanguage.en => 'Error cropping image: $error',
+    AppLanguage.fr => 'Erreur lors du recadrage de l\'image : $error',
+    AppLanguage.fa => 'خطا در برش تصویر: $error',
   };
 
   // ─── BASIC PRINCIPLES TRANSLATIONS ───
