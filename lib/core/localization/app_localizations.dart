@@ -647,6 +647,18 @@ class AppLocalizations {
     AppLanguage.fa => 'ویرایش پروفایل',
   };
 
+  String get changePhoto => switch (language) {
+    AppLanguage.en => 'Change Photo',
+    AppLanguage.fr => 'Changer la photo',
+    AppLanguage.fa => 'تغییر عکس',
+  };
+
+  String get viewPhoto => switch (language) {
+    AppLanguage.en => 'View Photo',
+    AppLanguage.fr => 'Voir la photo',
+    AppLanguage.fa => 'نمایش عکس',
+  };
+
   String get tapToChangeAvatar => switch (language) {
     AppLanguage.en => 'Tap to change avatar',
     AppLanguage.fr => 'Appuyez pour changer l\'avatar',

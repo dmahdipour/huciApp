@@ -60,6 +60,104 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  /// Shows a bottom sheet with "Change Photo" and, if a photo already
+  /// exists (either newly picked or the current server avatar), "View Photo".
+  Future<void> _showAvatarOptions() async {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+
+    final userProvider = context.read<UserProvider>();
+    final currentAvatar = userProvider.currentUser?.avatar;
+    final hasCurrentImage =
+        _avatarFile != null ||
+        (currentAvatar != null &&
+            currentAvatar != '-' &&
+            currentAvatar.isNotEmpty);
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF0F1D32),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(
+                  Icons.photo_library_outlined,
+                  color: Color(0xFF00CED1),
+                ),
+                title: Text(
+                  localizations.changePhoto,
+                  style: const TextStyle(color: Colors.white),
+                ),
+                onTap: () {
+                  Navigator.pop(context);
+                  _pickImage();
+                },
+              ),
+              if (hasCurrentImage)
+                ListTile(
+                  leading: const Icon(
+                    Icons.visibility_outlined,
+                    color: Color(0xFF00CED1),
+                  ),
+                  title: Text(
+                    localizations.viewPhoto,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _viewAvatar();
+                  },
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  /// Opens the current avatar (local pending file or network image) in a
+  /// full-screen, pinch-to-zoom viewer.
+  void _viewAvatar() {
+    final userProvider = context.read<UserProvider>();
+    final currentAvatar = userProvider.currentUser?.avatar;
+
+    final ImageProvider imageProvider =
+        _avatarFile != null
+            ? FileImage(_avatarFile!)
+            : NetworkImage(
+              currentAvatar!.startsWith('http')
+                  ? currentAvatar
+                  : 'https://testapi.chanceflip.com/$currentAvatar',
+            );
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        fullscreenDialog: true,
+        builder: (context) => AvatarViewerScreen(imageProvider: imageProvider),
+      ),
+    );
+  }
+
   Future<void> _saveProfile() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -166,7 +264,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 20),
 
                   GestureDetector(
-                    onTap: _pickImage,
+                    onTap: _showAvatarOptions,
                     child: Container(
                       width: 120,
                       height: 120,
@@ -331,6 +429,48 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 ],
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen, pinch-to-zoom viewer for the profile avatar.
+/// Accepts any ImageProvider so it works for both a freshly-picked local
+/// file (FileImage) and the current server avatar (NetworkImage).
+class AvatarViewerScreen extends StatelessWidget {
+  final ImageProvider imageProvider;
+
+  const AvatarViewerScreen({super.key, required this.imageProvider});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Center(
+        child: InteractiveViewer(
+          minScale: 1.0,
+          maxScale: 4.0,
+          child: Image(
+            image: imageProvider,
+            fit: BoxFit.contain,
+            loadingBuilder: (context, child, progress) {
+              if (progress == null) return child;
+              return const CircularProgressIndicator(color: Color(0xFF00CED1));
+            },
+            errorBuilder: (context, error, stackTrace) {
+              return const Icon(
+                Icons.broken_image_outlined,
+                color: Colors.white38,
+                size: 64,
+              );
+            },
           ),
         ),
       ),

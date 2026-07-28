@@ -20,7 +20,6 @@ import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 
-
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -77,9 +76,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.7),
       builder:
-          (context) => WelcomeOverlay(
-            onClose: () => Navigator.of(context).pop(),
-          ),
+          (context) =>
+              WelcomeOverlay(onClose: () => Navigator.of(context).pop()),
     );
   }
 
@@ -88,17 +86,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _buildCurrentPage() {
     switch (_selectedIndex) {
       case 1:
-        return BasicPrinciplesScreen(
-          key: const ValueKey(1),
-        );
+        return BasicPrinciplesScreen(key: const ValueKey(1));
       case 2:
         return const FriendsScreen(key: ValueKey(2));
       case 3:
         return MyWidget(key: const ValueKey(3));
       case 4:
-        return GameGuideScreen(
-          key: const ValueKey(4),
-        );
+        return GameGuideScreen(key: const ValueKey(4));
       case 5:
         return InfoScreen(key: const ValueKey(5));
       default:
@@ -134,7 +128,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               // ✅ RESTORED SCORE DISPLAY
               Consumer<UserProvider>(
                 builder: (context, userProvider, child) {
-                  final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+                  final currentLanguage =
+                      context.watch<LanguageProvider>().currentLanguage;
                   final localizations = AppLocalizations(currentLanguage);
                   final currentScore = userProvider.score;
 
@@ -142,7 +137,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     '${localizations.score}: $currentScore',
                     style: const TextStyle(
                       color: Color(0xFF64748B),
-                      fontSize: 13,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.5,
                     ),
