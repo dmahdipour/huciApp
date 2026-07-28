@@ -425,4 +425,18 @@ class ApiService {
       message: response.message,
     );
   }
+
+  Future<ApiResponse<Map<String, dynamic>>> submitGameScore({
+    required int level,
+  }) async {
+    final response = await post('/game/chanceflip_submit_score', {
+      'level': level,
+    });
+    return ApiResponse<Map<String, dynamic>>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
 }

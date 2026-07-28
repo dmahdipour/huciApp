@@ -5,6 +5,7 @@ import 'dart:async';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
+import 'chanceflip_play_screen.dart';
 
 class ChanceflipGameScreen extends StatefulWidget {
   const ChanceflipGameScreen({super.key});
@@ -18,6 +19,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   bool _isLoading = true;
   bool _isChecking = false;
   Timer? _pollingTimer;
+  String _waitingMessage = '';
   int _retryCount = 0;
   static const int _maxRetries = 100;
 
@@ -35,20 +37,19 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
 
   Future<void> _checkPlayableStatus() async {
     if (_isChecking) return;
-
     setState(() => _isChecking = true);
 
     try {
-      // Note: Ensure this method exists in api_service.dart as discussed
       final response = await ApiService.instance.checkGamePlayable();
-
       if (!mounted) return;
 
       if (response.success && response.data != null) {
         final playable = response.data!['playable'] as bool? ?? false;
+        final message = response.data!['message'] as String? ?? '';
 
         setState(() {
           _isPlayable = playable;
+          _waitingMessage = message;
           _isLoading = false;
         });
 
@@ -64,9 +65,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
       debugPrint('❌ Error checking playable status: $e');
       _handleError();
     } finally {
-      if (mounted) {
-        setState(() => _isChecking = false);
-      }
+      if (mounted) setState(() => _isChecking = false);
     }
   }
 
@@ -85,22 +84,18 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   void _handleError() {
     setState(() {
       _isLoading = false;
+      _waitingMessage = '';
     });
-
     Future.delayed(const Duration(seconds: 5), () {
-      if (mounted) {
-        _checkPlayableStatus();
-      }
+      if (mounted) _checkPlayableStatus();
     });
   }
 
   void _handlePlayButtonTap(AppLocalizations localizations) {
     if (_isPlayable) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(localizations.launchingChanceFlipGame),
-          backgroundColor: Colors.green,
-        ),
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const ChanceflipPlayScreen()),
       );
     }
   }
@@ -128,36 +123,21 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
       backgroundColor: const Color(0xFF020617),
       body: Stack(
         children: [
-          // Ambient background
           Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
-
-          // Main content
           SafeArea(
             child: Column(
               children: [
-                // Header
                 _buildHeader(context, localizations),
-
-                // Main content
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.all(20),
                     child: Column(
                       children: [
-                        // Game image card
                         _buildGameImageCard(),
-
                         const SizedBox(height: 24),
-
-                        // Play button
                         _buildPlayButton(localizations),
-
                         const SizedBox(height: 24),
-
-                        // Tutorial section
                         _buildTutorialSection(localizations),
-
-                        // Status indicator
                         if (!_isLoading) _buildStatusIndicator(localizations),
                       ],
                     ),
@@ -198,13 +178,79 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.3),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
-        child:
-        // Main image
-        Image.asset('assets/img/ChanceFlip.png'),
+        child: Stack(
+          children: [
+            ColorFiltered(
+              colorFilter:
+                  _isPlayable
+                      ? const ColorFilter.mode(
+                        Colors.transparent,
+                        BlendMode.multiply,
+                      )
+                      : const ColorFilter.matrix(<double>[
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0.2126,
+                        0.7152,
+                        0.0722,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        1,
+                        0,
+                      ]),
+              child: Image.asset(
+                'assets/img/ChanceFlip.png',
+                fit: BoxFit.cover,
+                width: double.infinity,
+                height: 250,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    height: 250,
+                    color: const Color(0xFF1E293B),
+                    child: const Center(
+                      child: Icon(
+                        Icons.sports_esports,
+                        size: 80,
+                        color: Colors.white24,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            Container(
+              height: 250,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.transparent, Colors.black.withOpacity(0.4)],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -333,39 +379,32 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
           ),
           const SizedBox(height: 12),
           InkWell(
-            onTap: () {
-              const url =
-                  'https://youtube.com/shorts/-_f0ljGKSno?feature=share';
-              _launchURL(url, localizations);
-            },
+            onTap:
+                () => _launchURL(
+                  'https://youtube.com/shorts/-_f0ljGKSno?feature=share',
+                  localizations,
+                ),
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: const Color(0xFF1e293b),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
+              child: const Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.play_circle_outline,
                     color: Color(0xFFEF4444),
                     size: 24,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      localizations.watchTutorialOnYouTube,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
+                      'Watch Tutorial on YouTube',
+                      style: TextStyle(color: Colors.white70, fontSize: 14),
                     ),
                   ),
-                  const Icon(
-                    Icons.open_in_new,
-                    color: Colors.white54,
-                    size: 16,
-                  ),
+                  Icon(Icons.open_in_new, color: Colors.white54, size: 16),
                 ],
               ),
             ),
@@ -376,6 +415,40 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   }
 
   Widget _buildStatusIndicator(AppLocalizations localizations) {
+    // Show API message if available and game is not playable
+    if (!_isPlayable && _waitingMessage.isNotEmpty) {
+      return Container(
+        margin: const EdgeInsets.only(top: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF59E0B).withOpacity(0.2),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: const Color(0xFFF59E0B)),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.hourglass_empty,
+              color: Color(0xFFF59E0B),
+              size: 20,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                _waitingMessage,
+                style: const TextStyle(
+                  color: Color(0xFFF59E0B),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    // Fallback message if no API message
     return Container(
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -414,24 +487,17 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
               ),
             ),
           ),
-          if (!_isPlayable)
-            Text(
-              '$_retryCount/$_maxRetries',
-              style: const TextStyle(color: Colors.white54, fontSize: 12),
-            ),
         ],
       ),
     );
   }
 }
 
-// Ambient glow painter (same as home screen)
 class _AmbientGlowPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-
     final centerA = Offset(w * -0.10, h * 0.08);
     final radiusA = w * 1.6;
     final paintA =
@@ -446,9 +512,7 @@ class _AmbientGlowPainter extends CustomPainter {
             ],
             stops: const [0.0, 0.22, 0.50, 0.78, 1.0],
           ).createShader(Rect.fromCircle(center: centerA, radius: radiusA));
-
     canvas.drawRect(Offset.zero & size, paintA);
-
     final centerB = Offset(w * 1.08, h * 0.92);
     final radiusB = w * 1.65;
     final paintB =
@@ -464,7 +528,6 @@ class _AmbientGlowPainter extends CustomPainter {
             ],
             stops: const [0.0, 0.28, 0.55, 0.78, 1.0],
           ).createShader(Rect.fromCircle(center: centerB, radius: radiusB));
-
     canvas.drawRect(Offset.zero & size, paintB);
   }
 

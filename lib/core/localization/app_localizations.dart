@@ -892,7 +892,7 @@ class AppLocalizations {
   String get chanceFlipTitle => switch (language) {
     AppLanguage.en => 'Chance Flip',
     AppLanguage.fr => 'Pile ou Face',
-    AppLanguage.fa => 'شانس فلیپ',
+    AppLanguage.fa => 'Chace Flip',
   };
 
   String get playChanceFlip => switch (language) {
@@ -971,6 +971,66 @@ class AppLocalizations {
     AppLanguage.en => 'Close',
     AppLanguage.fr => 'Fermer',
     AppLanguage.fa => 'بستن',
+  };
+
+  String get level => switch (language) {
+    AppLanguage.en => 'Level',
+    AppLanguage.fr => 'Niveau',
+    AppLanguage.fa => 'مرحله',
+  };
+
+  String get isRemainderZero => switch (language) {
+    AppLanguage.en => 'Is the remainder zero?',
+    AppLanguage.fr => 'Le reste est-il zéro ?',
+    AppLanguage.fa => 'آیا باقیمانده صفر است؟',
+  };
+
+  String get question => switch (language) {
+    AppLanguage.en => 'Question',
+    AppLanguage.fr => 'Question',
+    AppLanguage.fa => 'سوال',
+  };
+
+  String get trueBtn => switch (language) {
+    AppLanguage.en => 'True',
+    AppLanguage.fr => 'Vrai',
+    AppLanguage.fa => 'درست',
+  };
+
+  String get falseBtn => switch (language) {
+    AppLanguage.en => 'False',
+    AppLanguage.fr => 'Faux',
+    AppLanguage.fa => 'غلط',
+  };
+
+  String get gameWon => switch (language) {
+    AppLanguage.en => 'You Won!',
+    AppLanguage.fr => 'Vous avez gagné !',
+    AppLanguage.fa => 'شما برنده شدید!',
+  };
+
+  String get gameOver => switch (language) {
+    AppLanguage.en => 'Game Over',
+    AppLanguage.fr => 'Fin du jeu',
+    AppLanguage.fa => 'بازی تمام شد',
+  };
+
+  String get noScoreEarned => switch (language) {
+    AppLanguage.en => 'No score was earned.',
+    AppLanguage.fr => 'Aucun score n\'a été obtenu.',
+    AppLanguage.fa => 'هیچ امتیازی کسب نشد.',
+  };
+
+  String scoreEarned(int score) => switch (language) {
+    AppLanguage.en => 'You earned $score points!',
+    AppLanguage.fr => 'Vous avez gagné $score points !',
+    AppLanguage.fa => 'شما $score امتیاز کسب کردید!',
+  };
+
+  String get backToLobby => switch (language) {
+    AppLanguage.en => 'Back to Lobby',
+    AppLanguage.fr => 'Retour au hall',
+    AppLanguage.fa => 'بازگشت به لابی',
   };
 
   // ---- Edit profile -----------------
