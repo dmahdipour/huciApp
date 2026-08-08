@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../auth/presentation/pages/auth_screen.dart'; // <-- Add this import
 import 'chanceflip_play_screen.dart';
 
 class ChanceflipGameScreen extends StatefulWidget {
@@ -26,13 +29,27 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   @override
   void initState() {
     super.initState();
-    _checkPlayableStatus();
+    _forceTokenRefresh();
   }
 
   @override
   void dispose() {
     _pollingTimer?.cancel();
     super.dispose();
+  }
+
+  Future<void> _forceTokenRefresh() async {
+    final prefs = await SharedPreferences.getInstance();
+    final authToken = prefs.getString('auth_token');
+
+    if (authToken != null && authToken.isNotEmpty) {
+      ApiService.instance.setAuthToken(authToken);
+      debugPrint('✅ Token forcefully restored in ChanceflipGameScreen');
+    } else {
+      debugPrint('⚠️ No token found in SharedPreferences.');
+    }
+
+    _checkPlayableStatus();
   }
 
   Future<void> _checkPlayableStatus() async {
@@ -47,9 +64,18 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
         final playable = response.data!['playable'] as bool? ?? false;
         final message = response.data!['message'] as String? ?? '';
 
+        final (hours, minutes) = _parseWaitingTime(message);
+        final localizations = AppLocalizations(
+          Provider.of<LanguageProvider>(context, listen: false).currentLanguage,
+        );
+
         setState(() {
           _isPlayable = playable;
-          _waitingMessage = message;
+          _waitingMessage = _formatWaitingMessage(
+            hours,
+            minutes,
+            localizations,
+          );
           _isLoading = false;
         });
 
@@ -67,6 +93,29 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
     } finally {
       if (mounted) setState(() => _isChecking = false);
     }
+  }
+
+  (int hours, int minutes) _parseWaitingTime(String message) {
+    int hours = 0;
+    int minutes = 0;
+    try {
+      final hoursMatch = RegExp(r'(\d+)\s*ساعت').firstMatch(message);
+      if (hoursMatch != null) hours = int.parse(hoursMatch.group(1)!);
+
+      final minutesMatch = RegExp(r'(\d+)\s*دقیقه').firstMatch(message);
+      if (minutesMatch != null) minutes = int.parse(minutesMatch.group(1)!);
+    } catch (e) {
+      debugPrint('❌ Error parsing waiting time: $e');
+    }
+    return (hours, minutes);
+  }
+
+  String _formatWaitingMessage(
+    int hours,
+    int minutes,
+    AppLocalizations localizations,
+  ) {
+    return localizations.waitingTimeMessage(hours, minutes);
   }
 
   void _startPolling() {
@@ -270,7 +319,6 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
         ),
       );
     }
-
     final buttonColor =
         _isPlayable
             ? const LinearGradient(
@@ -279,7 +327,6 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
             : const LinearGradient(
               colors: [Color(0xFF475569), Color(0xFF64748B)],
             );
-
     return Container(
       height: 56,
       decoration: BoxDecoration(
@@ -415,8 +462,11 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   }
 
   Widget _buildStatusIndicator(AppLocalizations localizations) {
-    // Show API message if available and game is not playable
-    if (!_isPlayable && _waitingMessage.isNotEmpty) {
+    if (!_isPlayable) {
+      final displayMessage =
+          _waitingMessage.isNotEmpty
+              ? _waitingMessage
+              : localizations.gameCheckingStatus;
       return Container(
         margin: const EdgeInsets.only(top: 16),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -435,7 +485,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                _waitingMessage,
+                displayMessage,
                 style: const TextStyle(
                   color: Color(0xFFF59E0B),
                   fontSize: 14,
@@ -447,41 +497,27 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
         ),
       );
     }
-
-    // Fallback message if no API message
     return Container(
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color:
-            _isPlayable
-                ? const Color(0xFF10B981).withOpacity(0.2)
-                : const Color(0xFFF59E0B).withOpacity(0.2),
+        color: const Color(0xFF10B981).withOpacity(0.2),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color:
-              _isPlayable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
-        ),
+        border: Border.all(color: const Color(0xFF10B981)),
       ),
       child: Row(
         children: [
-          Icon(
-            _isPlayable ? Icons.check_circle_outline : Icons.hourglass_empty,
-            color:
-                _isPlayable ? const Color(0xFF10B981) : const Color(0xFFF59E0B),
+          const Icon(
+            Icons.check_circle_outline,
+            color: Color(0xFF10B981),
             size: 20,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              _isPlayable
-                  ? localizations.gameReadyStatus
-                  : localizations.gameCheckingStatus,
-              style: TextStyle(
-                color:
-                    _isPlayable
-                        ? const Color(0xFF10B981)
-                        : const Color(0xFFF59E0B),
+              localizations.gameReadyStatus,
+              style: const TextStyle(
+                color: Color(0xFF10B981),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),

@@ -18,6 +18,17 @@ class ApiService {
   void setAuthToken(String token) => _authToken = token;
   void clearAuthToken() => _authToken = null;
 
+  Future<void> _ensureAuthToken() async {
+    if (_authToken == null || _authToken!.isEmpty) {
+      final prefs = await SharedPreferences.getInstance();
+      final savedToken = prefs.getString('auth_token');
+      if (savedToken != null && savedToken.isNotEmpty) {
+        _authToken = savedToken;
+        debugPrint('✅ Token auto-restored from SharedPreferences');
+      }
+    }
+  }
+
   Map<String, String> get _headers => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
@@ -90,6 +101,7 @@ class ApiService {
     Map<String, dynamic>? body,
     bool unwrapDataField = false,
   }) async {
+    await _ensureAuthToken();
     final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
 
     // 🔍 DEBUG: Print headers

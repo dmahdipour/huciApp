@@ -7,10 +7,7 @@ import '../../../../core/models/membership_type.dart';
 class MembershipPage extends StatelessWidget {
   final MembershipType membershipType;
 
-  const MembershipPage({
-    super.key,
-    required this.membershipType,
-  });
+  const MembershipPage({super.key, required this.membershipType});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +28,6 @@ class MembershipPage extends StatelessWidget {
     final asText =
         isProducer ? localizations.asAProducer : localizations.asADeveloper;
 
-    // ✅ Shortened button text
     final buttonText = localizations.request;
 
     return Scaffold(
@@ -41,6 +37,11 @@ class MembershipPage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios),
+          color: Colors.white,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
         title: Text(
           title,
           style: const TextStyle(

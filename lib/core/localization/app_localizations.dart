@@ -1045,6 +1045,35 @@ class AppLocalizations {
     AppLanguage.fa => 'بازگشت به لابی',
   };
 
+  String waitingTimeMessage(int hours, int minutes) {
+    if (hours > 0 && minutes > 0) {
+      return switch (language) {
+        AppLanguage.en => 'You must wait $hours hours and $minutes minutes',
+        AppLanguage.fr =>
+          'Vous devez attendre $hours heures et $minutes minutes',
+        AppLanguage.fa => 'باید $hours ساعت و $minutes دقیقه منتظر بمانید',
+      };
+    } else if (hours > 0) {
+      return switch (language) {
+        AppLanguage.en => 'You must wait $hours hours',
+        AppLanguage.fr => 'Vous devez attendre $hours heures',
+        AppLanguage.fa => 'باید $hours ساعت منتظر بمانید',
+      };
+    } else if (minutes > 0) {
+      return switch (language) {
+        AppLanguage.en => 'You must wait $minutes minutes',
+        AppLanguage.fr => 'Vous devez attendre $minutes minutes',
+        AppLanguage.fa => 'باید $minutes دقیقه منتظر بمانید',
+      };
+    } else {
+      return switch (language) {
+        AppLanguage.en => 'Game will be available soon',
+        AppLanguage.fr => 'Le jeu sera bientôt disponible',
+        AppLanguage.fa => 'بازی به زودی در دسترس خواهد بود',
+      };
+    }
+  }
+
   // ---- Edit profile -----------------
   String get editProfilePicture => switch (language) {
     AppLanguage.en => 'Edit Profile',
