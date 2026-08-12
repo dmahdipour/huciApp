@@ -9,7 +9,7 @@ class ApiService {
   ApiService._();
   static final ApiService instance = ApiService._();
 
-  static const String _baseUrl = 'https://testapi.chanceflip.com';
+  static const String _baseUrl = 'https://api.chanceflip.com';
   static const String _apiVersion = '/api/v2';
   static const Duration _timeout = Duration(seconds: 15);
 
@@ -445,6 +445,30 @@ class ApiService {
       'level': level,
     });
     return ApiResponse<Map<String, dynamic>>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // STORY APIs
+  // ─────────────────────────────────────────────────────────────
+
+  Future<ApiResponse<dynamic>> getStories() async {
+    final response = await post('/story', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  Future<ApiResponse<dynamic>> getStorySentences({required int storyId}) async {
+    final response = await post('/story/sentence', {'story_id': storyId});
+    return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,
       data: response.data?['data'],

@@ -45,16 +45,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _init() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     _checkAndShowWelcome(prefs);
     _fetchInitialUnreadCount();
   }
 
   Future<void> _fetchInitialUnreadCount() async {
+    if (!mounted) return;
     final userProvider = Provider.of<UserProvider>(context, listen: false);
 
     if (!userProvider.isLoggedIn) return;
     final response = await ApiService.instance.getUnreadMessageCount();
 
+    if (!mounted) return;
     if (response.success && response.data != null) {
       final count = response.data!['message_count'] ?? 0;
       await userProvider.updateNotificationCount(count);
@@ -64,13 +67,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void _checkAndShowWelcome(SharedPreferences prefs) {
     final showWelcome = prefs.getBool('show_welcome_overlay') ?? true;
     if (showWelcome) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _showWelcomeOverlay(),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showWelcomeOverlay();
+      });
     }
   }
 
   void _showWelcomeOverlay() {
+    if (!mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,

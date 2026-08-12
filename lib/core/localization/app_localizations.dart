@@ -1161,6 +1161,55 @@ class AppLocalizations {
     AppLanguage.fa => '$days روز پیش',
   };
 
+  // Stories pages
+  String get storiesTitle => switch (language) {
+    AppLanguage.en => 'Stories',
+    AppLanguage.fr => 'Histoires',
+    AppLanguage.fa => 'داستان‌ها',
+  };
+
+  String get noStoriesAvailable => switch (language) {
+    AppLanguage.en => 'No stories available yet',
+    AppLanguage.fr => 'Aucune histoire disponible pour le moment',
+    AppLanguage.fa => 'هنوز داستانی موجود نیست',
+  };
+
+  String get failedToLoadStories => switch (language) {
+    AppLanguage.en => 'Failed to load stories',
+    AppLanguage.fr => 'Échec du chargement des histoires',
+    AppLanguage.fa => 'خطا در دریافت داستان‌ها',
+  };
+
+  String get failedToLoadSentences => switch (language) {
+    AppLanguage.en => 'Failed to load sentences',
+    AppLanguage.fr => 'Échec du chargement des phrases',
+    AppLanguage.fa => 'خطا در دریافت جملات داستان',
+  };
+
+  String get storiesRetry => switch (language) {
+    AppLanguage.en => 'Retry',
+    AppLanguage.fr => 'Réessayer',
+    AppLanguage.fa => 'تلاش دوباره',
+  };
+
+  String get readStory => switch (language) {
+    AppLanguage.en => 'Read story',
+    AppLanguage.fr => 'Lire l\'histoire',
+    AppLanguage.fa => 'خواندن داستان',
+  };
+
+  String get endOfStory => switch (language) {
+    AppLanguage.en => 'The End',
+    AppLanguage.fr => 'Fin',
+    AppLanguage.fa => 'پایان داستان',
+  };
+
+  String storiesCount(int count) => switch (language) {
+    AppLanguage.en => '$count stories available',
+    AppLanguage.fr => '$count histoires disponibles',
+    AppLanguage.fa => '$count داستان موجود است',
+  };
+
   // ─── BOTTOM NAV TRANSLATIONS ───
   String get navHome => switch (language) {
     AppLanguage.en => 'Home',

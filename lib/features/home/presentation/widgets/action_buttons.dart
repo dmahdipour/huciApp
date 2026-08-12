@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../pages/chanceflip_game_screen.dart';
+import '../pages/stories_screen.dart';
 
 class ActionButtons extends StatelessWidget {
   const ActionButtons({super.key});
@@ -35,7 +36,12 @@ class ActionButtons extends StatelessWidget {
             label: localizations.mediaLabel,
             icon: Icons.play_circle_outline_rounded,
             accentColor: const Color(0xFF8B5CF6),
-            onTap: () => debugPrint('Media tapped'),
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const StoriesScreen()),
+              );
+            },
           ),
         ),
       ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../pages/stories_screen.dart';
 
 class PlayButton extends StatefulWidget {
   const PlayButton({super.key});
@@ -43,7 +44,12 @@ class _PlayButtonState extends State<PlayButton>
       animation: _glowAnimation,
       builder: (context, child) {
         return GestureDetector(
-          onTap: () => debugPrint('Play Button tapped'),
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const StoriesScreen()),
+            );
+          },
           child: Container(
             width: 260,
             padding: const EdgeInsets.symmetric(vertical: 14),
