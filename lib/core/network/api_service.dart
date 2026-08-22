@@ -35,66 +35,6 @@ class ApiService {
     if (_authToken != null) 'Authorization': 'Bearer $_authToken',
   };
 
-  // ─────────────────────────────────────────────────────────────
-  // Generic HTTP core
-  // ─────────────────────────────────────────────────────────────
-
-  // Future<ApiResponse<Map<String, dynamic>>> _request({
-  //   required String method,
-  //   required String endpoint,
-  //   Map<String, dynamic>? body,
-  //   bool unwrapDataField = false,
-  // }) async {
-  //   final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
-  //   try {
-  //     final http.Response raw;
-  //     if (method == 'GET') {
-  //       raw = await http.get(uri, headers: _headers).timeout(_timeout);
-  //     } else {
-  //       raw = await http
-  //           .post(uri, headers: _headers, body: jsonEncode(body ?? {}))
-  //           .timeout(_timeout);
-  //     }
-
-  //     final bool isSuccess = raw.statusCode >= 200 && raw.statusCode < 300;
-
-  //     Map<String, dynamic>? decoded;
-  //     try {
-  //       decoded = jsonDecode(raw.body) as Map<String, dynamic>?;
-  //     } catch (_) {
-  //       decoded = null;
-  //     }
-
-  //     final String message =
-  //         decoded?['message'] as String? ??
-  //         'Unknown error (Status: ${raw.statusCode})';
-
-  //     final dynamic responseData =
-  //         unwrapDataField ? (decoded?['data']) : decoded;
-
-  //     return ApiResponse(
-  //       success: isSuccess,
-  //       statusCode: raw.statusCode,
-  //       data: responseData,
-  //       message: message,
-  //     );
-  //   } on TimeoutException {
-  //     debugPrint('⏱ Timeout: $method $endpoint');
-  //     return const ApiResponse(
-  //       success: false,
-  //       statusCode: 0,
-  //       message: 'Request timed out. Please try again.',
-  //     );
-  //   } catch (e) {
-  //     debugPrint('❌ Network error: $method $endpoint — $e');
-  //     return ApiResponse(
-  //       success: false,
-  //       statusCode: 0,
-  //       message: 'Network error: $e',
-  //     );
-  //   }
-  // }
-
   Future<ApiResponse<Map<String, dynamic>>> _request({
     required String method,
     required String endpoint,
@@ -104,7 +44,6 @@ class ApiService {
     await _ensureAuthToken();
     final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
 
-    // 🔍 DEBUG: Print headers
     debugPrint('🔐 AUTH TOKEN: ${_authToken ?? "NULL"}');
     debugPrint(' HEADERS: $_headers');
     debugPrint('🚀 API $method: $uri');
@@ -144,6 +83,34 @@ class ApiService {
         decoded = null;
       }
 
+      if (isSuccess && decoded != null) {
+        // Check top-level 'token'
+        final freshToken = decoded['token'];
+        if (freshToken is String &&
+            freshToken.isNotEmpty &&
+            freshToken != _authToken) {
+          _authToken = freshToken;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('auth_token', freshToken);
+          debugPrint('🔄 Token refreshed from API response (top-level)');
+        }
+        // Also check nested 'data.token' (some endpoints wrap it)
+        final data = decoded['data'];
+        if (data is Map<String, dynamic>) {
+          final nestedToken = data['token'];
+          if (nestedToken is String &&
+              nestedToken.isNotEmpty &&
+              nestedToken != _authToken) {
+            _authToken = nestedToken;
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('auth_token', nestedToken);
+            debugPrint(
+              '🔄 Token refreshed from API response (nested data.token)',
+            );
+          }
+        }
+      }
+
       final String message =
           decoded?['message'] as String? ??
           decoded?['error'] as String? ??
@@ -166,7 +133,7 @@ class ApiService {
         message: 'Request timed out. Please try again.',
       );
     } catch (e) {
-      debugPrint('❌ Network error: $method $endpoint — $e');
+      debugPrint('  Network error: $method $endpoint — $e');
       return ApiResponse(
         success: false,
         statusCode: 0,
@@ -284,12 +251,11 @@ class ApiService {
   // ─────────────────────────────────────────────────────────────
 
   Future<ApiResponse<dynamic>> getMessages() async {
-    // We call post, then manually extract the inner 'data' array
     final response = await post('/message', {});
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,
-      data: response.data?['data'], // This extracts the [] list
+      data: response.data?['data'],
       message: response.message,
     );
   }
@@ -301,7 +267,6 @@ class ApiService {
   }
 
   Future<ApiResponse<dynamic>> getUnreadMessageCount() async {
-    // We call post, then manually extract the inner 'data' object
     final response = await post('/message/unread_message_count', {});
     return ApiResponse<dynamic>(
       success: response.success,
@@ -340,7 +305,6 @@ class ApiService {
     if (userName != null) body['user_name'] = userName;
     if (token != null) body['token'] = token;
 
-    // If avatar file path is provided, we need to use multipart request
     if (avatarPath != null) {
       return _uploadAvatarWithMultipart(avatarPath, body);
     }
@@ -356,11 +320,9 @@ class ApiService {
       final uri = Uri.parse('$_baseUrl$_apiVersion/member/set_profile');
       final request = http.MultipartRequest('POST', uri);
 
-      // Add auth header
       if (_authToken != null) {
         request.headers['Authorization'] = 'Bearer $_authToken';
       }
-      // request.headers['Content-Type'] = 'multipart/form-data';
 
       fields.forEach((key, value) {
         request.fields[key] = value.toString();
@@ -373,7 +335,6 @@ class ApiService {
       debugPrint('🚀 Sending multipart request to: $uri');
 
       final streamedResponse = await request.send().timeout(_timeout);
-      ;
       final response = await http.Response.fromStream(streamedResponse);
 
       debugPrint(
@@ -390,6 +351,19 @@ class ApiService {
         decoded = null;
       }
 
+      // ✅ Also apply token refresh logic to multipart responses
+      if (isSuccess && decoded != null) {
+        final freshToken = decoded['token'];
+        if (freshToken is String &&
+            freshToken.isNotEmpty &&
+            freshToken != _authToken) {
+          _authToken = freshToken;
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString('auth_token', freshToken);
+          debugPrint('🔄 Token refreshed from multipart response');
+        }
+      }
+
       final String message =
           decoded?['message'] as String? ??
           decoded?['error'] as String? ??
@@ -404,7 +378,7 @@ class ApiService {
         message: message,
       );
     } catch (e) {
-      debugPrint('❌ Error uploading avatar: $e');
+      debugPrint('  Error uploading avatar: $e');
       return ApiResponse(
         success: false,
         statusCode: 0,
@@ -468,6 +442,54 @@ class ApiService {
 
   Future<ApiResponse<dynamic>> getStorySentences({required int storyId}) async {
     final response = await post('/story/sentence', {'story_id': storyId});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data,
+      message: response.message,
+    );
+  }
+
+  // ─────────────────────────────────────────────────────────────
+  // REPORT APIs
+  // ─────────────────────────────────────────────────────────────
+  Future<ApiResponse<dynamic>> getReportTypes({required String lang}) async {
+    final response = await post('/report-types', {'lang': lang});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  Future<ApiResponse<dynamic>> submitReport({
+    int? sentenceId,
+    int? storyId,
+    required int reportTypeId,
+  }) async {
+    final body = <String, dynamic>{'report_type_id': reportTypeId};
+    if (sentenceId != null) body['sentence_id'] = sentenceId;
+    if (storyId != null) body['story_id'] = storyId;
+
+    final response = await post('/report', body);
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  // add new story api
+  Future<ApiResponse<dynamic>> addNewSentence({
+    required int storyId,
+    required String sentence,
+  }) async {
+    final response = await post('/story/new_sentence', {
+      'story_id': storyId,
+      'sentence': sentence,
+    });
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,

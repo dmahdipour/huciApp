@@ -75,7 +75,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
       }
       _isRemainderZero = false;
       debugPrint(
-        '❌ NOT DIVISIBLE: $_dividend ÷ $_divisor = ${_dividend! ~/ _divisor!} (remainder: ${_dividend! % _divisor!})',
+        '  NOT DIVISIBLE: $_dividend ÷ $_divisor = ${_dividend! ~/ _divisor!} (remainder: ${_dividend! % _divisor!})',
       );
     }
   }
@@ -125,7 +125,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
         _generateQuestion();
       }
     } else {
-      debugPrint('❌ WRONG ANSWER at Level $_currentLevel');
+      debugPrint('  WRONG ANSWER at Level $_currentLevel');
       _gameOver();
     }
   }
@@ -180,7 +180,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
       // Show the points earned in THIS session (which is levelToSubmit)
       _showResultDialog(displayPoints, isWin);
     } catch (e, stackTrace) {
-      debugPrint('❌ Error: $e');
+      debugPrint('  Error: $e');
       debugPrint('Stack: $stackTrace');
       if (mounted) {
         setState(() => _isSubmitting = false);

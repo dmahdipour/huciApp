@@ -108,10 +108,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder:
-            (context) => MessageDetailScreen(
-              message: message,
-            ),
+        builder: (context) => MessageDetailScreen(message: message),
       ),
     );
 
@@ -141,7 +138,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         await userProvider.updateNotificationCount(currentUnread);
       }
     } catch (e) {
-      debugPrint('❌ Error marking message as read: $e');
+      debugPrint('  Error marking message as read: $e');
     }
   }
 
@@ -257,7 +254,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: Text(localizations.retry, style: const TextStyle(color: Colors.white)),
+            child: Text(
+              localizations.retry,
+              style: const TextStyle(color: Colors.white),
+            ),
           ),
         ],
       ),

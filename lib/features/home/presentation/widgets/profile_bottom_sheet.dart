@@ -161,7 +161,7 @@ class ProfileBottomSheet extends StatelessWidget {
                       );
                     },
                     errorBuilder: (context, error, stackTrace) {
-                      debugPrint('❌ Failed to load avatar: $avatarUrl');
+                      debugPrint('  Failed to load avatar: $avatarUrl');
                       debugPrint('Error: $error');
                       return Center(
                         child: Text(

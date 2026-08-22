@@ -1210,6 +1210,83 @@ class AppLocalizations {
     AppLanguage.fa => '$count داستان موجود است',
   };
 
+  String get reportTitle => switch (language) {
+    AppLanguage.en => 'Report',
+    AppLanguage.fr => 'Signaler',
+    AppLanguage.fa => 'گزارش',
+  };
+
+  String get reportHint => switch (language) {
+    AppLanguage.en => 'Why are you reporting this sentence?',
+    AppLanguage.fr => 'Pourquoi signalez-vous cette phrase ?',
+    AppLanguage.fa => 'چرا این جمله را گزارش می‌کنید؟',
+  };
+
+  String get submitReport => switch (language) {
+    AppLanguage.en => 'Submit Report',
+    AppLanguage.fr => 'Envoyer le signalement',
+    AppLanguage.fa => 'ثبت گزارش',
+  };
+
+  String get reportSuccess => switch (language) {
+    AppLanguage.en => 'Report submitted. Thank you!',
+    AppLanguage.fr => 'Signalement envoyé. Merci !',
+    AppLanguage.fa => 'گزارش شما ثبت شد. سپاس!',
+  };
+
+  String get reportError => switch (language) {
+    AppLanguage.en => 'Failed to submit report',
+    AppLanguage.fr => "Échec de l'envoi du signalement",
+    AppLanguage.fa => 'خطا در ثبت گزارش',
+  };
+  String get reportCommentHint => switch (language) {
+    AppLanguage.en => 'Add a comment (optional)',
+    AppLanguage.fr => 'Ajouter un commentaire (facultatif)',
+    AppLanguage.fa => 'افزودن توضیح (اختیاری)',
+  };
+
+  String get writeSentence => switch (language) {
+    AppLanguage.en => 'Write',
+    AppLanguage.fr => 'Écrire',
+    AppLanguage.fa => 'نوشتن',
+  };
+
+  String get writeNewSentence => switch (language) {
+    AppLanguage.en => 'Write a new sentence',
+    AppLanguage.fr => 'Écrire une nouvelle phrase',
+    AppLanguage.fa => 'نوشتن جمله جدید',
+  };
+
+  String get writeSentenceHint => switch (language) {
+    AppLanguage.en => 'Continue the story...',
+    AppLanguage.fr => "Continuez l'histoire...",
+    AppLanguage.fa => 'داستان را ادامه دهید...',
+  };
+
+  String get submitSentence => switch (language) {
+    AppLanguage.en => 'Submit Sentence',
+    AppLanguage.fr => 'Envoyer la phrase',
+    AppLanguage.fa => 'ثبت جمله',
+  };
+
+  String sentencesCount(int count) => switch (language) {
+    AppLanguage.en => '$count sentences',
+    AppLanguage.fr => '$count phrases',
+    AppLanguage.fa => '$count جمله',
+  };
+
+  String get noWritePermission => switch (language) {
+    AppLanguage.en => 'You have no permission to write.',
+    AppLanguage.fr => "Vous n'avez pas la permission d'écrire.",
+    AppLanguage.fa => 'شما اجازه نوشتن ندارید.',
+  };
+
+  String get alreadyWritten => switch (language) {
+    AppLanguage.en => 'You have already written in this story.',
+    AppLanguage.fr => 'Vous avez déjà écrit dans cette histoire.',
+    AppLanguage.fa => 'شما قبلاً در این داستان نوشته‌اید.',
+  };
+
   // ─── BOTTOM NAV TRANSLATIONS ───
   String get navHome => switch (language) {
     AppLanguage.en => 'Home',

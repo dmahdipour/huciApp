@@ -78,7 +78,7 @@ class _LoginFormState extends State<LoginForm> {
       } else {
         setState(() {
           _isLoading = false;
-          _formError = '❌ Invalid login response from server';
+          _formError = '  Invalid login response from server';
         });
       }
     } else {
@@ -103,7 +103,7 @@ class _LoginFormState extends State<LoginForm> {
           () =>
               _formError =
                   errorMessage.isNotEmpty
-                      ? '❌ $errorMessage'
+                      ? '  $errorMessage'
                       : loc.userNotFound,
         );
       }

@@ -107,7 +107,7 @@ class _AvatarCropperScreenState extends State<AvatarCropperScreen>
       });
       _entranceController.forward();
     } catch (e) {
-      debugPrint('❌ Failed to load image: $e');
+      debugPrint('  Failed to load image: $e');
       if (mounted) setState(() => _loadError = true);
     }
   }
@@ -541,7 +541,7 @@ class _AvatarCropperScreenState extends State<AvatarCropperScreen>
         Navigator.pop(context);
       }
     } catch (e) {
-      debugPrint('❌ Cropping error: $e');
+      debugPrint('  Cropping error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

@@ -45,6 +45,8 @@ class StorySentenceModel {
   final int id;
   final String story;
   final int memberId;
+  final String memberName;
+  final String avatar;
   final String sentence;
   final int status;
 
@@ -52,6 +54,8 @@ class StorySentenceModel {
     required this.id,
     required this.story,
     required this.memberId,
+    required this.memberName,
+    required this.avatar,
     required this.sentence,
     required this.status,
   });
@@ -61,6 +65,8 @@ class StorySentenceModel {
       id: (json['id'] as num?)?.toInt() ?? 0,
       story: (json['story'] as String? ?? '').trim(),
       memberId: (json['member_id'] as num?)?.toInt() ?? 0,
+      memberName: (json['member_name'] as String? ?? '').trim(),
+      avatar: (json['avatar'] as String? ?? '').trim(),
       sentence: (json['sentence'] as String? ?? '').trim(),
       status: (json['status'] as num?)?.toInt() ?? 0,
     );

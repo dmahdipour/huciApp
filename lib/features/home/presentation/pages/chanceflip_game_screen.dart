@@ -88,7 +88,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
         _handleError();
       }
     } catch (e) {
-      debugPrint('❌ Error checking playable status: $e');
+      debugPrint('  Error checking playable status: $e');
       _handleError();
     } finally {
       if (mounted) setState(() => _isChecking = false);
@@ -105,7 +105,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
       final minutesMatch = RegExp(r'(\d+)\s*دقیقه').firstMatch(message);
       if (minutesMatch != null) minutes = int.parse(minutesMatch.group(1)!);
     } catch (e) {
-      debugPrint('❌ Error parsing waiting time: $e');
+      debugPrint('  Error parsing waiting time: $e');
     }
     return (hours, minutes);
   }

@@ -53,7 +53,7 @@ class UserProvider extends ChangeNotifier {
 
       _isInitialized = true;
     } catch (e) {
-      debugPrint('❌ Error loading user from prefs: $e');
+      debugPrint('  Error loading user from prefs: $e');
       _currentUser = null;
       _isInitialized = true;
     } finally {
