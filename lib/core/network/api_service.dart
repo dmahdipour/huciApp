@@ -497,4 +497,57 @@ class ApiService {
       message: response.message,
     );
   }
+
+  // ─────────────────────────────────────────────────────────────
+  // MEDIA APIs
+  // ─────────────────────────────────────────────────────────────
+  Future<ApiResponse<dynamic>> getMedia() async {
+    final response = await post('/media', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  Future<ApiResponse<dynamic>> likeMedia({required int mediaId}) async {
+    final response = await post('/media/like', {'media_id': mediaId});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
+      message: response.message,
+    );
+  }
+
+  String getMediaThumbnailUrl(String? path) {
+    if (path == null || path.isEmpty || path == '-') return '';
+    if (path.startsWith('http')) return path;
+    return '$_baseUrl/storage/$path';
+  }
+
+  Future<ApiResponse<dynamic>> getAppVersion() async {
+    final response = await post('/setting', {'name': 'AppVersion'});
+
+    // 💡 Extract the version from the nested structure:
+    // Full response: {"data": {"name": "AppVersion", "value": "1.0.1", ...}}
+    // We need: response.data['data']['value']
+    String? version;
+    if (response.success && response.data is Map<String, dynamic>) {
+      final fullResponse = response.data as Map<String, dynamic>;
+      final innerData = fullResponse['data'];
+
+      if (innerData is Map<String, dynamic>) {
+        version = innerData['value'] as String?;
+      }
+    }
+
+    return ApiResponse<dynamic>(
+      success: response.success && version != null,
+      statusCode: response.statusCode,
+      data: version,
+      message: response.message,
+    );
+  }
 }

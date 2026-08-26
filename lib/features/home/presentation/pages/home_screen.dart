@@ -129,7 +129,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const PlayButton(),
               const SizedBox(height: 8),
 
-              // ✅ RESTORED SCORE DISPLAY
               Consumer<UserProvider>(
                 builder: (context, userProvider, child) {
                   final currentLanguage =
@@ -181,7 +180,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       TopBar(),
                       const SizedBox(height: 8),
 
-                      // ✅ FIXED: Wrapped in Consumer to use the real API memberType
                       Consumer<UserProvider>(
                         builder: (context, userProvider, child) {
                           return AccountTypeSelector(

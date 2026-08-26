@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:telegram_bot/features/home/presentation/pages/media_screen.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../pages/chanceflip_game_screen.dart';
@@ -39,7 +40,7 @@ class ActionButtons extends StatelessWidget {
             onTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const StoriesScreen()),
+                MaterialPageRoute(builder: (context) => const MediaScreen()),
               );
             },
           ),

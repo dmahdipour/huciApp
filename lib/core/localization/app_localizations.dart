@@ -1287,6 +1287,137 @@ class AppLocalizations {
     AppLanguage.fa => 'شما قبلاً در این داستان نوشته‌اید.',
   };
 
+  // Media Screen
+  String get mediaTitle => switch (language) {
+    AppLanguage.en => 'Media',
+    AppLanguage.fr => 'Médias',
+    AppLanguage.fa => 'رسانه',
+  };
+
+  String get failedToLoadMedia => switch (language) {
+    AppLanguage.en => 'Failed to load media',
+    AppLanguage.fr => 'Échec du chargement des médias',
+    AppLanguage.fa => 'خطا در دریافت رسانه‌ها',
+  };
+
+  String get mediaEmpty => switch (language) {
+    AppLanguage.en => 'No media available yet',
+    AppLanguage.fr => 'Aucun média disponible pour le moment',
+    AppLanguage.fa => 'هنوز رسانه‌ای موجود نیست',
+  };
+
+  String get watchToLike => switch (language) {
+    AppLanguage.en => 'Watch the video first to unlock the like button',
+    AppLanguage.fr => 'Regardez d\'abord la vidéo pour débloquer le like',
+    AppLanguage.fa => 'اول ویدئو را تماشا کن تا دکمه لایک فعال شود',
+  };
+
+  String get likeUnlocksIn => switch (language) {
+    AppLanguage.en => 'The like button will unlock after you finish watching',
+    AppLanguage.fr => 'Le bouton like se débloquera après le visionnage',
+    AppLanguage.fa => 'دکمه لایک پس از تماشای ویدئو فعال می‌شود',
+  };
+  String get finishCurrentVideo => switch (language) {
+    AppLanguage.en => 'Finish watching the current video first',
+    AppLanguage.fr => 'Terminez d\'abord de regarder la vidéo en cours',
+    AppLanguage.fa => 'اول ویدئوی فعلی را تماشا کن',
+  };
+
+  // -------- app version ------------
+
+  String get appVersion => switch (language) {
+    AppLanguage.en => 'App Version',
+    AppLanguage.fr => 'Version de l\'application',
+    AppLanguage.fa => 'نسخه برنامه',
+  };
+
+  String currentVersion(String version) => switch (language) {
+    AppLanguage.en => 'Current: $version',
+    AppLanguage.fr => 'Actuelle: $version',
+    AppLanguage.fa => 'فعلی: $version',
+  };
+
+  String get latestVersion => switch (language) {
+    AppLanguage.en => 'Latest version',
+    AppLanguage.fr => 'Dernière version',
+    AppLanguage.fa => 'آخرین نسخه',
+  };
+
+  String get updateAvailable => switch (language) {
+    AppLanguage.en => 'Update available!',
+    AppLanguage.fr => 'Mise à jour disponible!',
+    AppLanguage.fa => 'به‌روزرسانی موجود است!',
+  };
+
+  String get upToDate => switch (language) {
+    AppLanguage.en => 'You\'re up to date',
+    AppLanguage.fr => 'Vous êtes à jour',
+    AppLanguage.fa => 'شما به‌روز هستید',
+  };
+
+  String get checkForUpdates => switch (language) {
+    AppLanguage.en => 'Check for updates',
+    AppLanguage.fr => 'Vérifier les mises à jour',
+    AppLanguage.fa => 'بررسی به‌روزرسانی',
+  };
+
+  String get updateAvailableTitle => switch (language) {
+    AppLanguage.en => 'Update Available',
+    AppLanguage.fr => 'Mise à jour disponible',
+    AppLanguage.fa => 'به‌روزرسانی موجود است',
+  };
+
+  String get newVersionAvailable => switch (language) {
+    AppLanguage.en => 'A new version is available!',
+    AppLanguage.fr => 'Une nouvelle version est disponible !',
+    AppLanguage.fa => 'نسخه جدیدی در دسترس است!',
+  };
+
+  String updateMessage(String message) => switch (language) {
+    AppLanguage.en => message,
+    AppLanguage.fr => message,
+    AppLanguage.fa => message,
+  };
+
+  String get updateNow => switch (language) {
+    AppLanguage.en => 'Update',
+    AppLanguage.fr => 'Mettre à jour',
+    AppLanguage.fa => 'به‌روزرسانی',
+  };
+
+  String get skip => switch (language) {
+    AppLanguage.en => 'Skip',
+    AppLanguage.fr => 'Ignorer',
+    AppLanguage.fa => 'رد کردن',
+  };
+
+  String get later => switch (language) {
+    AppLanguage.en => 'Later',
+    AppLanguage.fr => 'Plus tard',
+    AppLanguage.fa => 'بعداً',
+  };
+
+  String get forceUpdateMessage => switch (language) {
+    AppLanguage.en =>
+      'A new version is required. Please update to continue using the app.',
+    AppLanguage.fr =>
+      'Une nouvelle version est requise. Veuillez mettre à jour pour continuer à utiliser l\'application.',
+    AppLanguage.fa =>
+      'نسخه جدیدی لازم است. لطفاً برای ادامه استفاده از برنامه به‌روزرسانی کنید.',
+  };
+
+  String get whatsNew => switch (language) {
+    AppLanguage.en => 'What\'s new',
+    AppLanguage.fr => 'Nouveautés',
+    AppLanguage.fa => 'چه چیزی جدید است',
+  };
+
+  String get dismiss => switch (language) {
+    AppLanguage.en => 'Dismiss',
+    AppLanguage.fr => 'Fermer',
+    AppLanguage.fa => 'بستن',
+  };
+
   // ─── BOTTOM NAV TRANSLATIONS ───
   String get navHome => switch (language) {
     AppLanguage.en => 'Home',

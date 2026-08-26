@@ -3,23 +3,30 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/network/api_service.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({
-    super.key,
-  });
+  const SettingsScreen({super.key});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
+  // 💡 Hardcoded current version — update this when you release a new version
+  static const String _currentVersion = '1.0.0';
+  static const int _buildNumber = 1;
+
   late AppLanguage _pendingLanguage;
+  String? _latestVersion;
+  bool _checkingVersion = false;
+  bool _updateAvailable = false;
 
   @override
   void initState() {
     super.initState();
     _pendingLanguage = context.read<LanguageProvider>().currentLanguage;
+    _checkForUpdates();
   }
 
   Future<void> _changeLanguage(AppLanguage language) async {
@@ -31,6 +38,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
     });
 
     context.read<LanguageProvider>().setLanguage(language);
+  }
+
+  Future<void> _checkForUpdates() async {
+    setState(() => _checkingVersion = true);
+
+    final response = await ApiService.instance.getAppVersion();
+    if (!mounted) return;
+
+    if (response.success && response.data is String) {
+      final latest = response.data as String;
+      setState(() {
+        _latestVersion = latest;
+        _updateAvailable = _isNewerVersion(latest, _currentVersion);
+        _checkingVersion = false;
+      });
+    } else {
+      setState(() => _checkingVersion = false);
+    }
+  }
+
+  // 💡 Simple version comparison: "1.2.3" > "1.2.2"
+  bool _isNewerVersion(String latest, String current) {
+    final latestParts =
+        latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+    final currentParts =
+        current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+
+    for (int i = 0; i < latestParts.length; i++) {
+      final l = latestParts[i];
+      final c = i < currentParts.length ? currentParts[i] : 0;
+      if (l > c) return true;
+      if (l < c) return false;
+    }
+    return false;
   }
 
   @override
@@ -80,6 +121,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       _buildSectionTitle(localizations.selectLanguage),
                       const SizedBox(height: 16),
                       _buildLanguageRow(),
+
+                      const SizedBox(height: 32),
+
+                      // ✅ Version Check Section
+                      _buildSectionTitle(localizations.appVersion),
+                      const SizedBox(height: 16),
+                      _buildVersionCheckCard(localizations),
                     ],
                   ),
                 ),
@@ -87,7 +135,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               // Cancel / Apply
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Row(
                   children: [
                     Expanded(
@@ -143,6 +191,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                   ],
+                ),
+              ),
+
+              // ✅ Build number at the bottom
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(
+                  'Build $_buildNumber • v$_currentVersion',
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.3),
+                    fontSize: 11,
+                  ),
                 ),
               ),
             ],
@@ -233,6 +293,136 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               );
             }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildVersionCheckCard(AppLocalizations localizations) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1e293b).withOpacity(0.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF334155).withOpacity(0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                Icons.system_update_rounded,
+                color:
+                    _updateAvailable ? const Color(0xFF10B981) : Colors.white54,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  localizations.currentVersion(_currentVersion),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_checkingVersion)
+            const Center(
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Color(0xFF00CED1),
+              ),
+            )
+          else if (_latestVersion != null) ...[
+            Text(
+              '${localizations.latestVersion}: $_latestVersion',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (_updateAvailable)
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: const Color(0xFF10B981).withOpacity(0.3),
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.download_rounded,
+                      color: Color(0xFF10B981),
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        localizations.updateAvailable,
+                        style: const TextStyle(
+                          color: Color(0xFF10B981),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: Colors.white38,
+                      size: 18,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        localizations.upToDate,
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.5),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _checkForUpdates,
+                icon: const Icon(Icons.refresh_rounded, size: 16),
+                label: Text(localizations.checkForUpdates),
+                style: OutlinedButton.styleFrom(
+                  side: const BorderSide(color: Color(0xFF00CED1)),
+                  foregroundColor: const Color(0xFF00CED1),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
