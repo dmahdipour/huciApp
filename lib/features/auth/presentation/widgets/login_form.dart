@@ -9,6 +9,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
+import '../../../../core/utils/version_checker.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -69,12 +70,13 @@ class _LoginFormState extends State<LoginForm> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('show_welcome_overlay', true);
 
-        if (mounted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-            (route) => false,
-          );
-        }
+        await VersionChecker.checkAndShowDialog(context);
+
+        if (!mounted) return;
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
       } else {
         setState(() {
           _isLoading = false;

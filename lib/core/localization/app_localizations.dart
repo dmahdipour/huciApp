@@ -1325,6 +1325,18 @@ class AppLocalizations {
 
   // -------- app version ------------
 
+  String updateAvailableMessage(
+    String latest,
+    String current,
+  ) => switch (language) {
+    AppLanguage.en =>
+      'A new version ($latest) is available. Please download the new version, log out of the app, and log back in to use it.\n\nCurrent: $current',
+    AppLanguage.fr =>
+      'Une nouvelle version ($latest) est disponible. Veuillez télécharger la nouvelle version, vous déconnecter, puis vous reconnecter.\n\nActuelle: $current',
+    AppLanguage.fa =>
+      'نسخه جدید ($latest) در دسترس است. لطفاً نسخه جدید را دانلود کنید، از برنامه خارج شوید و دوباره وارد شوید.\n\nفعلی: $current',
+  };
+
   String get appVersion => switch (language) {
     AppLanguage.en => 'App Version',
     AppLanguage.fr => 'Version de l\'application',

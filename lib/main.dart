@@ -4,6 +4,11 @@ import 'core/providers/user_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'features/auth/presentation/pages/auth_screen.dart';
 import 'features/home/presentation/pages/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'core/providers/user_provider.dart';
+import 'core/providers/language_provider.dart';
+import 'core/utils/version_checker.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -62,6 +67,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Future<void> _loadUserData() async {
     final userProvider = context.read<UserProvider>();
     await userProvider.loadUserFromPrefs();
+
+    if (mounted && userProvider.isLoggedIn) {
+      await VersionChecker.checkAndShowDialog(
+        context,
+        delay: Duration(seconds: 1),
+      );
+    }
   }
 
   @override
