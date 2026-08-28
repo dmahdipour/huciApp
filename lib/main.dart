@@ -67,13 +67,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Future<void> _loadUserData() async {
     final userProvider = context.read<UserProvider>();
     await userProvider.loadUserFromPrefs();
-
-    if (mounted && userProvider.isLoggedIn) {
-      await VersionChecker.checkAndShowDialog(
-        context,
-        delay: Duration(seconds: 1),
-      );
-    }
   }
 
   @override

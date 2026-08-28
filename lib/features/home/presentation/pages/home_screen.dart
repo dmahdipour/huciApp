@@ -19,6 +19,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/startup_gate.dart';
+import '../../../../core/utils/version_checker.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -47,6 +49,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     _checkAndShowWelcome(prefs);
+    await VersionChecker.checkAndShowDialog(context, waitForWelcome: true);
     _fetchInitialUnreadCount();
   }
 
@@ -69,7 +72,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (showWelcome) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _showWelcomeOverlay();
+        // 💡 Signal AFTER the push attempt → welcome goes in FIRST,
+        // so the version dialog lands ON TOP. Z-order is decided here!
+        StartupGate.markWelcomeSettled();
       });
+    } else {
+      // 💡 Skip branch — never leave the gate hanging
+      StartupGate.markWelcomeSettled();
     }
   }
 

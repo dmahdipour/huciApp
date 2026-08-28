@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -13,9 +14,8 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  // 💡 Hardcoded current version — update this when you release a new version
-  static const String _currentVersion = '1.0.0';
-  static const int _buildNumber = 1;
+  String _currentVersion = '…';
+  String _buildNumber = '…';
 
   late AppLanguage _pendingLanguage;
   String? _latestVersion;
@@ -26,7 +26,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _pendingLanguage = context.read<LanguageProvider>().currentLanguage;
-    _checkForUpdates();
+    _loadVersionAndCheck();
+  }
+
+  Future<void> _loadVersionAndCheck() async {
+    // 💡 "Who am I?" — from the build itself
+    final info = await PackageInfo.fromPlatform();
+    if (!mounted) return;
+    setState(() {
+      _currentVersion = info.version;
+      _buildNumber = info.buildNumber;
+    });
+    await _checkForUpdates(); // then "what's out there?"
   }
 
   Future<void> _changeLanguage(AppLanguage language) async {

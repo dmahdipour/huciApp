@@ -1,70 +1,96 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
 import '../localization/app_localizations.dart';
 import '../network/api_service.dart';
 import '../providers/language_provider.dart';
+import 'startup_gate.dart';
 
 class VersionChecker {
   VersionChecker._();
 
-  // 💡 Hardcoded current version — keep in sync with settings_screen.dart
-  static const String currentVersion = '1.0.0';
+  // 💡 "Who am I?" — the BUILD answers, not a human-maintained constant.
+  // Reads the version baked into the binary from pubspec.yaml at compile time.
+  static Future<String> getCurrentVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      return info.version;
+    } catch (_) {
+      return '0.0.0';
+    }
+  }
 
-  /// Call this after login OR on app cold-start (if token exists).
-  /// Silently does nothing on failure — we never block the user on network errors.
+  /// [waitForWelcome] = true on COLD START (wait for the welcome overlay to
+  /// settle, then land ON TOP of it). false on LOGIN (no welcome exists yet).
   static Future<void> checkAndShowDialog(
     BuildContext context, {
-    Duration delay = Duration.zero,
+    bool waitForWelcome = false,
   }) async {
     try {
-      if (delay != Duration.zero) {
-        await Future.delayed(delay);
+      // 💡 PRO TRICK: start the network work NOW, await it LATER = free parallelism
+      final versionFuture = ApiService.instance.getAppVersion();
+
+      if (waitForWelcome) {
+        // 💡 DETERMINISTIC ordering: wait for HomeScreen's signal,
+        // then push our dialog LAST = on top. No magic delay!
+        await StartupGate.welcomeSettled.future.timeout(
+          const Duration(
+            seconds: 3,
+          ), // 🛡️ safety net: never deadlock if a path forgets to signal
+          onTimeout: () {},
+        );
         if (!context.mounted) return;
       }
 
-      debugPrint('🔎 VersionChecker: fetching server version...');
-      final response = await ApiService.instance.getAppVersion();
+      final current = await getCurrentVersion();
+      final response =
+          await versionFuture; // 💡 probably already finished by now
       debugPrint(
-        '🔎 VersionChecker: success=${response.success}, data=${response.data}',
+        '🔎 VersionChecker: me=$current, success=${response.success}, data=${response.data}',
       );
+
       if (!response.success || response.data is! String) return;
 
       final latest = response.data as String;
-      final newer = _isNewerVersion(latest, currentVersion);
-      if (!newer) return;
-
+      if (!_isNewerVersion(latest, current)) return;
       if (!context.mounted) return;
 
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => _UpdateDialog(latestVersion: latest),
+        builder:
+            (ctx) =>
+                _UpdateDialog(latestVersion: latest, currentVersion: current),
       );
     } catch (e) {
-      debugPrint('VersionChecker error: $e');
+      debugPrint('❌ VersionChecker error: $e');
     }
   }
+}
 
-  static bool _isNewerVersion(String latest, String current) {
-    final latestParts =
-        latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
-    final currentParts =
-        current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+bool _isNewerVersion(String latest, String current) {
+  final latestParts =
+      latest.split('.').map((e) => int.tryParse(e) ?? 0).toList();
+  final currentParts =
+      current.split('.').map((e) => int.tryParse(e) ?? 0).toList();
 
-    for (int i = 0; i < latestParts.length; i++) {
-      final l = latestParts[i];
-      final c = i < currentParts.length ? currentParts[i] : 0;
-      if (l > c) return true;
-      if (l < c) return false;
-    }
-    return false;
+  for (int i = 0; i < latestParts.length; i++) {
+    final l = latestParts[i];
+    final c = i < currentParts.length ? currentParts[i] : 0;
+    if (l > c) return true;
+    if (l < c) return false;
   }
+  return false;
 }
 
 // ── THE DIALOG ────────────────────────────────────────────────
 class _UpdateDialog extends StatelessWidget {
   final String latestVersion;
-  const _UpdateDialog({required this.latestVersion});
+  final String currentVersion;
+  const _UpdateDialog({
+    required this.latestVersion,
+    required this.currentVersion,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -112,22 +138,13 @@ class _UpdateDialog extends StatelessWidget {
         ),
         content: Directionality(
           textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                loc.updateAvailableMessage(
-                  latestVersion,
-                  VersionChecker.currentVersion,
-                ),
-                style: const TextStyle(
-                  color: Color(0xFFE2E8F0),
-                  fontSize: 14,
-                  height: 1.7,
-                ),
-              ),
-            ],
+          child: Text(
+            loc.updateAvailableMessage(latestVersion, currentVersion),
+            style: const TextStyle(
+              color: Color(0xFFE2E8F0),
+              fontSize: 14,
+              height: 1.7,
+            ),
           ),
         ),
         actions: [
@@ -142,9 +159,9 @@ class _UpdateDialog extends StatelessWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
-              child: Text(
+              child: const Text(
                 'OK',
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                 ),

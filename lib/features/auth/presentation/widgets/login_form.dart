@@ -70,8 +70,6 @@ class _LoginFormState extends State<LoginForm> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('show_welcome_overlay', true);
 
-        await VersionChecker.checkAndShowDialog(context);
-
         if (!mounted) return;
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (context) => const HomeScreen()),
