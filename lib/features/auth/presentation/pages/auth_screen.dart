@@ -35,18 +35,18 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Column(
             children: [
               // Top Bar with Language Selector
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _LanguageSelector(),
-                  ],
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(
+              //     horizontal: 20,
+              //     vertical: 10,
+              //   ),
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.end,
+              //     children: [
+              //       _LanguageSelector(),
+              //     ],
+              //   ),
+              // ),
               const SizedBox(height: 20),
 
               const HULogo(height: 120, width: 120),
@@ -104,10 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     24,
                     MediaQuery.of(context).viewInsets.bottom + 24,
                   ),
-                  child:
-                      isLogin
-                          ? LoginForm()
-                          : SignupForm(),
+                  child: isLogin ? LoginForm() : SignupForm(),
                 ),
               ),
             ],
@@ -185,10 +182,7 @@ class _LanguageSelectorState extends State<_LanguageSelector> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildFlagButton(
-            currentLanguage,
-            _flags[currentLanguage]!,
-          ),
+          _buildFlagButton(currentLanguage, _flags[currentLanguage]!),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,

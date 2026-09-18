@@ -10,7 +10,8 @@ class LanguageProvider extends ChangeNotifier {
   Future<void> loadLanguage() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString('app_language') ?? 'fa';
-    _currentLanguage = AppLanguageExtension.fromCode(code);
+    _currentLanguage = AppLanguage.fa;
+    await prefs.setString('app_language', AppLanguage.fa.code);
     notifyListeners();
   }
 

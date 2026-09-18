@@ -129,11 +129,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const SizedBox(height: 20),
 
                       // Language Section
-                      _buildSectionTitle(localizations.selectLanguage),
-                      const SizedBox(height: 16),
-                      _buildLanguageRow(),
+                      // _buildSectionTitle(localizations.selectLanguage),
+                      // const SizedBox(height: 16),
+                      // _buildLanguageRow(),
 
-                      const SizedBox(height: 32),
+                      // const SizedBox(height: 32),
 
                       // ✅ Version Check Section
                       _buildSectionTitle(localizations.appVersion),
@@ -145,7 +145,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
 
               // Cancel / Apply
-              Padding(
+              /*Padding(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
                 child: Row(
                   children: [
@@ -204,8 +204,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
-
-              // ✅ Build number at the bottom
+*/
+              //  Build number at the bottom
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Text(

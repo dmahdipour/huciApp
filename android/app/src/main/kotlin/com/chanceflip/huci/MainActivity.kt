@@ -1,4 +1,4 @@
-package com.example.telegram_bot
+package com.chanceflip.huci
 
 import io.flutter.embedding.android.FlutterActivity
 
