@@ -15,6 +15,7 @@ import 'basic_principles_screen.dart';
 import 'incomes.dart';
 import 'friends_screen.dart';
 import 'info_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
@@ -169,76 +170,100 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      backgroundColor: const Color(0xFF020617),
-      body: Stack(
-        children: [
-          // Ambient background
-          Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
+    DateTime? _lastBackPress;
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final loc = AppLocalizations(currentLanguage);
 
-          Column(
-            children: [
-              if (_selectedIndex == 0) ...[
-                SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
-                      TopBar(),
-                      const SizedBox(height: 8),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (_lastBackPress != null &&
+            now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
+          SystemNavigator.pop(); // 💡 2nd press → bye
+        } else {
+          _lastBackPress = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(loc.pressBackAgainToExit),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        backgroundColor: const Color(0xFF020617),
+        body: Stack(
+          children: [
+            // Ambient background
+            Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
 
-                      Consumer<UserProvider>(
-                        builder: (context, userProvider, child) {
-                          return AccountTypeSelector(
-                            selectedType: userProvider.memberType,
-                            onSelected: (type) {
-                              // Handled internally by AccountTypeSelector
-                            },
-                          );
-                        },
-                      ),
-                    ],
+            Column(
+              children: [
+                if (_selectedIndex == 0) ...[
+                  SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        TopBar(),
+                        const SizedBox(height: 8),
+
+                        Consumer<UserProvider>(
+                          builder: (context, userProvider, child) {
+                            return AccountTypeSelector(
+                              selectedType: userProvider.memberType,
+                              onSelected: (type) {
+                                // Handled internally by AccountTypeSelector
+                              },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.0, 0.02),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutQuint,
+                            ),
+                          ),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _buildCurrentPage(),
                   ),
                 ),
-                const SizedBox(height: 8),
+                SafeArea(
+                  top: false,
+                  child: BottomNavBar(
+                    selectedIndex: _selectedIndex,
+                    onTapped: _onBottomNavTapped,
+                  ),
+                ),
               ],
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.0, 0.02),
-                          end: Offset.zero,
-                        ).animate(
-                          CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeOutQuint,
-                          ),
-                        ),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: _buildCurrentPage(),
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: BottomNavBar(
-                  selectedIndex: _selectedIndex,
-                  onTapped: _onBottomNavTapped,
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

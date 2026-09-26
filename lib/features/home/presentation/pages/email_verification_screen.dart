@@ -5,14 +5,14 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
+import 'package:flutter/services.dart';
+import '../../../../core/providers/user_provider.dart';
+import '../../../../core/models/user_model.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
 
-  const EmailVerificationScreen({
-    super.key,
-    required this.email,
-  });
+  const EmailVerificationScreen({super.key, required this.email});
 
   @override
   State<EmailVerificationScreen> createState() =>
@@ -70,12 +70,38 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     if (response.success) {
       _showSuccess(loc.emailVerified);
 
+      // 💡 The token/user may sit one level deeper depending on how
+      // confirmEmail() unwraps — this finds them at EITHER depth.
+      final raw = response.data;
+      final Map<String, dynamic> l1 =
+          raw is Map<String, dynamic> ? raw : <String, dynamic>{};
+      final Map<String, dynamic> tokenLevel =
+          l1['token'] is String
+              ? l1
+              : (l1['data'] is Map<String, dynamic>
+                  ? l1['data'] as Map<String, dynamic>
+                  : l1);
+
+      final String? authToken = tokenLevel['token'] as String?;
+      final Map<String, dynamic>? userData =
+          tokenLevel['data'] as Map<String, dynamic>?;
+
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('user_email', widget.email);
-      final username = prefs.getString('pending_username') ?? '';
-      if (username.isNotEmpty) {
-        await prefs.setString('user_username', username);
+
+      if (authToken != null && userData != null) {
+        // 💡 Mirror login EXACTLY: fill the cache right here, right now
+        final userProvider = context.read<UserProvider>();
+        await userProvider.setAuthToken(authToken);
+        await userProvider.updateUser(UserModel.fromJson(userData));
+      } else {
+        // 💡 Old-shape fallback (message only) — keeps working if backend rolls back
+        await prefs.setString('user_email', widget.email);
+        final username = prefs.getString('pending_username') ?? '';
+        if (username.isNotEmpty) {
+          await prefs.setString('user_username', username);
+        }
       }
+
       await prefs.setBool('is_logged_in', true);
       await prefs.remove('pending_username');
       await prefs.remove('pending_email');
@@ -221,58 +247,125 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 40),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(6, (index) {
-                    return Container(
-                      width: 45,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
-                      child: TextField(
-                        controller: _codeControllers[index],
-                        focusNode: _focusNodes[index],
-                        textAlign: TextAlign.center,
-                        keyboardType: TextInputType.number,
-                        maxLength: 1,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
-                        ),
-                        decoration: InputDecoration(
-                          counterText: '',
-                          filled: true,
-                          fillColor: Colors.white.withValues(alpha: 0.1),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(
-                              color: Colors.white.withValues(alpha: 0.3),
-                            ),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFF00CED1),
-                              width: 2,
-                            ),
-                          ),
-                        ),
-                        onChanged: (value) {
-                          if (value.isNotEmpty && index < 5) {
-                            _focusNodes[index + 1].requestFocus();
-                          } else if (value.isEmpty && index > 0) {
-                            _focusNodes[index - 1].requestFocus();
-                          }
-                        },
+                const SizedBox(height: 16),
+                // 💡 Spam hint — saves "I didn't get the code!" support messages
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: const Color(0xFFF59E0B).withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.info_outline,
+                        color: Color(0xFFF59E0B),
+                        size: 18,
                       ),
-                    );
-                  }),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          loc.checkSpamHint,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: const Color(
+                              0xFFF59E0B,
+                            ).withValues(alpha: 0.9),
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 28),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(6, (index) {
+                      return Container(
+                        width: 45,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        child: TextField(
+                          controller: _codeControllers[index],
+                          focusNode: _focusNodes[index],
+                          textAlign: TextAlign.center,
+                          keyboardType: TextInputType.number,
+                          // 💡 digits only — letters can't even land
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 24,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            filled: true,
+                            fillColor: Colors.white.withValues(alpha: 0.1),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: BorderSide(
+                                color: Colors.white.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF00CED1),
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            // 💡 PASTE: "205728" lands in one box → spread it like Telegram
+                            if (value.length > 1) {
+                              final digits = value.replaceAll(
+                                RegExp(r'\D'),
+                                '',
+                              );
+                              for (int i = 0; i < 6; i++) {
+                                _codeControllers[i].text =
+                                    i < digits.length ? digits[i] : '';
+                              }
+                              if (digits.length >= 6) {
+                                _focusNodes[5].requestFocus();
+                                _verifyCode();
+                              } else {
+                                _focusNodes[digits.length].requestFocus();
+                              }
+                              return;
+                            }
+                            // 💡 TYPE: auto-advance / auto-backspace
+                            if (value.isNotEmpty && index < 5) {
+                              _focusNodes[index + 1].requestFocus();
+                            } else if (value.isEmpty && index > 0) {
+                              _focusNodes[index - 1].requestFocus();
+                            }
+                            // 💡 TELEGRAM-STYLE: the 6th digit submits by itself
+                            if (index == 5 && value.isNotEmpty) {
+                              _verifyCode();
+                            }
+                          },
+                        ),
+                      );
+                    }),
+                  ),
                 ),
                 const SizedBox(height: 30),
                 SizedBox(

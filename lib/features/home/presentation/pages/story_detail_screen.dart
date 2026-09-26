@@ -313,8 +313,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       child: TextField(
                         controller: controller,
                         focusNode: focus,
-                        maxLines: 4,
-                        minLines: 3,
+                        maxLength: 115,
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,

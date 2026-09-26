@@ -181,18 +181,28 @@ class _LoginFormState extends State<LoginForm> {
 
   Future<void> _handleResendCode(String email) async {
     final response = await ApiService.instance.resendConfirmEmail(email: email);
-    if (mounted) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response.success ? loc.verificationSent : response.message,
-          ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+    if (!mounted) return;
+
+    // 💡 Close the dialog first
+    Navigator.pop(context);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          response.success ? loc.verificationSent : response.message,
+        ),
+        backgroundColor: response.success ? Colors.green : Colors.red,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+
+    // 💡 NEW: walk them straight to the code boxes — no dead-end
+    if (response.success) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EmailVerificationScreen(email: email),
         ),
       );
     }

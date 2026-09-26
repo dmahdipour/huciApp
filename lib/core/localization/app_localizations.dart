@@ -125,7 +125,7 @@ class AppLocalizations {
   String get joinCipher => switch (language) {
     AppLanguage.en => 'Join the Cipher',
     AppLanguage.fr => 'Rejoignez le Cipher',
-    AppLanguage.fa => 'به Cipher بپیوندید',
+    AppLanguage.fa => 'به HumanCipher بپیوندید',
   };
 
   String get loginContinue => switch (language) {
@@ -205,6 +205,13 @@ class AppLocalizations {
     AppLanguage.en => 'Verify Email',
     AppLanguage.fr => 'Vérifier l\'email',
     AppLanguage.fa => 'تأیید ایمیل',
+  };
+
+  String get checkSpamHint => switch (language) {
+    AppLanguage.en => "Can't see the email? Check your Spam / Junk folder.",
+    AppLanguage.fr =>
+      "Vous ne voyez pas l'e-mail ? Vérifiez le dossier Spam / Courrier indésirable.",
+    AppLanguage.fa => 'ایمیل را نمی‌بینید؟ پوشه اسپم (هرزنامه) را بررسی کنید.',
   };
 
   String get resendCode => switch (language) {
@@ -579,12 +586,32 @@ class AppLocalizations {
 
     final dateStr = '${date.day} ${months[date.month - 1]} ${date.year}';
 
+    // 💡 Bidi isolate (U+2068 … U+2069): keeps the date as ONE solid LTR
+    // chunk so the Farsi sentence can't scramble "20" away from "September 2026"
     return switch (language) {
-      AppLanguage.en => 'Member since $dateStr',
-      AppLanguage.fr => 'Membre depuis le $dateStr',
-      AppLanguage.fa => 'عضو از $dateStr',
+      AppLanguage.en => 'Member since \u2068$dateStr\u2069',
+      AppLanguage.fr => 'Membre depuis le \u2068$dateStr\u2069',
+      AppLanguage.fa => 'عضو از \u2068$dateStr\u2069',
     };
   }
+
+  String get exitAppTitle => switch (language) {
+    AppLanguage.en => 'Exit app?',
+    AppLanguage.fr => 'Quitter l\'application ?',
+    AppLanguage.fa => 'خروج از برنامه؟',
+  };
+
+  String get exitAppMessage => switch (language) {
+    AppLanguage.en => 'Do you want to exit the app?',
+    AppLanguage.fr => 'Voulez-vous quitter l\'application?',
+    AppLanguage.fa => 'آیا می‌خواهید از برنامه خارج شوید؟',
+  };
+
+  String get exit => switch (language) {
+    AppLanguage.en => 'Exit',
+    AppLanguage.fr => 'Quitter',
+    AppLanguage.fa => 'خروج',
+  };
 
   String get score => switch (language) {
     AppLanguage.en => 'Score',
@@ -1428,6 +1455,12 @@ class AppLocalizations {
     AppLanguage.en => 'Dismiss',
     AppLanguage.fr => 'Fermer',
     AppLanguage.fa => 'بستن',
+  };
+
+  String get pressBackAgainToExit => switch (language) {
+    AppLanguage.en => 'Press back again to exit',
+    AppLanguage.fr => 'Appuyez à nouveau pour quitter',
+    AppLanguage.fa => 'برای خروج دوباره بازگشت را بزنید',
   };
 
   // ─── BOTTOM NAV TRANSLATIONS ───

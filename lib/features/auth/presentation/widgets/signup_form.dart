@@ -28,18 +28,14 @@ class _SignupFormState extends State<SignupForm> {
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
     if (!emailRegex.hasMatch(email)) return false;
+
     final parts = email.split('@');
+    final localPart = parts[0];
     final domain = parts[1];
     final tld = domain.split('.').last;
-    final localPart = parts[0];
-    if (!domain.contains('.') || tld.length < 2 || localPart.length < 3) {
-      return false;
-    }
-    final consonantPattern = RegExp(
-      r'[bcdfghjklmnpqrstvwxyz]{5,}',
-      caseSensitive: false,
-    );
-    return !consonantPattern.hasMatch(localPart);
+
+    // 💡 cheap sanity checks stay; the consonant guesser is GONE
+    return localPart.length >= 3 && domain.contains('.') && tld.length >= 2;
   }
 
   Future<void> _signup() async {
@@ -73,9 +69,7 @@ class _SignupFormState extends State<SignupForm> {
         );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              localizations.accountCreated,
-            ),
+            content: Text(localizations.accountCreated),
             backgroundColor: Colors.green,
           ),
         );

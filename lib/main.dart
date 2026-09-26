@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'core/providers/user_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'core/utils/version_checker.dart';
+import 'core/localization/app_language.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +41,16 @@ class MyApp extends StatelessWidget {
           theme: ThemeData.dark().copyWith(
             scaffoldBackgroundColor: const Color(0xFF0A1628),
           ),
+          builder: (context, child) {
+            final lang = context.watch<LanguageProvider>().currentLanguage;
+            return Directionality(
+              textDirection:
+                  lang == AppLanguage.fa
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
           home: const AuthWrapper(),
         );
       },
