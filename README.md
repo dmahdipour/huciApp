@@ -1,16 +1,6 @@
-# telegram_bot
+## v1.0.1+2 — (today's date)
 
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Package:** com.chanceflip.huci
+- **SHA256:** EFD5E89D71C23AE764A67A06FCD34076C6725551F64240D8D6E98FC0A742ECB2
+- **VirusTotal:** 0/68 clean — efd5e89d71c23ae764a67a06fcd34076c6725551f64240d8d6e98fc0a742ecb2
+- **Changes:** Version bump for store submission
