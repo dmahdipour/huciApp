@@ -15,10 +15,13 @@ import 'basic_principles_screen.dart';
 import 'incomes.dart';
 import 'friends_screen.dart';
 import 'info_screen.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/startup_gate.dart';
+import '../../../../core/utils/version_checker.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -27,88 +30,85 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _selectedIndex = 0;
-  String _selectedAccountType = 'Public';
-  AppLanguage _currentLanguage = AppLanguage.en;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _init();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   Future<void> _init() async {
-    final prefs = await SharedPreferences.getInstance(); // fetched once
-    _applyLanguage(prefs);
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     _checkAndShowWelcome(prefs);
+    await VersionChecker.checkAndShowDialog(context, waitForWelcome: true);
     _fetchInitialUnreadCount();
   }
 
   Future<void> _fetchInitialUnreadCount() async {
+    if (!mounted) return;
     final userProvider = Provider.of<UserProvider>(context, listen: false);
 
     if (!userProvider.isLoggedIn) return;
     final response = await ApiService.instance.getUnreadMessageCount();
 
+    if (!mounted) return;
     if (response.success && response.data != null) {
       final count = response.data!['message_count'] ?? 0;
       await userProvider.updateNotificationCount(count);
     }
   }
 
-  void _applyLanguage(SharedPreferences prefs) {
-    final code = prefs.getString('app_language') ?? 'en';
-    if (!mounted) return;
-    setState(() => _currentLanguage = AppLanguageExtension.fromCode(code));
-  }
-
   void _checkAndShowWelcome(SharedPreferences prefs) {
     final showWelcome = prefs.getBool('show_welcome_overlay') ?? true;
     if (showWelcome) {
-      WidgetsBinding.instance.addPostFrameCallback(
-        (_) => _showWelcomeOverlay(),
-      );
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showWelcomeOverlay();
+        // 💡 Signal AFTER the push attempt → welcome goes in FIRST,
+        // so the version dialog lands ON TOP. Z-order is decided here!
+        StartupGate.markWelcomeSettled();
+      });
+    } else {
+      // 💡 Skip branch — never leave the gate hanging
+      StartupGate.markWelcomeSettled();
     }
   }
 
   void _showWelcomeOverlay() {
+    if (!mounted) return;
     showDialog(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.7),
       builder:
-          (context) => WelcomeOverlay(
-            language: _currentLanguage,
-            onLanguageChanged:
-                (lang) => setState(() => _currentLanguage = lang),
-            onClose: () => Navigator.of(context).pop(),
-          ),
+          (context) =>
+              WelcomeOverlay(onClose: () => Navigator.of(context).pop()),
     );
   }
 
   void _onBottomNavTapped(int index) => setState(() => _selectedIndex = index);
-  void _onAccountTypeSelected(String type) =>
-      setState(() => _selectedAccountType = type);
 
   Widget _buildCurrentPage() {
     switch (_selectedIndex) {
       case 1:
-        return BasicPrinciplesScreen(
-          key: const ValueKey(1),
-          language: _currentLanguage,
-        );
+        return BasicPrinciplesScreen(key: const ValueKey(1));
       case 2:
         return const FriendsScreen(key: ValueKey(2));
       case 3:
-        return MyWidget(key: const ValueKey(3), language: _currentLanguage);
+        return MyWidget(key: const ValueKey(3));
       case 4:
-        return GameGuideScreen(
-          key: const ValueKey(4),
-          language: _currentLanguage,
-        );
+        return GameGuideScreen(key: const ValueKey(4));
       case 5:
-        return InfoScreen(key: const ValueKey(5), language: _currentLanguage);
+        return InfoScreen(key: const ValueKey(5));
       default:
         return SingleChildScrollView(
           key: const ValueKey(0),
@@ -138,22 +138,26 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               const PlayButton(),
               const SizedBox(height: 8),
+
               Consumer<UserProvider>(
                 builder: (context, userProvider, child) {
-                  final localizations = AppLocalizations(_currentLanguage);
+                  final currentLanguage =
+                      context.watch<LanguageProvider>().currentLanguage;
+                  final localizations = AppLocalizations(currentLanguage);
                   final currentScore = userProvider.score;
 
                   return Text(
                     '${localizations.score}: $currentScore',
                     style: const TextStyle(
                       color: Color(0xFF64748B),
-                      fontSize: 13,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.5,
                     ),
                   );
                 },
               ),
+
               const SizedBox(height: 16),
               const ActionButtons(),
               const SizedBox(height: 14),
@@ -166,69 +170,100 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      extendBodyBehindAppBar: true,
-      backgroundColor: const Color(0xFF020617),
-      body: Stack(
-        children: [
-          // Ambient background
-          Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
+    DateTime? _lastBackPress;
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final loc = AppLocalizations(currentLanguage);
 
-          Column(
-            children: [
-              if (_selectedIndex == 0) ...[
-                SafeArea(
-                  bottom: false,
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 4),
-                      TopBar(language: _currentLanguage),
-                      const SizedBox(height: 8),
-                      AccountTypeSelector(
-                        selectedType: _selectedAccountType,
-                        onSelected: _onAccountTypeSelected,
-                      ),
-                    ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        final now = DateTime.now();
+        if (_lastBackPress != null &&
+            now.difference(_lastBackPress!) < const Duration(seconds: 2)) {
+          SystemNavigator.pop(); // 💡 2nd press → bye
+        } else {
+          _lastBackPress = now;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(loc.pressBackAgainToExit),
+              duration: const Duration(seconds: 2),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
+      child: Scaffold(
+        extendBody: true,
+        extendBodyBehindAppBar: true,
+        backgroundColor: const Color(0xFF020617),
+        body: Stack(
+          children: [
+            // Ambient background
+            Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
+
+            Column(
+              children: [
+                if (_selectedIndex == 0) ...[
+                  SafeArea(
+                    bottom: false,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 4),
+                        TopBar(),
+                        const SizedBox(height: 8),
+
+                        Consumer<UserProvider>(
+                          builder: (context, userProvider, child) {
+                            return AccountTypeSelector(
+                              selectedType: userProvider.memberType,
+                              onSelected: (type) {
+                                // Handled internally by AccountTypeSelector
+                              },
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 300),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) {
+                      return FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.0, 0.02),
+                            end: Offset.zero,
+                          ).animate(
+                            CurvedAnimation(
+                              parent: animation,
+                              curve: Curves.easeOutQuint,
+                            ),
+                          ),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _buildCurrentPage(),
                   ),
                 ),
-                const SizedBox(height: 8),
+                SafeArea(
+                  top: false,
+                  child: BottomNavBar(
+                    selectedIndex: _selectedIndex,
+                    onTapped: _onBottomNavTapped,
+                  ),
+                ),
               ],
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0.0, 0.02),
-                          end: Offset.zero,
-                        ).animate(
-                          CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeOutQuint,
-                          ),
-                        ),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: _buildCurrentPage(),
-                ),
-              ),
-              SafeArea(
-                top: false,
-                child: BottomNavBar(
-                  selectedIndex: _selectedIndex,
-                  onTapped: _onBottomNavTapped,
-                ),
-              ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -251,18 +286,17 @@ class _AmbientGlowPainter extends CustomPainter {
         Paint()
           ..shader = RadialGradient(
             colors: const [
-              Color(0xFF0F2847), // muted blue peak (blue-950 zone)
-              Color(0xFF0C1E36), // slate-900 + blue tint
-              Color(0xFF0A1628), // between slate-950 and slate-900
-              Color(0xFF050C18), // approaching slate-950
-              Color(0xFF020617), // slate-950 (scaffold base)
+              Color(0xFF0F2847),
+              Color(0xFF0C1E36),
+              Color(0xFF0A1628),
+              Color(0xFF050C18),
+              Color(0xFF020617),
             ],
             stops: const [0.0, 0.22, 0.50, 0.78, 1.0],
           ).createShader(Rect.fromCircle(center: centerA, radius: radiusA));
 
     canvas.drawRect(Offset.zero & size, paintA);
 
-    // Blob B — cool indigo, bottom-right (additive blend)
     final centerB = Offset(w * 1.08, h * 0.92);
     final radiusB = w * 1.65;
     final paintB =

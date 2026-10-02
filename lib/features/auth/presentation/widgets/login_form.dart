@@ -5,14 +5,14 @@ import 'package:telegram_bot/core/models/user_model.dart';
 import 'package:telegram_bot/core/providers/user_provider.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/network/api_service.dart';
-import '../../../../core/localization/app_language.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
+import '../../../../core/utils/version_checker.dart';
 
 class LoginForm extends StatefulWidget {
-  final AppLanguage language;
-  const LoginForm({super.key, this.language = AppLanguage.en});
+  const LoginForm({super.key});
 
   @override
   State<LoginForm> createState() => _LoginFormState();
@@ -27,7 +27,10 @@ class _LoginFormState extends State<LoginForm> {
   bool _obscurePassword = true;
   String? _formError;
 
-  AppLocalizations get loc => AppLocalizations(widget.language);
+  AppLocalizations get loc {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
@@ -50,9 +53,7 @@ class _LoginFormState extends State<LoginForm> {
 
     if (response.success) {
       final raw = response.data;
-
       final String? authToken = raw?['token'] as String?;
-
       final Map<String, dynamic>? userData =
           raw?['data'] as Map<String, dynamic>?;
 
@@ -69,16 +70,15 @@ class _LoginFormState extends State<LoginForm> {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('show_welcome_overlay', true);
 
-        if (mounted) {
-          Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-            (route) => false,
-          );
-        }
+        if (!mounted) return;
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => const HomeScreen()),
+          (route) => false,
+        );
       } else {
         setState(() {
           _isLoading = false;
-          _formError = '❌ Invalid login response from server';
+          _formError = '  Invalid login response from server';
         });
       }
     } else {
@@ -103,7 +103,7 @@ class _LoginFormState extends State<LoginForm> {
           () =>
               _formError =
                   errorMessage.isNotEmpty
-                      ? '❌ $errorMessage'
+                      ? '  $errorMessage'
                       : loc.userNotFound,
         );
       }
@@ -160,14 +160,11 @@ class _LoginFormState extends State<LoginForm> {
                     context,
                     MaterialPageRoute(
                       builder:
-                          (context) => EmailVerificationScreen(
-                            email: email,
-                            language: widget.language,
-                          ),
+                          (context) => EmailVerificationScreen(email: email),
                     ),
                   );
                 },
-                icon: const Icon(Icons.arrow_forward, size: 18),
+                icon: const Icon(Icons.arrow_forward_ios_outlined, size: 18),
                 label: Text(loc.enterCode),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF00CED1),
@@ -184,18 +181,28 @@ class _LoginFormState extends State<LoginForm> {
 
   Future<void> _handleResendCode(String email) async {
     final response = await ApiService.instance.resendConfirmEmail(email: email);
-    if (mounted) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            response.success ? loc.verificationSent : response.message,
-          ),
-          backgroundColor: response.success ? Colors.green : Colors.red,
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-          ),
+    if (!mounted) return;
+
+    // 💡 Close the dialog first
+    Navigator.pop(context);
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          response.success ? loc.verificationSent : response.message,
+        ),
+        backgroundColor: response.success ? Colors.green : Colors.red,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+
+    // 💡 NEW: walk them straight to the code boxes — no dead-end
+    if (response.success) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => EmailVerificationScreen(email: email),
         ),
       );
     }
@@ -289,10 +296,7 @@ class _LoginFormState extends State<LoginForm> {
                   () => Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder:
-                          (context) => ForgotPasswordEmailScreen(
-                            language: widget.language,
-                          ),
+                      builder: (context) => ForgotPasswordEmailScreen(),
                     ),
                   ),
               child: Text(

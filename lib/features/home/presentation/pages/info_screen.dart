@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/app_language.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
 import 'info_detail_screen.dart';
 
 class InfoScreen extends StatelessWidget {
-  final AppLanguage language;
-  const InfoScreen({super.key, required this.language});
+  const InfoScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final data = getInfoData(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+    final data = getInfoData(currentLanguage);
     final sections = [data.play, data.miniGames, data.media, data.messages];
 
     return Container(
@@ -36,9 +39,9 @@ class InfoScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 10),
-              const Text(
-                'Information Hub',
-                style: TextStyle(
+              Text(
+                localizations.informationHub,
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -47,7 +50,7 @@ class InfoScreen extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                "Explore The World of HUCI",
+                localizations.exploreWorldOfHuci,
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.7),
                   fontSize: 14,

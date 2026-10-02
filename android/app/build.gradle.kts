@@ -81,7 +81,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.example.telegram_bot"
+    namespace = "com.chanceflip.huci"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -95,7 +95,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.telegram_bot"
+        applicationId = "com.chanceflip.huci"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

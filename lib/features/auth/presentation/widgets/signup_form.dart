@@ -1,14 +1,14 @@
 // signup_form.dart
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/localization/app_localizations.dart'; // Import the localization file
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
-import '../../../home/presentation/pages/email_verification_screen.dart'; // Assuming this is the correct path
+import '../../../home/presentation/pages/email_verification_screen.dart';
 
 class SignupForm extends StatefulWidget {
-  final AppLanguage
-  language; // Assuming AppLanguage is defined somewhere accessible
-  const SignupForm({super.key, this.language = AppLanguage.en});
+  const SignupForm({super.key});
 
   @override
   State<SignupForm> createState() => _SignupFormState();
@@ -28,18 +28,14 @@ class _SignupFormState extends State<SignupForm> {
       r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
     );
     if (!emailRegex.hasMatch(email)) return false;
+
     final parts = email.split('@');
+    final localPart = parts[0];
     final domain = parts[1];
     final tld = domain.split('.').last;
-    final localPart = parts[0];
-    if (!domain.contains('.') || tld.length < 2 || localPart.length < 3) {
-      return false;
-    }
-    final consonantPattern = RegExp(
-      r'[bcdfghjklmnpqrstvwxyz]{5,}',
-      caseSensitive: false,
-    );
-    return !consonantPattern.hasMatch(localPart);
+
+    // 💡 cheap sanity checks stay; the consonant guesser is GONE
+    return localPart.length >= 3 && domain.contains('.') && tld.length >= 2;
   }
 
   Future<void> _signup() async {
@@ -68,13 +64,12 @@ class _SignupFormState extends State<SignupForm> {
       );
 
       if (mounted) {
-        // Get localized string for success message
-        final localizations = AppLocalizations(widget.language);
+        final localizations = AppLocalizations(
+          context.read<LanguageProvider>().currentLanguage,
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              localizations.accountCreated,
-            ), // Use localized message
+            content: Text(localizations.accountCreated),
             backgroundColor: Colors.green,
           ),
         );
@@ -84,7 +79,6 @@ class _SignupFormState extends State<SignupForm> {
             builder:
                 (context) => EmailVerificationScreen(
                   email: _emailController.text.trim(),
-                  language: widget.language,
                 ),
           ),
         );
@@ -92,8 +86,8 @@ class _SignupFormState extends State<SignupForm> {
     } else {
       final errorMessage = response.message;
       final localizations = AppLocalizations(
-        widget.language,
-      ); // Get localizations instance
+        context.read<LanguageProvider>().currentLanguage,
+      );
 
       String userFriendlyMessage;
       // Use localized strings for specific error messages
@@ -134,8 +128,8 @@ class _SignupFormState extends State<SignupForm> {
 
   @override
   Widget build(BuildContext context) {
-    // Get the localization instance for the current widget's language
-    final localizations = AppLocalizations(widget.language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Form(
       key: _formKey,

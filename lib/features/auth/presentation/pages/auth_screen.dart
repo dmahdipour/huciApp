@@ -3,8 +3,9 @@ import '../widgets/login_form.dart';
 import '../widgets/signup_form.dart';
 import '../../../../features/home/presentation/widgets/hu_logo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -15,33 +16,11 @@ class AuthScreen extends StatefulWidget {
 
 class _AuthScreenState extends State<AuthScreen> {
   bool isLogin = true;
-  AppLanguage _currentLanguage = AppLanguage.fa;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadLanguage();
-  }
-
-  Future<void> _loadLanguage() async {
-    final prefs = await SharedPreferences.getInstance();
-    final langCode = prefs.getString('app_language') ?? 'fa';
-    setState(() {
-      _currentLanguage = AppLanguageExtension.fromCode(langCode);
-    });
-  }
-
-  Future<void> _changeLanguage(AppLanguage lang) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('app_language', lang.code);
-    setState(() {
-      _currentLanguage = lang;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
-    final loc = AppLocalizations(_currentLanguage);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final loc = AppLocalizations(currentLanguage);
 
     return Scaffold(
       body: Container(
@@ -56,21 +35,18 @@ class _AuthScreenState extends State<AuthScreen> {
           child: Column(
             children: [
               // Top Bar with Language Selector
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 10,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _LanguageSelector(
-                      currentLanguage: _currentLanguage,
-                      onLanguageChanged: _changeLanguage,
-                    ),
-                  ],
-                ),
-              ),
+              // Padding(
+              //   padding: const EdgeInsets.symmetric(
+              //     horizontal: 20,
+              //     vertical: 10,
+              //   ),
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.end,
+              //     children: [
+              //       _LanguageSelector(),
+              //     ],
+              //   ),
+              // ),
               const SizedBox(height: 20),
 
               const HULogo(height: 120, width: 120),
@@ -128,10 +104,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     24,
                     MediaQuery.of(context).viewInsets.bottom + 24,
                   ),
-                  child:
-                      isLogin
-                          ? LoginForm(language: _currentLanguage)
-                          : SignupForm(language: _currentLanguage),
+                  child: isLogin ? LoginForm() : SignupForm(),
                 ),
               ),
             ],
@@ -166,13 +139,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
 // Language Selector Widget
 class _LanguageSelector extends StatefulWidget {
-  final AppLanguage currentLanguage;
-  final Function(AppLanguage) onLanguageChanged;
-
-  const _LanguageSelector({
-    required this.currentLanguage,
-    required this.onLanguageChanged,
-  });
+  const _LanguageSelector();
 
   @override
   State<_LanguageSelector> createState() => _LanguageSelectorState();
@@ -189,20 +156,21 @@ class _LanguageSelectorState extends State<_LanguageSelector> {
 
   void _handleTap(AppLanguage lang) {
     if (!_expanded) {
-      // First tap: just expand, don't change language yet
       setState(() => _expanded = true);
       return;
     }
-    if (lang != widget.currentLanguage) {
-      widget.onLanguageChanged(lang);
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    if (lang != currentLanguage) {
+      context.read<LanguageProvider>().setLanguage(lang);
     }
     setState(() => _expanded = false);
   }
 
   @override
   Widget build(BuildContext context) {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
     final otherLanguages =
-        _flags.keys.where((l) => l != widget.currentLanguage).toList();
+        _flags.keys.where((l) => l != currentLanguage).toList();
 
     return Container(
       padding: const EdgeInsets.all(4),
@@ -214,13 +182,7 @@ class _LanguageSelectorState extends State<_LanguageSelector> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Current language is always visible
-          _buildFlagButton(
-            widget.currentLanguage,
-            _flags[widget.currentLanguage]!,
-          ),
-
-          // Other languages animate in/out
+          _buildFlagButton(currentLanguage, _flags[currentLanguage]!),
           AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
@@ -243,7 +205,8 @@ class _LanguageSelectorState extends State<_LanguageSelector> {
   }
 
   Widget _buildFlagButton(AppLanguage lang, String flagEmoji) {
-    final isActive = widget.currentLanguage == lang;
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final isActive = currentLanguage == lang;
     return GestureDetector(
       onTap: () => _handleTap(lang),
       child: AnimatedContainer(

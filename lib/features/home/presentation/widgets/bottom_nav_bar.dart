@@ -108,6 +108,9 @@
 
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int selectedIndex;
@@ -119,17 +122,18 @@ class BottomNavBar extends StatelessWidget {
     required this.onTapped,
   });
 
-  static const _items = [
-    _NavDef(Icons.home_rounded, 'Home'),
-    _NavDef(Icons.school_rounded, 'Principles'),
-    _NavDef(Icons.people_rounded, 'Friends'),
-    _NavDef(Icons.trending_up_rounded, 'Incomes'),
-    _NavDef(Icons.menu_book_rounded, 'Guide'),
-    _NavDef(Icons.info_outline_rounded, 'Info'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final localizations = AppLocalizations(context.watch<LanguageProvider>().currentLanguage);
+    final items = [
+      _NavDef(Icons.home_rounded, localizations.navHome),
+      _NavDef(Icons.school_rounded, localizations.navPrinciples),
+      _NavDef(Icons.people_rounded, localizations.navFriends),
+      _NavDef(Icons.trending_up_rounded, localizations.navIncomes),
+      _NavDef(Icons.menu_book_rounded, localizations.navGuide),
+      _NavDef(Icons.info_outline_rounded, localizations.navInfo),
+    ];
+
     return ClipRRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
@@ -142,8 +146,8 @@ class BottomNavBar extends StatelessWidget {
             ),
           ),
           child: Row(
-            children: List.generate(_items.length, (i) {
-              final item = _items[i];
+            children: List.generate(items.length, (i) {
+              final item = items[i];
               final isSelected = selectedIndex == i;
               return Expanded(
                 child: GestureDetector(

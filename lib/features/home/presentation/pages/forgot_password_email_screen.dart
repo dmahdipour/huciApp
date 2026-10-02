@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import 'forgot_password_reset_screen.dart';
 
 class ForgotPasswordEmailScreen extends StatefulWidget {
-  final AppLanguage language;
-  const ForgotPasswordEmailScreen({super.key, this.language = AppLanguage.en});
+  const ForgotPasswordEmailScreen({super.key});
 
   @override
   State<ForgotPasswordEmailScreen> createState() =>
@@ -16,7 +17,10 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
   final _emailController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
   bool _isLoading = false;
-  AppLocalizations get loc => AppLocalizations(widget.language);
+  AppLocalizations get loc {
+    final currentLanguage = context.read<LanguageProvider>().currentLanguage;
+    return AppLocalizations(currentLanguage);
+  }
 
   bool _isValidEmail(String email) {
     return RegExp(
@@ -42,7 +46,6 @@ class _ForgotPasswordEmailScreenState extends State<ForgotPasswordEmailScreen> {
           builder:
               (context) => ForgotPasswordResetScreen(
                 email: _emailController.text.trim(),
-                language: widget.language,
               ),
         ),
       );

@@ -1,5 +1,11 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart'; // Added import for Provider
+import '../pages/membership_page.dart';
+import '../../../../core/models/membership_type.dart';
+import '../../../../core/localization/app_language.dart';
+import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/providers/language_provider.dart'; // Added import for LanguageProvider
 
 class AccountTypeSelector extends StatelessWidget {
   final String selectedType;
@@ -16,6 +22,63 @@ class AccountTypeSelector extends StatelessWidget {
     _AccType('Developer', Color(0xFF22C55E), Icons.code_rounded),
     _AccType('Producer', Color(0xFFA855F7), Icons.auto_awesome_rounded),
   ];
+
+  void _handleTap(BuildContext context, String label) {
+    final currentLanguage =
+        context
+            .read<LanguageProvider>()
+            .currentLanguage; // Get language from provider
+    final loc = AppLocalizations(currentLanguage);
+
+    // If tapping the currently selected role
+    if (label == selectedType) {
+      // If it's Public, just silently accept it (no annoying SnackBar)
+      if (label == 'Public') {
+        onSelected(label);
+        return;
+      }
+
+      // For Developer/Producer, show the localized SnackBar
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(loc.alreadyMember(label)),
+          backgroundColor: const Color(0xFF22C55E),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+      return;
+    }
+
+    // Otherwise, navigate to the request page
+    if (label == 'Developer') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) => const MembershipPage(
+                membershipType: MembershipType.developer,
+                // language: language, // Removed language parameter
+              ),
+        ),
+      );
+    } else if (label == 'Producer') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder:
+              (context) => const MembershipPage(
+                membershipType: MembershipType.producer,
+                // language: language, // Removed language parameter
+              ),
+        ),
+      );
+    } else {
+      onSelected(label);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +103,7 @@ class AccountTypeSelector extends StatelessWidget {
                     final isSelected = selectedType == type.label;
                     return Expanded(
                       child: GestureDetector(
-                        onTap: () => onSelected(type.label),
+                        onTap: () => _handleTap(context, type.label),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,

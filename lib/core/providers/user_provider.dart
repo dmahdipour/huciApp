@@ -22,41 +22,9 @@ class UserProvider extends ChangeNotifier {
   DateTime? get registerDateTime => _currentUser?.registerDate;
   int get daysSinceRegistration => _currentUser?.daysSinceRegistration ?? 0;
   int get notificationCount => _currentUser?.notificationCount ?? 0;
+  int get referralCode => _currentUser?.referralCode ?? 0;
   String get email => _currentUser?.email ?? '';
   int get userId => _currentUser?.id ?? 0;
-
-  // Future<void> loadUserFromPrefs() async {
-  //   if (_isInitialized) return;
-
-  //   _isLoading = true;
-  //   notifyListeners();
-
-  //   try {
-  //     final prefs = await SharedPreferences.getInstance();
-  //     final userData = prefs.getString('user_data');
-  //     final authToken = prefs.getString('auth_token');
-
-  //     if (authToken != null) {
-  //       ApiService.instance.setAuthToken(authToken);
-  //     }
-
-  //     if (userData != null) {
-  //       final Map<String, dynamic> jsonMap = jsonDecode(userData);
-  //       _currentUser = UserModel.fromJson(jsonMap);
-  //     } else {
-  //       _currentUser = null;
-  //     }
-
-  //     _isInitialized = true;
-  //   } catch (e) {
-  //     print('❌ Error loading user from prefs: $e');
-  //     _currentUser = null;
-  //     _isInitialized = true;
-  //   } finally {
-  //     _isLoading = false;
-  //     notifyListeners();
-  //   }
-  // }
 
   Future<void> loadUserFromPrefs() async {
     if (_isInitialized) return;
@@ -85,7 +53,7 @@ class UserProvider extends ChangeNotifier {
 
       _isInitialized = true;
     } catch (e) {
-      debugPrint('❌ Error loading user from prefs: $e');
+      debugPrint('  Error loading user from prefs: $e');
       _currentUser = null;
       _isInitialized = true;
     } finally {
@@ -101,9 +69,10 @@ class UserProvider extends ChangeNotifier {
   }
 
   Future<void> setAuthToken(String token) async {
-    ApiService.instance.setAuthToken(token);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('auth_token', token);
+    ApiService.instance.setAuthToken(token);
+    notifyListeners();
   }
 
   Future<void> updateToken(int newToken) async {

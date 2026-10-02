@@ -97,7 +97,92 @@ Symbol of Game: ZODIAC''',
   ),
 );
 
-InfoData getInfoData(AppLanguage language) {
-  // Currently only supporting English as requested
-  return _infoDataEn;
-}
+const InfoData _infoDataFr = InfoData(
+  play: InfoSection(
+    title: 'Jouer',
+    shortDesc: 'Relais d’histoire et vote',
+    icon: Icons.games_rounded,
+    accentColor: Color(0xFFFF7043),
+    videoUrl: 'https://youtu.be/lTyE1fV0oHU',
+    fullContent: '''Rejoignez le cœur du jeu !
+
+Participez à un défi d’écriture collaborative : chaque histoire commence par une phrase, puis 7 joueurs la construisent ensemble, phrase après phrase. Regardez ensuite les histoires finales et votez pour votre préférée. L’équipe gagnante reçoit des points bonus et progresse au classement !''',
+  ),
+  miniGames: InfoSection(
+    title: 'Mini-jeux',
+    shortDesc: 'Pile ou Face',
+    icon: Icons.casino_rounded,
+    accentColor: Color(0xFFFFCA28),
+    videoUrl: 'https://youtube.com/shorts/-_f0IjGKSno',
+    fullContent:
+        '''Dans la première phase, essayez Pile ou Face, un jeu basé sur la chance. Sa philosophie rappelle que tous les humains sont naturellement chanceux : le simple fait d’être né signifie que vous avez déjà gagné avec une probabilité d’au moins une sur un milliard !''',
+  ),
+  media: InfoSection(
+    title: 'Médias',
+    shortDesc: 'Vote d’émotion du Zodiaque',
+    icon: Icons.movie_filter_rounded,
+    accentColor: Color(0xFF26C6DA),
+    videoUrl: 'https://youtube.com/shorts/LnBq74qHXsY',
+    fullContent:
+        '''Dans ces jeux créatifs, votez selon l’émotion ressentie face aux éléments proposés. En collectant des points — et si votre choix obtient le plus de votes pendant l’événement — vous recevrez des scores spéciaux.
+
+Symbole du jeu : ZODIAC''',
+  ),
+  messages: InfoSection(
+    title: 'Messages et notes',
+    shortDesc: 'Mises à jour importantes',
+    icon: Icons.campaign_rounded,
+    accentColor: Color(0xFF66BB6A),
+    videoUrl: '',
+    fullContent:
+        '''Prenez toujours au sérieux les informations de la section « Messages » et regardez les dernières vidéos sur nos chaînes YouTube et Instagram afin de ne pas manquer de points supplémentaires !''',
+  ),
+);
+
+const InfoData _infoDataFa = InfoData(
+  play: InfoSection(
+    title: 'بازی',
+    shortDesc: 'امداد داستان و رأی‌گیری',
+    icon: Icons.games_rounded,
+    accentColor: Color(0xFFFF7043),
+    videoUrl: 'https://youtu.be/lTyE1fV0oHU',
+    fullContent: '''به قلب بازی بپیوندید!
+
+در یک چالش داستان‌نویسی مشارکتی شرکت کنید: هر داستان با یک جمله شروع می‌شود و ۷ بازیکن آن را جمله‌به‌جمله کامل می‌کنند. سپس داستان‌های نهایی را تماشا کنید و به داستان مورد علاقه خود رأی بدهید. تیم برنده امتیازهای ویژه دریافت می‌کند و در جدول رتبه‌بندی بالاتر می‌رود!''',
+  ),
+  miniGames: InfoSection(
+    title: 'بازی‌های کوچک',
+    shortDesc: 'شیر یا خط',
+    icon: Icons.casino_rounded,
+    accentColor: Color(0xFFFFCA28),
+    videoUrl: 'https://youtube.com/shorts/-_f0IjGKSno',
+    fullContent:
+        '''در مرحله اول می‌توانید بازی مبتنی بر شانس شیر یا خط را امتحان کنید. فلسفه این بازی یادآوری می‌کند که همه انسان‌ها ذاتاً خوش‌شانس هستند؛ همین که متولد شده‌اید یعنی با احتمال دست‌کم یک در یک میلیارد، از قبل برنده شده‌اید!''',
+  ),
+  media: InfoSection(
+    title: 'رسانه',
+    shortDesc: 'رأی‌گیری احساسات زودیاک',
+    icon: Icons.movie_filter_rounded,
+    accentColor: Color(0xFF26C6DA),
+    videoUrl: 'https://youtube.com/shorts/LnBq74qHXsY',
+    fullContent:
+        '''در این بازی‌های خلاقانه، بر اساس احساسی که از موارد نمایش‌داده‌شده دریافت می‌کنید رأی می‌دهید. اگر انتخاب شما بیشترین رأی را به دست آورد، امتیاز ویژه دریافت خواهید کرد.
+
+نماد بازی: ZODIAC''',
+  ),
+  messages: InfoSection(
+    title: 'پیام‌ها و یادداشت‌ها',
+    shortDesc: 'به‌روزرسانی‌های مهم',
+    icon: Icons.campaign_rounded,
+    accentColor: Color(0xFF66BB6A),
+    videoUrl: '',
+    fullContent:
+        '''همیشه اطلاعات بخش «پیام‌ها» را جدی بگیرید و آخرین ویدیوهای به‌روزرسانی را در کانال یوتیوب و صفحه اینستاگرام ما تماشا کنید تا امتیازهای بیشتری را از دست ندهید!''',
+  ),
+);
+
+InfoData getInfoData(AppLanguage language) => switch (language) {
+  AppLanguage.en => _infoDataEn,
+  AppLanguage.fr => _infoDataFr,
+  AppLanguage.fa => _infoDataFa,
+};

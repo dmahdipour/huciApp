@@ -1,12 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/providers/user_provider.dart';
+import 'core/providers/language_provider.dart';
 import 'features/auth/presentation/pages/auth_screen.dart';
 import 'features/home/presentation/pages/home_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'core/providers/user_provider.dart';
+import 'core/providers/language_provider.dart';
+import 'core/utils/version_checker.dart';
+import 'core/localization/app_language.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const MyApp());
+
+  final languageProvider = LanguageProvider();
+  await languageProvider.loadLanguage();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider.value(value: languageProvider),
+        ChangeNotifierProvider(create: (_) => UserProvider()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -14,16 +33,27 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [ChangeNotifierProvider(create: (_) => UserProvider())],
-      child: MaterialApp(
-        title: 'HUCI',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark().copyWith(
-          scaffoldBackgroundColor: const Color(0xFF0A1628),
-        ),
-        home: const AuthWrapper(),
-      ),
+    return Consumer<LanguageProvider>(
+      builder: (context, languageProvider, child) {
+        return MaterialApp(
+          title: 'HUCI',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.dark().copyWith(
+            scaffoldBackgroundColor: const Color(0xFF0A1628),
+          ),
+          builder: (context, child) {
+            final lang = context.watch<LanguageProvider>().currentLanguage;
+            return Directionality(
+              textDirection:
+                  lang == AppLanguage.fa
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: const AuthWrapper(),
+        );
+      },
     );
   }
 }
@@ -77,7 +107,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
           );
         }
 
-        // Show appropriate screen based on login status
         return userProvider.isLoggedIn
             ? const HomeScreen()
             : const AuthScreen();

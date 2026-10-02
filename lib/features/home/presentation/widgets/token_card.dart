@@ -87,6 +87,7 @@ class TokenCard extends StatelessWidget {
                         filterQuality: FilterQuality.low,
                         gaplessPlayback: true,
                         errorBuilder: (context, error, stackTrace) {
+                          debugPrint('Zodiac error: $error');
                           return Center(
                             child: ShaderMask(
                               shaderCallback:

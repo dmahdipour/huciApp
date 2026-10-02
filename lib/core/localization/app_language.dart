@@ -22,7 +22,7 @@ extension AppLanguageExtension on AppLanguage {
   static AppLanguage fromCode(String code) {
     return AppLanguage.values.firstWhere(
       (lang) => lang.code == code,
-      orElse: () => AppLanguage.en,
+      orElse: () => AppLanguage.fa,
     );
   }
 }

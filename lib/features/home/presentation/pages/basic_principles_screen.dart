@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/app_language.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/principles_data.dart';
 
 class BasicPrinciplesScreen extends StatelessWidget {
-  final AppLanguage language;
-
-  const BasicPrinciplesScreen({super.key, this.language = AppLanguage.en});
+  const BasicPrinciplesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final data = basicPrinciplesData(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+    final data = basicPrinciplesData(currentLanguage);
 
     return Container(
       width: double.infinity,
@@ -31,12 +33,12 @@ class BasicPrinciplesScreen extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16.0),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Text(
-                'Basic Principles',
+                localizations.basicPrinciples,
                 textAlign: TextAlign.center,
-                style: TextStyle(
+                style: const TextStyle(
                   color: Colors.white,
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -68,7 +70,7 @@ class BasicPrinciplesScreen extends StatelessWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.asset(
-                          'assets/Pages/basicprinciple/basicprinciple.jpg',
+                          'assets/img/basicprinciple.jpg',
                           fit: BoxFit.cover,
                           errorBuilder:
                               (_, __, ___) => Container(

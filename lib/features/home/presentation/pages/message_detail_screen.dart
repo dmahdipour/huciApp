@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/localization/app_language.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/message_model.dart';
 
 class MessageDetailScreen extends StatelessWidget {
   final MessageModel message;
-  final AppLanguage language;
 
   const MessageDetailScreen({
     super.key,
     required this.message,
-    this.language = AppLanguage.en,
   });
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -139,7 +139,7 @@ class MessageDetailScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      _formatDateTime(message.createdAt),
+                                      _formatDateTime(context, message.createdAt),
                                       style: TextStyle(
                                         color: Colors.white.withOpacity(0.6),
                                         fontSize: 12,
@@ -187,7 +187,7 @@ class MessageDetailScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  message.isRead ? 'Read' : 'Unread',
+                                  message.isRead ? localizations.messageRead : localizations.messageUnread,
                                   style: TextStyle(
                                     color:
                                         message.isRead
@@ -270,7 +270,7 @@ class MessageDetailScreen extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Message ID: #${message.id}',
+                          localizations.messageId(message.id),
                           style: TextStyle(
                             color: Colors.white.withOpacity(0.7),
                             fontSize: 13,
@@ -288,18 +288,19 @@ class MessageDetailScreen extends StatelessWidget {
     );
   }
 
-  String _formatDateTime(DateTime dateTime) {
+  String _formatDateTime(BuildContext context, DateTime dateTime) {
     final now = DateTime.now();
     final difference = now.difference(dateTime);
+    final localizations = AppLocalizations(context.read<LanguageProvider>().currentLanguage);
 
     if (difference.inMinutes < 1) {
-      return 'Just now';
+      return localizations.justNow;
     } else if (difference.inHours < 1) {
-      return '${difference.inMinutes}m ago';
+      return localizations.minutesAgo(difference.inMinutes);
     } else if (difference.inDays < 1) {
-      return '${difference.inHours}h ago';
+      return localizations.hoursAgo(difference.inHours);
     } else if (difference.inDays < 7) {
-      return '${difference.inDays}d ago';
+      return localizations.daysAgo(difference.inDays);
     } else {
       return DateFormat('MMM dd, yyyy • hh:mm a').format(dateTime);
     }

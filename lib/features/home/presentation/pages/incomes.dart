@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../../../core/localization/incomes_data.dart';
-import '../../../../core/localization/app_language.dart';
+import 'package:provider/provider.dart';
+import '../../../../core/providers/language_provider.dart';
+import '../../../../core/localization/app_localizations.dart';
 
 class MyWidget extends StatelessWidget {
-  final AppLanguage language;
-  const MyWidget({super.key, required this.language});
+  const MyWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final data = getIncomesData(language);
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final loc = AppLocalizations(currentLanguage);
 
     return Container(
       width: double.infinity,
@@ -18,7 +19,7 @@ class MyWidget extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF080B12), // Dark base, similar to home_screen.dart
+            Color(0xFF080B12),
             Color(0xFF100E22),
             Color(0xFF18123A),
             Color(0xFF20164E),
@@ -59,7 +60,7 @@ class MyWidget extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(12),
                     child: Image.asset(
-                      'assets/Pages/incomes/incomes.jpg',
+                      'assets/img/incomes.jpg',
                       fit: BoxFit.cover,
                       errorBuilder:
                           (_, __, ___) => Container(
@@ -79,7 +80,7 @@ class MyWidget extends StatelessWidget {
 
                 // Subtitle
                 Text(
-                  data.subtitle,
+                  loc.incomesSubtitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -92,7 +93,7 @@ class MyWidget extends StatelessWidget {
 
                 // Title
                 Text(
-                  data.title,
+                  loc.incomesTitle,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 20,
@@ -103,7 +104,7 @@ class MyWidget extends StatelessWidget {
 
                 // Intro
                 Text(
-                  data.introText,
+                  loc.incomesIntroText,
                   style: TextStyle(
                     color: Colors.white.withOpacity(0.9),
                     fontSize: 15,
@@ -113,7 +114,7 @@ class MyWidget extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // Revenue Streams
-                ...data.revenueStreams.map(
+                ...loc.incomeStreams.map(
                   (stream) => Padding(
                     padding: const EdgeInsets.only(bottom: 20),
                     child: Column(
@@ -150,7 +151,7 @@ class MyWidget extends StatelessWidget {
                     border: Border.all(color: Colors.white.withOpacity(0.2)),
                   ),
                   child: Text(
-                    data.conclusion,
+                    loc.incomesConclusion,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -164,7 +165,7 @@ class MyWidget extends StatelessWidget {
 
                 // Call to Action
                 Text(
-                  data.callToAction,
+                  loc.incomesCallToAction,
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -173,7 +174,7 @@ class MyWidget extends StatelessWidget {
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 80), // Space for bottom nav
+                const SizedBox(height: 80),
               ],
             ),
           ),

@@ -16,7 +16,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.7.2
@@ -38,13 +38,18 @@ dependencies:
   equatable: ^2.0.8
   dio: ^5.9.2
   share_plus: ^7.2.2
-  url_launcher: ^6.2.2
+  url_launcher: ^6.3.2
   http: ^1.1.0
   flutter_localizations:
     sdk: flutter
   intl: ^0.19.0
   shared_preferences: ^2.2.2
   provider: ^6.1.1
+  image_picker: ^1.0.7
+  image_cropper: ^8.0.1
+  image: ^4.1.3
+  package_info_plus: ^9.0.1
+  # cached_network_image: ^3.3.1
 
 dev_dependencies:
   flutter_test:
@@ -73,13 +78,17 @@ flutter:
     - assets/
     - assets/Apis/
     - assets/Pages/
+    - assets/img/
     - assets/Zodiac/
-    - assets/img/Game Guide English.jpeg
-    - assets/img/Game Guide French.jpeg
-    - assets/img/Game Guide Persian.jpeg
+    - assets/img/GameGuideEnglish.jpeg
+    - assets/img/GameGuideFrench.jpeg
+    - assets/img/GameGuidePersian.jpeg
     - assets/logo.png
     - assets/img/basicprinciple.jpg
     - assets/img/incomes.jpg
+    - assets/img/producer.png
+    - assets/img/developer.png
+    - assets/img/ChanceFlip.png
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 
@@ -91,7 +100,27 @@ flutter:
   # "family" key with the font family name, and a "fonts" key with a
   # list giving the asset and other descriptors for the font. For
   # example:
-  # fonts:
+  fonts:
+    - family: YekanBakh
+      fonts:
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Thin.ttf
+          weight: 100
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Hairline.ttf
+          weight: 200
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Light.ttf
+          weight: 300
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Semi_Bold.ttf
+          weight: 600
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Extra_Bold.ttf
+          weight: 800
+        - asset: assets/fonts/Yekan_Bakh_Fanum_Heavy.ttf
+          weight: 900
   #   - family: Schyler
   #     fonts:
   #       - asset: fonts/Schyler-Regular.ttf
