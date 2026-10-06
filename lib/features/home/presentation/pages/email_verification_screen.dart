@@ -53,7 +53,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
   Future<void> _verifyCode() async {
     final code = _codeControllers.map((c) => c.text).join();
-    if (code.length != 6) {
+    if (code.length < 5 || code.length > 6) {
       _showError(loc.completeCode);
       return;
     }

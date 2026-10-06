@@ -42,10 +42,11 @@ class _LoginFormState extends State<LoginForm> {
 
     final input = _emailOrUsernameController.text.trim();
     final bool isEmail = input.contains('@');
+    final String cleanInput = isEmail ? input.toLowerCase() : input;
 
     final response = await ApiService.instance.login(
-      username: isEmail ? null : input,
-      email: isEmail ? input : null,
+      username: isEmail ? null : cleanInput,
+      email: isEmail ? cleanInput : null,
       password: _passwordController.text,
     );
 
@@ -87,11 +88,7 @@ class _LoginFormState extends State<LoginForm> {
       final errorMessage =
           response.data?['error'] as String? ?? response.message;
 
-      if (errorMessage.contains('تایید نشده') ||
-          errorMessage.toLowerCase().contains('not verified')) {
-        _showUnverifiedEmailDialog(input);
-        return;
-      }
+      _showUnverifiedEmailDialog(cleanInput);
 
       if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
         setState(() => _formError = loc.userNotFound);

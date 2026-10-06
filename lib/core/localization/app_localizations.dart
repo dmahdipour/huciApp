@@ -195,10 +195,9 @@ class AppLocalizations {
   };
 
   String get verificationSent => switch (language) {
-    AppLanguage.en => 'We\'ve sent a 6-digit verification code to your email:',
-    AppLanguage.fr =>
-      'Nous avons envoyé un code de vérification à 6 chiffres à :',
-    AppLanguage.fa => 'یک کد تأیید ۶ رقمی به ایمیلتان ارسال کردیم:',
+    AppLanguage.en => 'We\'ve sent a code to your email:',
+    AppLanguage.fr => 'Nous avons envoyé un code de vérification à :',
+    AppLanguage.fa => 'یک کد به ایمیلتان ارسال کردیم:',
   };
 
   String get verify => switch (language) {
@@ -381,9 +380,9 @@ class AppLocalizations {
   };
 
   String get completeCode => switch (language) {
-    AppLanguage.en => 'Please enter the complete 6-digit code',
+    AppLanguage.en => 'Please enter the complete code',
     AppLanguage.fr => 'Veuillez entrer le code complet à 6 chiffres',
-    AppLanguage.fa => 'لطفاً کد ۶ رقمی کامل را وارد کنید',
+    AppLanguage.fa => 'لطفاً کد ارسالی را کامل وارد کنید',
   };
 
   String get codeResent => switch (language) {
@@ -459,9 +458,9 @@ class AppLocalizations {
   };
 
   String get enterCodeSentTo => switch (language) {
-    AppLanguage.en => 'Enter the 6-digit code sent to:',
-    AppLanguage.fr => 'Entrez le code à 6 chiffres envoyé à :',
-    AppLanguage.fa => 'کد ۶ رقمی ارسال شده به را وارد کنید:',
+    AppLanguage.en => 'Enter the code sent to your email ',
+    AppLanguage.fr => 'Entrez le code envoyé à :',
+    AppLanguage.fa => 'کد ارسال شده به ایمیلتان را وارد کنید:',
   };
 
   String get resendInSeconds => switch (language) {
