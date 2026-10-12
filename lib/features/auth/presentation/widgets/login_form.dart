@@ -88,11 +88,19 @@ class _LoginFormState extends State<LoginForm> {
       final errorMessage =
           response.data?['error'] as String? ?? response.message;
 
-      _showUnverifiedEmailDialog(cleanInput);
-
-      if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
+      if (errorMessage.contains('یافت نشد') ||
+          errorMessage.toLowerCase().contains('not found')) {
         setState(() => _formError = loc.userNotFound);
-      } else if (errorMessage.contains('رمز عبور صحیح نمی‌باشد') ||
+        return;
+      }
+
+      if (errorMessage.contains('تایید نشده') ||
+          errorMessage.toLowerCase().contains('not verified')) {
+        _showUnverifiedEmailDialog(cleanInput);
+        return;
+      }
+
+      if (errorMessage.contains('رمز عبور صحیح نمی‌باشد') ||
           errorMessage.contains('incorrect')) {
         setState(() => _formError = loc.incorrectPassword);
       } else {
@@ -180,21 +188,28 @@ class _LoginFormState extends State<LoginForm> {
     final response = await ApiService.instance.resendConfirmEmail(email: email);
     if (!mounted) return;
 
-    // 💡 Close the dialog first
     Navigator.pop(context);
+
+    final msg = response.message;
+    final notFound =
+        !response.success &&
+        (msg.contains('یافت نشد') ||
+            msg.toLowerCase().contains('not found'));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-          response.success ? loc.verificationSent : response.message,
-        ),
+        content: Text(response.success ? loc.verificationSent : msg),
         backgroundColor: response.success ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
 
-    // 💡 NEW: walk them straight to the code boxes — no dead-end
+    if (notFound) {
+      setState(() => _formError = loc.userNotFound);
+      return;
+    }
+
     if (response.success) {
       Navigator.push(
         context,

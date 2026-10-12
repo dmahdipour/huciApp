@@ -921,16 +921,22 @@ class AppLocalizations {
     AppLanguage.fa => 'مینی گیم‌ها',
   };
 
+  String get chanceFlipTitle => switch (language) {
+    AppLanguage.en => 'Chance Flip',
+    AppLanguage.fr => 'Chance Flip',
+    AppLanguage.fa => 'چنس فلیپ',
+  };
+
+  String get watchTutorialYoutube => switch (language) {
+    AppLanguage.en => 'Watch Tutorial on YouTube',
+    AppLanguage.fr => 'Regarder le tutoriel sur YouTube',
+    AppLanguage.fa => 'تماشای آموزش در یوتیوب',
+  };
+
   String get chanceFlipTestLuck => switch (language) {
     AppLanguage.en => 'Chance Flip - Test Your Luck',
     AppLanguage.fr => 'Pile ou Face - Testez votre chance',
     AppLanguage.fa => 'شیر یا خط - شانس خود را تست کنید',
-  };
-
-  String get chanceFlipTitle => switch (language) {
-    AppLanguage.en => 'Chance Flip',
-    AppLanguage.fr => 'Pile ou Face',
-    AppLanguage.fa => 'Chace Flip',
   };
 
   String get playChanceFlip => switch (language) {
