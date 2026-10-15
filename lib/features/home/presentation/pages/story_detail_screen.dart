@@ -5,6 +5,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/story_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/providers/user_provider.dart';
 import 'report_bottom_sheet.dart';
 
 class StoryDetailScreen extends StatefulWidget {
@@ -407,11 +408,46 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                                   if (response.success) {
                                     _writtenStoryIds.add(widget.story.id);
 
+                                    final scoreData = response.data;
+                                    final addedScoreStr =
+                                        scoreData is Map
+                                            ? scoreData['addedScore'] as String?
+                                            : null;
+                                    final addedScore =
+                                        addedScoreStr != null
+                                            ? int.tryParse(addedScoreStr)
+                                            : null;
+
+                                    if (addedScore != null) {
+                                      final userProvider =
+                                          Provider.of<UserProvider>(
+                                            context,
+                                            listen: false,
+                                          );
+                                      final currentScore = userProvider.score;
+                                      await userProvider.updateScore(
+                                        currentScore + addedScore,
+                                      );
+                                    }
+
                                     Navigator.pop(sheetCtx);
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
-                                        content: Text(
-                                          localizations.reportSuccess,
+                                        content: Row(
+                                          children: [
+                                            const Icon(
+                                              Icons.check_circle_rounded,
+                                              color: Colors.white,
+                                              size: 20,
+                                            ),
+                                            const SizedBox(width: 8),
+                                            Text(
+                                              addedScore != null
+                                                  ? '${localizations.sentenceSubmitted} (+$addedScore ${localizations.points})'
+                                                  : localizations
+                                                      .sentenceSubmitted,
+                                            ),
+                                          ],
                                         ),
                                         backgroundColor: const Color(
                                           0xFF10B981,

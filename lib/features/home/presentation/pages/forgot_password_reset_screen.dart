@@ -6,10 +6,7 @@ import '../../../../core/network/api_service.dart';
 
 class ForgotPasswordResetScreen extends StatefulWidget {
   final String email;
-  const ForgotPasswordResetScreen({
-    super.key,
-    required this.email,
-  });
+  const ForgotPasswordResetScreen({super.key, required this.email});
 
   @override
   State<ForgotPasswordResetScreen> createState() =>
@@ -18,10 +15,10 @@ class ForgotPasswordResetScreen extends StatefulWidget {
 
 class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
   final List<TextEditingController> _codeControllers = List.generate(
-    6,
+    5,
     (_) => TextEditingController(),
   );
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  final List<FocusNode> _focusNodes = List.generate(5, (_) => FocusNode());
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -58,7 +55,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     final code = _codeControllers.map((c) => c.text).join();
-    if (code.length != 6) {
+    if (code.length != 5) {
       _showError(loc.completeCode);
       return;
     }
@@ -218,7 +215,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                   const SizedBox(height: 28),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(6, (index) {
+                    children: List.generate(5, (index) {
                       return Container(
                         width: 42,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
@@ -261,7 +258,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                             ),
                           ),
                           onChanged: (value) {
-                            if (value.isNotEmpty && index < 5) {
+                            if (value.isNotEmpty && index < 4) {
                               _focusNodes[index + 1].requestFocus();
                             } else if (value.isEmpty && index > 0) {
                               _focusNodes[index - 1].requestFocus();
@@ -323,7 +320,7 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                       if (value == null || value.isEmpty) {
                         return loc.enterNewPassword;
                       }
-                      if (value.length < 6) {
+                      if (value.length < 5) {
                         return loc.passwordMinLength;
                       }
                       return null;

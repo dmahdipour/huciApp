@@ -945,6 +945,24 @@ class AppLocalizations {
     AppLanguage.fa => 'Chance Flip',
   };
 
+  String get sentenceSubmitted => switch (language) {
+    AppLanguage.en => 'Sentence submitted!',
+    AppLanguage.fr => 'Phrase soumise !',
+    AppLanguage.fa => 'جمله ثبت شد!',
+  };
+
+  String get points => switch (language) {
+    AppLanguage.en => 'points',
+    AppLanguage.fr => 'points',
+    AppLanguage.fa => 'امتیاز',
+  };
+
+  String get pointsEarned => switch (language) {
+    AppLanguage.en => 'Points earned',
+    AppLanguage.fr => 'Points gagnés',
+    AppLanguage.fa => 'امتیاز کسب‌شده',
+  };
+
   String get gameUnavailable => switch (language) {
     AppLanguage.en => 'Game Unavailable',
     AppLanguage.fr => 'Jeu indisponible',

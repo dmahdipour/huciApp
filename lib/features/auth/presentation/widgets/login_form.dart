@@ -22,6 +22,8 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailOrUsernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailOrUsernameFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -228,6 +230,8 @@ class _LoginFormState extends State<LoginForm> {
   void dispose() {
     _emailOrUsernameController.dispose();
     _passwordController.dispose();
+    _emailOrUsernameFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -240,8 +244,12 @@ class _LoginFormState extends State<LoginForm> {
         children: [
           TextFormField(
             controller: _emailOrUsernameController,
+            focusNode: _emailOrUsernameFocusNode,
             style: const TextStyle(color: Colors.white),
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_passwordFocusNode),
             onChanged: (_) => _clearError(),
             decoration: InputDecoration(
               labelText: loc.emailOrUsername,
@@ -267,8 +275,11 @@ class _LoginFormState extends State<LoginForm> {
 
           TextFormField(
             controller: _passwordController,
+            focusNode: _passwordFocusNode,
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _login(),
             onChanged: (_) => _clearError(),
             decoration: InputDecoration(
               labelText: loc.password,

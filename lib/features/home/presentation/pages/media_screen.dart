@@ -11,6 +11,7 @@ import '../../../../core/models/media_model.dart';
 import '../../../../core/models/story_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/providers/user_provider.dart';
 
 class MediaScreen extends StatefulWidget {
   const MediaScreen({super.key});
@@ -128,6 +129,30 @@ class _MediaScreenState extends State<MediaScreen> {
     } catch (_) {}
 
     if (!_watchedAt.containsKey(media.id)) {
+      // 💡 Call watchMedia API to get score
+      final response = await ApiService.instance.watchMedia(mediaId: media.id);
+
+      if (response.success && mounted) {
+        final scoreData = response.data;
+        final newScore = scoreData is Map ? scoreData['score'] as int? : null;
+
+        if (newScore != null) {
+          final userProvider = Provider.of<UserProvider>(
+            context,
+            listen: false,
+          );
+          await userProvider.updateScore(newScore);
+
+          final loc = AppLocalizations(
+            Provider.of<LanguageProvider>(
+              context,
+              listen: false,
+            ).currentLanguage,
+          );
+          _toast('${loc.pointsEarned}: +$newScore');
+        }
+      }
+
       setState(() {
         _watchedAt[media.id] = DateTime.now().millisecondsSinceEpoch;
       });

@@ -493,7 +493,7 @@ class ApiService {
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,
-      data: response.data?['data'],
+      data: response.data,
       message: response.message,
     );
   }
@@ -547,6 +547,16 @@ class ApiService {
       success: response.success && version != null,
       statusCode: response.statusCode,
       data: version,
+      message: response.message,
+    );
+  }
+
+  Future<ApiResponse<dynamic>> watchMedia({required int mediaId}) async {
+    final response = await post('/media/watch', {'media_id': mediaId});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data?['data'],
       message: response.message,
     );
   }

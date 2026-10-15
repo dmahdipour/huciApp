@@ -20,6 +20,10 @@ class _SignupFormState extends State<SignupForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _referralController = TextEditingController();
+  final _usernameFocusNode = FocusNode();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
+  final _referralFocusNode = FocusNode();
   bool _isLoading = false;
   bool _obscurePassword = true;
 
@@ -123,6 +127,10 @@ class _SignupFormState extends State<SignupForm> {
     _emailController.dispose();
     _passwordController.dispose();
     _referralController.dispose();
+    _usernameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    _referralFocusNode.dispose();
     super.dispose();
   }
 
@@ -138,7 +146,11 @@ class _SignupFormState extends State<SignupForm> {
         children: [
           TextFormField(
             controller: _usernameController,
+            focusNode: _usernameFocusNode,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_emailFocusNode),
             decoration: InputDecoration(
               labelText: localizations.username, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -169,8 +181,12 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _emailController,
+            focusNode: _emailFocusNode,
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_passwordFocusNode),
             decoration: InputDecoration(
               labelText: localizations.email, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -201,8 +217,12 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _passwordController,
+            focusNode: _passwordFocusNode,
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_referralFocusNode),
             decoration: InputDecoration(
               labelText: localizations.password, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -243,7 +263,10 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _referralController,
+            focusNode: _referralFocusNode,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _signup(),
             decoration: InputDecoration(
               labelText: localizations.referralCode, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),

@@ -52,6 +52,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _checkAndShowWelcome(prefs);
     await VersionChecker.checkAndShowDialog(context, waitForWelcome: true);
     _fetchInitialUnreadCount();
+
+    await _fetchScore();
   }
 
   Future<void> _fetchInitialUnreadCount() async {
@@ -65,6 +67,29 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (response.success && response.data != null) {
       final count = response.data!['message_count'] ?? 0;
       await userProvider.updateNotificationCount(count);
+    }
+  }
+
+  Future<void> _fetchScore() async {
+    if (!mounted) return;
+
+    final response = await ApiService.instance.getScore();
+    if (!mounted) return;
+
+    if (response.success && response.data != null) {
+      int? newScore;
+
+      // 💡 Robust extraction: handles raw int OR {"score": 1500} map
+      if (response.data is int) {
+        newScore = response.data as int;
+      } else if (response.data is Map<String, dynamic>) {
+        newScore = (response.data as Map<String, dynamic>)['score'] as int?;
+      }
+
+      if (newScore != null) {
+        final userProvider = Provider.of<UserProvider>(context, listen: false);
+        await userProvider.updateScore(newScore);
+      }
     }
   }
 
@@ -105,10 +130,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return const FriendsScreen(key: ValueKey(2));
       case 3:
         return MyWidget(key: const ValueKey(3));
+      // case 4:
+      //   return GameGuideScreen(key: const ValueKey(4));
       case 4:
-        return GameGuideScreen(key: const ValueKey(4));
-      case 5:
-        return InfoScreen(key: const ValueKey(5));
+        return InfoScreen(key: const ValueKey(4));
       default:
         return SingleChildScrollView(
           key: const ValueKey(0),
