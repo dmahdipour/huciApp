@@ -855,7 +855,7 @@ class AppLocalizations {
   String get informationHub => switch (language) {
     AppLanguage.en => 'Information Hub',
     AppLanguage.fr => 'Centre d\'information',
-    AppLanguage.fa => 'مرکز اطلاعات',
+    AppLanguage.fa => ' راهنما ',
   };
 
   String get exploreWorldOfHuci => switch (language) {
@@ -896,9 +896,9 @@ class AppLocalizations {
   };
 
   String get mediaLabel => switch (language) {
-    AppLanguage.en => 'Media',
-    AppLanguage.fr => 'Média',
-    AppLanguage.fa => 'رسانه',
+    AppLanguage.en => 'Videos',
+    AppLanguage.fr => 'Vidéos',
+    AppLanguage.fa => 'ویدئوها',
   };
 
   String get gameDividedIntoThree => switch (language) {
@@ -1345,21 +1345,39 @@ class AppLocalizations {
 
   // Media Screen
   String get mediaTitle => switch (language) {
-    AppLanguage.en => 'Media',
-    AppLanguage.fr => 'Médias',
-    AppLanguage.fa => 'رسانه',
+    AppLanguage.en => 'Videos',
+    AppLanguage.fr => 'Vidéos',
+    AppLanguage.fa => 'ویدئوها',
+  };
+
+  String get mediaDescription => switch (language) {
+    AppLanguage.en =>
+      'Watch videos to earn points (liking does not affect score).\nWe eagerly await your feelings and impressions of the videos.',
+    AppLanguage.fr =>
+      'Regardez des vidéos pour gagner des points (les likes n\'affectent pas le score).\nNous attendons avec impatience vos sentiments et impressions sur les vidéos.',
+    AppLanguage.fa =>
+      'در این قسمت با مشاهده فیلم‌ها امتیاز می‌گیری (لایک کردن تاثیری در امتیاز نداره).\n\nمشتاقانه منتظر ابراز احساسات و برداشت‌های شما از ویدئوها هستیم',
+  };
+
+  String get messagesDescription => switch (language) {
+    AppLanguage.en =>
+      'This is where public and private HUCI team announcements are posted.\n\nMessages include updates, news, and even competitions.\n\nDon’t miss reading new messages!',
+    AppLanguage.fr =>
+      'C’est ici que sont publiées les annonces publiques et privées de l’équipe HUCI.\n\nLes messages incluent des actualités et même des compétitions.\n\nNe manquez pas de lire les nouveaux messages !',
+    AppLanguage.fa =>
+      'اینجا محل اطلاع‌رسانی پیام‌های عمومی و یا اختصاصی تیم هوچی هست.\n\nپیام‌ها شامل اطلاعات جدید و حتی مسابقاته.\n\nخواندن پیام‌های جدید رو از دست نده!',
   };
 
   String get failedToLoadMedia => switch (language) {
-    AppLanguage.en => 'Failed to load media',
-    AppLanguage.fr => 'Échec du chargement des médias',
-    AppLanguage.fa => 'خطا در دریافت رسانه‌ها',
+    AppLanguage.en => 'Failed to load videos',
+    AppLanguage.fr => 'Échec du chargement des vidéos',
+    AppLanguage.fa => 'خطا در دریافت ویدئوها',
   };
 
   String get mediaEmpty => switch (language) {
-    AppLanguage.en => 'No media available yet',
-    AppLanguage.fr => 'Aucun média disponible pour le moment',
-    AppLanguage.fa => 'هنوز رسانه‌ای موجود نیست',
+    AppLanguage.en => 'No videos available yet',
+    AppLanguage.fr => 'Aucune vidéo disponible pour le moment',
+    AppLanguage.fa => 'هنوز ویدئویی موجود نیست',
   };
 
   String get watchToLike => switch (language) {
@@ -1524,9 +1542,9 @@ class AppLocalizations {
   };
 
   String get navInfo => switch (language) {
-    AppLanguage.en => 'Info',
+    AppLanguage.en => 'Help',
     AppLanguage.fr => 'Info',
-    AppLanguage.fa => 'اطلاعات',
+    AppLanguage.fa => 'راهنما',
   };
 
   // ─── SETTINGS TRANSLATIONS ───
@@ -1676,22 +1694,27 @@ const _frenchGuide =
     'ZODIAC est un rappel que la narration, le symbolisme et la vérité émotionnelle nous appartiennent encore. 🌌\n\n'
     'ℹ️ Pour plus de détails, consultez la section Info.';
 
-const _persianGuide =
-    'اینجا فقط بازی نیست:\n\n'
-    'شما امتیاز کسب می‌کنید (که به توکن و در نهایت به پول واقعی تبدیل می‌شود)،\n'
-    'و با پیوستن به بخش اصلی بازی، به خلق آثار فرهنگی و هنری منحصر به فرد کمک می‌کنید.\n\n'
-    '✨ این فقط یک بازی نیست، یک حرکت انسان‌محور است.\n\n'
-    '🔹 چهار راه برای جمع‌آوری امتیاز:\n'
-    '۱. دعوت دوستان\n'
-    '۲. شانس (بازی‌های کوچک)\n'
-    '۳. رأی دادن و به اشتراک گذاشتن نظرات (رسانه)\n'
-    '۴. بازی اصلی (بازی کن)\n\n'
-    ' در بخش اصلی (بازی کن)، جایی که بیشترین امتیاز را کسب می‌کنید، شما و تیمتان در خلق یک داستان یا بحث درباره یک موضوع شرکت می‌کنید.\n'
-    'هر داستان با یک جمله شروع می‌شود — سپس، مانند یک مسابقه امدادی، هفت عضو هر تیم یکی پس از دیگری ادامه می‌دهند…\n'
-    'و نتیجه؟ داستانی غافلگیرکننده، خنده‌دار، خیال‌پردازانه یا حتی فلسفی — که هیچ‌کس نمی‌تواند پایان آن را پیش‌بینی کند! 🎬✨\n\n'
-    'نماد این بازی زودیاک است\n\n'
-    'در HUCI، زودیاک نمایانگر قدرت تخیل انسان است.\n'
-    'هوش مصنوعی می‌تواند ستارگان را اسکن کند —\n'
-    'اما فقط انسان‌ها می‌توانند معنا از آنها بسازند.\n'
-    'زودیاک یادآوری است که داستان‌سرایی، نمادگرایی و حقیقت احساسی هنوز متعلق به ماست. 🌌\n\n'
-    'ℹ️ برای جزئیات بیشتر، بخش اطلاعات را بررسی کنید.';
+const _persianGuide = '''به HUCI خوش اومدی!
+
+اینجا فقط بازی نمی‌کنی؛
+هم امتیاز می‌گیری (که تبدیل به توکن و در نهایت پول میشه)،
+و هم با مشارکت در بخش اصلی بازی، توی خلق آثار فرهنگی و هنری ناب نقش داری.
+
+✨ این فقط یک بازی نیست، یک جنبش انسان‌محوره.
+
+🔹 سه راه برای جمع‌آوری امتیاز داری:
+۱. دعوت از دوستان
+۲. بازی‌های شانسی (بازی‌های کوچک)
+۳. بخش اصلی بازی (بازی)
+
+📌 در بخش اصلی (Play)، جایی که بیشترین امتیاز رو می‌گیری، تو به همراه گروهت در ساخت یک داستان یا موضوع مشارکت می‌کنی.
+هر داستان با یک جمله آغاز میشه، بعد اعضای گروه مثل دومیدانی امدادی، ادامه جمله‌ها رو می‌نویسید…
+و نتیجه؟ یک داستان شگفت‌انگیز، خنده‌دار، تخیلی یا حتی فلسفی که هیچ‌کس پایانش رو نمی‌تونه حدس بزنه!
+
+نماد این بازی: زودیاک (صورت فلکی)
+در بازی HUCI، زودیاک نماد قدرت تخیل انسان است.
+هوش مصنوعی می‌تواند ستارگان را اسکن کند،
+اما تنها انسان است که از میان آن‌ها معنا می‌آفریند.
+زودیاک یادآور این حقیقت است که داستان‌گویی، نمادپردازی و احساسات واقعی، هنوز به ما تعلق دارند. 🌌
+
+ℹ️ برای راهنما بیشتر، به بخش اطلاعات سر بزن''';
