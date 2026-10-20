@@ -100,9 +100,7 @@ class _SignupFormState extends State<SignupForm> {
       } else if (errorMessage.contains('این نام کاربری قبلاً انتخاب شده است')) {
         userFriendlyMessage = localizations.usernameTaken;
       } else {
-        // Fallback for unknown errors - you might want to localize this generic error too
-        // Or keep the original API error if it's already localized server-side
-        userFriendlyMessage = errorMessage;
+        userFriendlyMessage = localizations.genericAuthError;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(

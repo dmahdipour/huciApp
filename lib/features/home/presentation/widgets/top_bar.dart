@@ -154,21 +154,10 @@ class TopBar extends StatelessWidget {
   }
 
   Widget _buildAvatar(UserProvider userProvider) {
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
     final displayName = userProvider.displayName;
 
-    String avatarUrl = '';
-    if (currentAvatar != null &&
-        currentAvatar != '-' &&
-        currentAvatar.isNotEmpty) {
-      if (currentAvatar.startsWith('http')) {
-        avatarUrl = currentAvatar;
-      } else {
-        avatarUrl = 'https://testapi.chanceflip.com/$currentAvatar';
-      }
-    }
-
-    if (avatarUrl.isNotEmpty) {
+    if (avatarUrl != null) {
       return Image.network(
         avatarUrl,
         fit: BoxFit.cover,

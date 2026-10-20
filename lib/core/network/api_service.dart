@@ -524,15 +524,16 @@ class ApiService {
   String getMediaThumbnailUrl(String? path) {
     if (path == null || path.isEmpty || path == '-') return '';
     if (path.startsWith('http')) return path;
-    return '$_baseUrl/storage/$path';
+
+    if (!path.startsWith('storage/')) {
+      return '$_baseUrl/storage/media_thumbnails/$path';
+    }
+
+    return '$_baseUrl/$path';
   }
 
   Future<ApiResponse<dynamic>> getAppVersion() async {
     final response = await post('/setting', {'name': 'AppVersion'});
-
-    // 💡 Extract the version from the nested structure:
-    // Full response: {"data": {"name": "AppVersion", "value": "1.0.1", ...}}
-    // We need: response.data['data']['value']
     String? version;
     if (response.success && response.data is Map<String, dynamic>) {
       final fullResponse = response.data as Map<String, dynamic>;
@@ -556,7 +557,7 @@ class ApiService {
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,
-      data: response.data?['data'],
+      data: response.data,
       message: response.message,
     );
   }

@@ -292,6 +292,12 @@ class AppLocalizations {
       'رمز عبور اشتباه است!\n\nلطفاً دوباره تلاش کنید یا از "فراموشی رمز" استفاده کنید.',
   };
 
+  String get genericAuthError => switch (language) {
+    AppLanguage.en => 'Something went wrong. Please try again.',
+    AppLanguage.fr => 'Une erreur est survenue. Veuillez réessayer.',
+    AppLanguage.fa => 'مشکلی پیش آمده است. لطفاً دوباره تلاش کنید.',
+  };
+
   String get emailRegistered => switch (language) {
     AppLanguage.en =>
       'This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.',

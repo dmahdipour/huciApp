@@ -25,6 +25,12 @@ class UserProvider extends ChangeNotifier {
   int get referralCode => _currentUser?.referralCode ?? 0;
   String get email => _currentUser?.email ?? '';
   int get userId => _currentUser?.id ?? 0;
+  String? get avatarUrl {
+    final avatar = _currentUser?.avatar?.trim();
+    if (avatar == null || avatar.isEmpty || avatar == '-') return null;
+
+    return ApiService.instance.getMediaThumbnailUrl(avatar);
+  }
 
   Future<void> loadUserFromPrefs() async {
     if (_isInitialized) return;

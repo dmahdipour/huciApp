@@ -106,19 +106,8 @@ class ProfileBottomSheet extends StatelessWidget {
   }
 
   Widget _buildAvatar(BuildContext context, UserProvider userProvider) {
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
     final displayName = userProvider.displayName;
-
-    String avatarUrl = '';
-    if (currentAvatar != null &&
-        currentAvatar != '-' &&
-        currentAvatar.isNotEmpty) {
-      if (currentAvatar.startsWith('http')) {
-        avatarUrl = currentAvatar;
-      } else {
-        avatarUrl = 'https://testapi.chanceflip.com/$currentAvatar';
-      }
-    }
 
     return GestureDetector(
       onTap: () {
@@ -139,7 +128,7 @@ class ProfileBottomSheet extends StatelessWidget {
           border: Border.all(color: Colors.white.withOpacity(0.2), width: 2),
         ),
         child:
-            avatarUrl.isNotEmpty
+            avatarUrl != null
                 ? ClipOval(
                   child: Image.network(
                     avatarUrl,

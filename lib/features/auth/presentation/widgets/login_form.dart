@@ -81,7 +81,7 @@ class _LoginFormState extends State<LoginForm> {
       } else {
         setState(() {
           _isLoading = false;
-          _formError = '  Invalid login response from server';
+          _formError = loc.genericAuthError;
         });
       }
     } else {
@@ -106,13 +106,7 @@ class _LoginFormState extends State<LoginForm> {
           errorMessage.contains('incorrect')) {
         setState(() => _formError = loc.incorrectPassword);
       } else {
-        setState(
-          () =>
-              _formError =
-                  errorMessage.isNotEmpty
-                      ? '  $errorMessage'
-                      : loc.userNotFound,
-        );
+        setState(() => _formError = loc.genericAuthError);
       }
     }
   }
@@ -195,12 +189,17 @@ class _LoginFormState extends State<LoginForm> {
     final msg = response.message;
     final notFound =
         !response.success &&
-        (msg.contains('یافت نشد') ||
-            msg.toLowerCase().contains('not found'));
+        (msg.contains('یافت نشد') || msg.toLowerCase().contains('not found'));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(response.success ? loc.verificationSent : msg),
+        content: Text(
+          response.success
+              ? loc.verificationSent
+              : notFound
+              ? loc.userNotFound
+              : loc.genericAuthError,
+        ),
         backgroundColor: response.success ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),

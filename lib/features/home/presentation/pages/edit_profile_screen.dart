@@ -67,12 +67,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final localizations = AppLocalizations(currentLanguage);
 
     final userProvider = context.read<UserProvider>();
-    final currentAvatar = userProvider.currentUser?.avatar;
     final hasCurrentImage =
-        _avatarFile != null ||
-        (currentAvatar != null &&
-            currentAvatar != '-' &&
-            currentAvatar.isNotEmpty);
+        _avatarFile != null || userProvider.avatarUrl != null;
 
     if (!mounted) return;
 
@@ -138,16 +134,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   /// full-screen, pinch-to-zoom viewer.
   void _viewAvatar() {
     final userProvider = context.read<UserProvider>();
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
 
-    final ImageProvider imageProvider =
-        _avatarFile != null
-            ? FileImage(_avatarFile!)
-            : NetworkImage(
-              currentAvatar!.startsWith('http')
-                  ? currentAvatar
-                  : 'https://testapi.chanceflip.com/$currentAvatar',
-            );
+    final ImageProvider imageProvider;
+    if (_avatarFile != null) {
+      imageProvider = FileImage(_avatarFile!);
+    } else if (avatarUrl != null) {
+      imageProvider = NetworkImage(avatarUrl);
+    } else {
+      return;
+    }
 
     Navigator.push(
       context,
@@ -225,7 +221,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final localizations = AppLocalizations(currentLanguage);
     final userProvider = context.watch<UserProvider>();
     final displayName = userProvider.displayName;
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -286,15 +282,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   fit: BoxFit.cover,
                                 ),
                               )
-                              : currentAvatar != null &&
-                                  currentAvatar != '-' &&
-                                  currentAvatar.isNotEmpty
+                              : avatarUrl != null
                               ? ClipOval(
                                 child: Image.network(
-                                  currentAvatar.startsWith('http')
-                                      ? currentAvatar
-                                      : 'https://testapi.chanceflip.com/$currentAvatar',
-
+                                  avatarUrl,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) {
                                     return Center(

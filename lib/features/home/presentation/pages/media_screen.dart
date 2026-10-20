@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter/services.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -129,36 +131,149 @@ class _MediaScreenState extends State<MediaScreen> {
     } catch (_) {}
 
     if (!_watchedAt.containsKey(media.id)) {
-      // 💡 Call watchMedia API to get score
+      // Call the API to record the watch and retrieve any earned score.
       final response = await ApiService.instance.watchMedia(mediaId: media.id);
 
+      final watchedAt = DateTime.now().millisecondsSinceEpoch;
+
+      setState(() {
+        _watchedAt[media.id] = watchedAt;
+      });
+
+      await _persistWatched();
+      _startTickerIfNeeded();
+
+      // Process the score and show its animation only when the API succeeds.
       if (response.success && mounted) {
         final scoreData = response.data;
-        final newScore = scoreData is Map ? scoreData['score'] as int? : null;
+        int? addedScore;
 
-        if (newScore != null) {
+        if (scoreData is Map) {
+          final raw = scoreData['addedScore'];
+          if (raw is int) {
+            addedScore = raw;
+          } else if (raw is String) {
+            addedScore = int.tryParse(raw);
+          }
+        }
+
+        if (addedScore != null && addedScore > 0) {
+          // Update UserProvider so the TopBar reflects the new score immediately.
           final userProvider = Provider.of<UserProvider>(
             context,
             listen: false,
           );
-          await userProvider.updateScore(newScore);
+          final currentScore = userProvider.score;
+          await userProvider.updateScore(currentScore + addedScore);
 
-          final loc = AppLocalizations(
-            Provider.of<LanguageProvider>(
-              context,
-              listen: false,
-            ).currentLanguage,
-          );
-          _toast('${loc.pointsEarned}: +$newScore');
+          if (mounted) {
+            _showScoreGained(addedScore);
+          }
         }
       }
-
-      setState(() {
-        _watchedAt[media.id] = DateTime.now().millisecondsSinceEpoch;
-      });
-      await _persistWatched();
-      _startTickerIfNeeded();
     }
+  }
+
+  void _showScoreGained(int score) {
+    final loc = AppLocalizations(
+      Provider.of<LanguageProvider>(context, listen: false).currentLanguage,
+    );
+
+    // 💎 Premium Haptic Feedback (makes the phone give a satisfying "thump")
+    HapticFeedback.heavyImpact();
+
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      barrierColor: Colors.black54, // Slightly darker to make the gold pop
+      builder:
+          (context) => Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            child: Center(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  const _ParticleBurst(),
+
+                  // The Score Card
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 600),
+                    curve: Curves.elasticOut, // Bouncy game-like entrance
+                    builder: (context, value, child) {
+                      return Transform.scale(scale: value, child: child);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 24,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF1E1E2D),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: const Color(0xFFFFD700),
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(
+                              0xFFFFD700,
+                            ).withValues(alpha: 0.4),
+                            blurRadius: 24,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            color: Color(0xFFFFD700),
+                            size: 56,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            '+$score',
+                            style: const TextStyle(
+                              fontSize: 42,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFFFFD700),
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black,
+                                  blurRadius: 10,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            loc.pointsEarned,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white70,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+    );
+
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted && Navigator.of(context).canPop()) {
+        Navigator.of(context).pop();
+      }
+    });
   }
 
   Future<void> _persistWatched() async {
@@ -663,4 +778,94 @@ class _AmbientGlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _ParticleBurst extends StatefulWidget {
+  const _ParticleBurst();
+
+  @override
+  State<_ParticleBurst> createState() => _ParticleBurstState();
+}
+
+class _ParticleBurstState extends State<_ParticleBurst>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+  final int _particleCount = 30;
+  final List<double> _angles = [];
+  final List<double> _distances = [];
+  final List<double> _sizes = [];
+  final List<double> _rotations = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutExpo,
+    );
+
+    final random = math.Random();
+    for (int i = 0; i < _particleCount; i++) {
+      _angles.add(random.nextDouble() * 2 * math.pi);
+      _distances.add(80 + random.nextDouble() * 140);
+      _sizes.add(16 + random.nextDouble() * 20);
+      _rotations.add(random.nextDouble() * 2 * math.pi);
+    }
+
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return IgnorePointer(
+          ignoring: true, // Allows tapping outside to dismiss the dialog
+          child: Stack(
+            alignment: Alignment.center,
+            children: List.generate(_particleCount, (index) {
+              final angle = _angles[index];
+              final distance = _distances[index] * _animation.value;
+              final size = _sizes[index] * (1 - _animation.value * 0.5);
+              final opacity = (1.0 - _animation.value).clamp(0.0, 1.0);
+              final rotation = _rotations[index] + (_animation.value * 2);
+
+              return Transform.translate(
+                offset: Offset(
+                  math.cos(angle) * distance,
+                  math.sin(angle) * distance,
+                ),
+                child: Transform.rotate(
+                  angle: rotation,
+                  child: Opacity(
+                    opacity: opacity,
+                    child: Icon(
+                      Icons.star_rounded,
+                      color: const Color(0xFFFFD700),
+                      size: size,
+                      shadows: const [
+                        Shadow(color: Color(0xFFFFD700), blurRadius: 12),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
+      },
+    );
+  }
 }
