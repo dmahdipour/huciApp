@@ -6,6 +6,7 @@ import '../../../../core/models/story_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 import 'report_bottom_sheet.dart';
 
 class StoryDetailScreen extends StatefulWidget {
@@ -25,6 +26,10 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
   bool _showedNoAccessToast = false;
 
   static final Set<int> _writtenStoryIds = {};
+
+  // Sentence length limits (trimmed characters)
+  static const int _minChars = 25;
+  static const int _maxChars = 150;
 
   bool get _isRtl => widget.story.language == StoryLanguage.fa;
 
@@ -57,8 +62,6 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       final map = response.data as Map<String, dynamic>;
       final list = (map['data'] as List?) ?? [];
       final serverWriteAccess = (map['write_access'] as bool?) ?? false;
-      _writeAccess =
-          serverWriteAccess && _writtenStoryIds.contains(widget.story.id);
 
       setState(() {
         _sentences =
@@ -155,19 +158,26 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
 
           if (!_isLoading && _errorMessage == null && _writeAccess)
             Positioned(
-              left: 20,
-              right: 20,
-              bottom: 20,
-              child: ElevatedButton.icon(
-                onPressed: () => _openWriteSheet(localizations),
-                icon: const Icon(Icons.edit_rounded, size: 18),
-                label: Text(localizations.writeSentence),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF00CED1),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              left: 16,
+              right: 16,
+              // Sit above the system gesture bar
+              bottom: 16 + MediaQuery.of(context).padding.bottom,
+              child: SizedBox(
+                height: 50,
+                child: FilledButton.icon(
+                  onPressed: () => _openWriteSheet(localizations),
+                  icon: const Icon(Icons.edit_outlined, size: 18),
+                  label: Text(localizations.writeSentence),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: _accent[0],
+                    foregroundColor: const Color(0xFF020617),
+                    textStyle: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -181,51 +191,51 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
     final localizations = AppLocalizations(currentLanguage);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 12),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(colors: _accent),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.menu_book_rounded,
-              color: Colors.white,
-              size: 18,
-            ),
+          GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            onTap: () => Navigator.pop(context),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
-              crossAxisAlignment:
-                  _isRtl ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   widget.story.name,
-                  textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                if (!_isLoading && _sentenceCount > 0)
-                  Text(
-                    localizations.sentencesCount(_sentenceCount),
-                    style: const TextStyle(
-                      color: Color(0xFF64748B),
-                      fontSize: 12,
-                    ),
+                if (!_isLoading && _sentenceCount > 0) ...[
+                  const SizedBox(height: 2),
+                  Row(
+                    children: [
+                      Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(
+                          color: _accent[0],
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        localizations.sentencesCount(_sentenceCount),
+                        style: const TextStyle(
+                          color: Color(0x99FFFFFF),
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
                   ),
+                ],
               ],
             ),
           ),
@@ -252,6 +262,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!focus.hasFocus) focus.requestFocus();
             });
+            final length = controller.text.trim().length;
+            final isLengthValid = length >= _minChars && length <= _maxChars;
+            final accent = _accent[0];
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -281,32 +294,13 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF00CED1).withOpacity(0.15),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: const Icon(
-                            Icons.edit_rounded,
-                            color: Color(0xFF00CED1),
-                            size: 20,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            localizations.writeNewSentence,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
+                    Text(
+                      localizations.writeNewSentence,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Directionality(
@@ -314,7 +308,31 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       child: TextField(
                         controller: controller,
                         focusNode: focus,
-                        maxLength: 115,
+                        maxLength: _maxChars,
+                        // Under the minimum: shows "12 / 25" in amber.
+                        // In range: shows "40 / 150" in the accent colour.
+                        buildCounter: (
+                          context, {
+                          required currentLength,
+                          required isFocused,
+                          maxLength,
+                        }) {
+                          final underMin = length < _minChars;
+                          return Directionality(
+                            textDirection: TextDirection.ltr,
+                            child: Text(
+                              underMin
+                                  ? '$length / $_minChars'
+                                  : '$length / $_maxChars',
+                              style: TextStyle(
+                                color:
+                                    underMin ? const Color(0xFFF59E0B) : accent,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        },
                         style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
@@ -353,9 +371,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFF00CED1),
-                            ),
+                            borderSide: BorderSide(color: accent),
                           ),
                           contentPadding: const EdgeInsets.all(14),
                         ),
@@ -389,7 +405,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       height: 48,
                       child: ElevatedButton(
                         onPressed:
-                            controller.text.trim().isNotEmpty && !isSubmitting
+                            isLengthValid && !isSubmitting
                                 ? () async {
                                   setSheetState(() {
                                     isSubmitting = true;
@@ -441,11 +457,13 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                                               size: 20,
                                             ),
                                             const SizedBox(width: 8),
-                                            Text(
-                                              addedScore != null
-                                                  ? '${localizations.sentenceSubmitted} (+$addedScore ${localizations.points})'
-                                                  : localizations
-                                                      .sentenceSubmitted,
+                                            Expanded(
+                                              child: Text(
+                                                addedScore != null
+                                                    ? '${localizations.sentenceSubmitted} (+$addedScore ${localizations.points})'
+                                                    : localizations
+                                                        .sentenceSubmitted,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -473,8 +491,11 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                                 }
                                 : null,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF00CED1),
-                          disabledBackgroundColor: const Color(0xFF334155),
+                          elevation: 0,
+                          backgroundColor: accent,
+                          foregroundColor: const Color(0xFF020617),
+                          disabledBackgroundColor: const Color(0xFF1E293B),
+                          disabledForegroundColor: const Color(0x66FFFFFF),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
@@ -486,16 +507,14 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                                   height: 18,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      Colors.white,
-                                    ),
+                                    color: Color(0xFF020617),
                                   ),
                                 )
                                 : Text(
                                   localizations.submitSentence,
                                   style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                 ),
                       ),
@@ -512,7 +531,13 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
 
   Widget _buildSentencesList(AppLocalizations localizations) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+      // Leaves room for the floating write button
+      padding: EdgeInsets.fromLTRB(
+        16,
+        8,
+        16,
+        _writeAccess ? 96 + MediaQuery.of(context).padding.bottom : 24,
+      ),
       children: [
         for (int i = 0; i < _sentences.length; i++)
           _Entrance(
@@ -538,45 +563,40 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       accent: _accent,
     );
 
+    final radius = BorderRadius.circular(14);
+    final hasName =
+        sentence.memberName.isNotEmpty && sentence.memberName != '-';
+
     final bubble = Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(14),
-      // 💡 CONSTRAINT: bubbles never stretch full-width → real chat feel
-      constraints: BoxConstraints(
-        maxWidth: MediaQuery.of(context).size.width * 0.68,
-      ),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color:
-            isOriginal
-                ? const Color(0xFF0f172a).withOpacity(0.85)
-                : _accent[0].withOpacity(0.10),
-        borderRadius: BorderRadius.circular(14),
+            isOriginal ? const Color(0xFF0F172A) : _accent[0].withOpacity(0.10),
+        borderRadius: radius,
         border: Border.all(
           color:
               isOriginal
-                  ? const Color(0xFF334155).withOpacity(0.5)
-                  : _accent[0].withOpacity(0.35),
+                  ? const Color(0x1AFFFFFF)
+                  : _accent[0].withOpacity(0.3),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (sentence.memberName.isNotEmpty && sentence.memberName != '-')
+          if (hasName)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 sentence.memberName,
-                textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
                 style: TextStyle(
                   color: _accent[0],
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ),
           Text(
             sentence.sentence,
-            textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
             style: const TextStyle(
               color: Color(0xFFE2E8F0),
               fontSize: 15,
@@ -587,33 +607,42 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       ),
     );
 
+    // Per-sentence report flag — each sentence can be by a different writer.
     final flag = Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 6),
       child: ReportFlagButton(
         onTap: () => ReportBottomSheet.show(context, sentenceId: sentence.id),
       ),
     );
 
-    // 💡 The Row has textDirection set (rtl for Farsi), so "start side"
-    // automatically mirrors — no extra RTL code needed!
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    // Story owner on the start side, other writers on the end side.
+    // The Directionality follows the story language, so it mirrors in Persian.
+    return Directionality(
       textDirection: _isRtl ? TextDirection.rtl : TextDirection.ltr,
-      children: [
-        if (isOriginal) ...[
-          avatar,
-          const SizedBox(width: 10),
-          bubble,
-          const Spacer(),
-          flag,
-        ] else ...[
-          flag,
-          const Spacer(),
-          bubble,
-          const SizedBox(width: 10),
-          avatar,
-        ],
-      ],
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment:
+              isOriginal ? MainAxisAlignment.start : MainAxisAlignment.end,
+          children: [
+            if (isOriginal) ...[avatar, const SizedBox(width: 10)],
+            // Flag sits right beside the bubble, on its outer side
+            if (!isOriginal) ...[flag, const SizedBox(width: 4)],
+            Flexible(
+              child: ConstrainedBox(
+                // Bubbles never stretch full-width → chat feel
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.of(context).size.width * 0.68,
+                ),
+                child: bubble,
+              ),
+            ),
+            if (isOriginal) ...[const SizedBox(width: 4), flag],
+            if (!isOriginal) ...[const SizedBox(width: 10), avatar],
+          ],
+        ),
+      ),
     );
   }
 
@@ -622,36 +651,19 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Expanded(
-            child: Container(
-              height: 1,
-              color: const Color(0xFF334155).withOpacity(0.5),
-            ),
-          ),
+          const Expanded(child: Divider(color: Color(0x1AFFFFFF), height: 1)),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.stars_rounded, color: _accent[0], size: 14),
-                const SizedBox(width: 6),
-                Text(
-                  localizations.endOfStory,
-                  style: const TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 12,
-                    letterSpacing: 1.2,
-                  ),
-                ),
-              ],
+            child: Text(
+              localizations.endOfStory,
+              style: const TextStyle(
+                color: Color(0x80FFFFFF),
+                fontSize: 12,
+                letterSpacing: 0.8,
+              ),
             ),
           ),
-          Expanded(
-            child: Container(
-              height: 1,
-              color: const Color(0xFF334155).withOpacity(0.5),
-            ),
-          ),
+          const Expanded(child: Divider(color: Color(0x1AFFFFFF), height: 1)),
         ],
       ),
     );
@@ -662,28 +674,21 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF0f172a),
-              border: Border.all(color: const Color(0xFF334155)),
-            ),
-            child: const Icon(
-              Icons.cloud_off_outlined,
-              color: Color(0xFF64748B),
-              size: 40,
-            ),
+          const Icon(
+            Icons.cloud_off_outlined,
+            color: Color(0x99FFFFFF),
+            size: 44,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             localizations.failedToLoadSentences,
-            style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0x99FFFFFF), fontSize: 14),
           ),
           const SizedBox(height: 20),
-          ElevatedButton(
+          FilledButton(
             onPressed: _loadSentences,
-            style: ElevatedButton.styleFrom(
+            style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF3B82F6),
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -692,10 +697,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
             ),
             child: Text(
               localizations.storiesRetry,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
         ],

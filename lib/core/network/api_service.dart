@@ -18,6 +18,27 @@ class ApiService {
   void setAuthToken(String token) => _authToken = token;
   void clearAuthToken() => _authToken = null;
 
+  String? _normalizeAvatarPath(String? avatarPath) {
+    var path = avatarPath?.trim();
+    if (path == null || path.isEmpty) return null;
+
+    if (path.length >= 2 &&
+        ((path.startsWith('`') && path.endsWith('`')) ||
+            (path.startsWith('"') && path.endsWith('"')) ||
+            (path.startsWith("'") && path.endsWith("'")))) {
+      path = path.substring(1, path.length - 1).trim();
+    }
+    if (path.isEmpty || path == '-') return null;
+
+    final uri = Uri.tryParse(path);
+    final segments =
+        uri != null && uri.hasAuthority ? uri.pathSegments : path.split('/');
+    if (segments.isNotEmpty && segments.last == '-') {
+      return null;
+    }
+    return path;
+  }
+
   Future<void> _ensureAuthToken() async {
     if (_authToken == null || _authToken!.isEmpty) {
       final prefs = await SharedPreferences.getInstance();
@@ -44,7 +65,6 @@ class ApiService {
     await _ensureAuthToken();
     final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
 
-    debugPrint('🔐 AUTH TOKEN: ${_authToken ?? "NULL"}');
     debugPrint(' HEADERS: $_headers');
     debugPrint('🚀 API $method: $uri');
     if (body != null) {
@@ -392,10 +412,10 @@ class ApiService {
   // ────────────────────────────────────────────────────────────
 
   String getFullAvatarUrl(String? avatarPath) {
-    if (avatarPath == null || avatarPath.isEmpty || avatarPath == '-')
-      return '';
-    if (avatarPath.startsWith('http')) return avatarPath;
-    return '$_baseUrl/$avatarPath';
+    final path = _normalizeAvatarPath(avatarPath);
+    if (path == null) return '';
+    if (path.startsWith('http')) return path;
+    return '$_baseUrl/$path';
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -522,7 +542,8 @@ class ApiService {
   }
 
   String getMediaThumbnailUrl(String? path) {
-    if (path == null || path.isEmpty || path == '-') return '';
+    path = _normalizeAvatarPath(path);
+    if (path == null) return '';
     if (path.startsWith('http')) return path;
 
     if (!path.startsWith('storage/')) {

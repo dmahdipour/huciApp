@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/message_model.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 
 class MessageDetailScreen extends StatelessWidget {
   final MessageModel message;
@@ -24,7 +25,10 @@ class MessageDetailScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+        leading: GlassIconButton(
+          icon: Icons.arrow_back_ios_new,
+          onTap: () => Navigator.of(context).maybePop(),
+        ),
         title: Text(
           localizations.messages,
           style: const TextStyle(

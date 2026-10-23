@@ -6,6 +6,7 @@ import '../../../../core/models/message_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 import '../widgets/message_card.dart';
 import '../pages/message_detail_screen.dart';
 
@@ -207,17 +208,17 @@ class _MessagesScreenState extends State<MessagesScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+          GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            onTap: () => Navigator.pop(context),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               localizations.messages,
               style: const TextStyle(
                 color: Colors.white,
-                fontSize: 22,
+                fontSize: 20,
                 fontWeight: FontWeight.w800,
               ),
             ),

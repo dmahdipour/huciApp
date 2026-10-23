@@ -29,7 +29,8 @@ class UserProvider extends ChangeNotifier {
     final avatar = _currentUser?.avatar?.trim();
     if (avatar == null || avatar.isEmpty || avatar == '-') return null;
 
-    return ApiService.instance.getMediaThumbnailUrl(avatar);
+    final url = ApiService.instance.getMediaThumbnailUrl(avatar);
+    return url.isEmpty ? null : url;
   }
 
   Future<void> loadUserFromPrefs() async {
@@ -44,8 +45,6 @@ class UserProvider extends ChangeNotifier {
       final authToken = prefs.getString('auth_token');
 
       debugPrint('🔍 Loading from prefs...');
-      debugPrint('🎫 Auth token from prefs: $authToken');
-
       if (authToken != null) {
         ApiService.instance.setAuthToken(authToken);
         debugPrint('✅ Token restored to ApiService');

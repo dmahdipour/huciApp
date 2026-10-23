@@ -853,7 +853,7 @@ class AppLocalizations {
 
   // ─── INFO SCREEN TRANSLATIONS ───
   String get informationHub => switch (language) {
-    AppLanguage.en => 'Information Hub',
+    AppLanguage.en => 'Help Center',
     AppLanguage.fr => 'Centre d\'information',
     AppLanguage.fa => ' راهنما ',
   };
@@ -1553,6 +1553,53 @@ class AppLocalizations {
     AppLanguage.fr => 'Appliquer',
     AppLanguage.fa => 'اعمال',
   };
+
+  String get chanceFlipDescriptionTitle => switch (language) {
+    AppLanguage.en => 'Description',
+    AppLanguage.fr => 'Description',
+    AppLanguage.fa => 'توضیحات',
+  };
+
+  String get chanceFlipDescription => switch (language) {
+    AppLanguage.en =>
+      'For now, there is a luck-based game called Chance Flip: a simple math question, but very little time to answer.\n'
+          'You have no choice but to answer by luck — now let\'s see who is luckier!\n'
+          'The correct answer is right in front of your eyes, but you don\'t have enough time...\n'
+          'The game has 5 levels:\n'
+          'Level 1: one question and one point\n'
+          'Level 2: two questions and two points\n'
+          'Level 3: three questions and three points\n'
+          'Level 4: four questions and four points\n'
+          'Level 5: seven questions and seven points\n'
+          'The philosophy of this game is to remind us of this truth: every one of us humans, simply by being born, is lucky.',
+    AppLanguage.fr =>
+      'Pour l\'instant, il existe un jeu de chance appelé Chance Flip : une question de maths simple, mais très peu de temps pour répondre.\n'
+          'Tu n\'as d\'autre choix que de répondre au hasard — voyons qui est le plus chanceux !\n'
+          'La bonne réponse est sous tes yeux, mais tu n\'as pas assez de temps...\n'
+          'Le jeu comporte 5 niveaux :\n'
+          'Niveau 1 : une question et un point\n'
+          'Niveau 2 : deux questions et deux points\n'
+          'Niveau 3 : trois questions et trois points\n'
+          'Niveau 4 : quatre questions et quatre points\n'
+          'Niveau 5 : sept questions et sept points\n'
+          'La philosophie de ce jeu est de nous rappeler cette vérité : chacun de nous, humains, simplement par le fait d\'être né, est chanceux.',
+    AppLanguage.fa =>
+      'فعلاً یک بازی شانسی به اسم چنس فیلیپ هست که یه سؤال ریاضی ساده داره ولی فرصت برای پاسخ‌گویی کم هست\n'
+          'و چاره‌ای جز پاسخ‌دهی شانسی نداری حالا ببینیم کی خوش‌شانس‌تره\n'
+          'جواب درست جلو چشماته ولی زمان کافی نداری ...\n'
+          'این بازی ۵ مرحله داره که در مرحله اول، یک سؤال هست و یک امتیاز\n'
+          'مرحله دوم، دو سؤال هست و دو امتیاز\n'
+          'مرحله سوم، سه سؤال هست و سه امتیاز\n'
+          'مرحله چهارم، چهار سؤال هست و چهار امتیاز\n'
+          'مرحله پنجم، هفت سؤال هست و هفت امتیاز\n'
+          'فلسفه این بازی، یادآوری این حقیقت هست که هر یک از ما انسان‌ها صرف اینکه بدنیا آمده‌ایم خوش‌شانس هستیم',
+  };
+
+  String get chanceFlipPoemIntro => switch (language) {
+    AppLanguage.en => 'And now, the HUCI poem:',
+    AppLanguage.fr => 'Et maintenant, le poème de HUCI :',
+    AppLanguage.fa => 'و اما این شعر هوچی:',
+  };
 }
 
 const _englishIncomeStreams = [
@@ -1635,7 +1682,7 @@ const _persianIncomeStreams = [
   IncomeStream(
     title: 'کسب درآمد از شبکه\u200Cهای اجتماعی',
     description:
-        'با انتشار محتوای طنزآمیز، علمی و روایت\u200Cمحور به صورت ویدیوهای کوتاه و مجموعه\u200Cهای اپیزودی، HUCI می\u200Cتواند مخاطب جذب کند و از طریق پلتفرم\u200Cهایی مانند YouTube و TikTok درآمد کسب کند.',
+        'با انتشار محتوای، علمی و روایت\u200Cمحور به صورت ویدیوهای کوتاه و مجموعه\u200Cهای اپیزودی، HUCI می\u200Cتواند مخاطب جذب کند و از طریق پلتفرم\u200Cهایی مانند YouTube و TikTok درآمد کسب کند.',
   ),
   IncomeStream(
     title: 'همکاری\u200Cهای هنری سفارشی',
@@ -1645,7 +1692,7 @@ const _persianIncomeStreams = [
   IncomeStream(
     title: 'فروش آفرینش\u200Cهای فرهنگی درون بازی',
     description:
-        'برخی از داستان\u200Cها، شخصیت\u200Cها و روایت\u200Cهای طنزآمیز تولید شده توسط کاربران پتانسیل تبدیل شدن به محصولات فرهنگی قابل فروش را دارند.',
+        'برخی از داستان\u200Cها، شخصیت\u200Cها و روایت\u200Cهای تولید شده توسط کاربران پتانسیل تبدیل شدن به محصولات فرهنگی قابل فروش را دارند.',
   ),
   IncomeStream(
     title: 'توکن\u200Cهای ارزش واقعی',

@@ -14,6 +14,7 @@ import '../../../../core/models/story_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Palette
@@ -443,8 +444,8 @@ class _Header extends StatelessWidget {
         children: [
           Row(
             children: [
-              _GlassIconButton(
-                icon: Icons.arrow_back_rounded, // mirrors in RTL
+              GlassIconButton(
+                icon: Icons.arrow_back_ios,
                 onTap: () => Navigator.maybePop(context),
               ),
               const Spacer(),
@@ -526,31 +527,6 @@ class _Header extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _GlassIconButton extends StatelessWidget {
-  const _GlassIconButton({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.06),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Icon(icon, color: Colors.white, size: 20),
-        ),
       ),
     );
   }

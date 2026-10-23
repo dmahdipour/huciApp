@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
-import 'info_detail_screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
@@ -22,159 +22,328 @@ class InfoScreen extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF2A1A15), // Dark warm brown
-            Color(0xFF4E2C1D), // Rich copper/bronze
-
-            Color(0xFF1A1210), // Dark charcoal
-          ],
-          stops: [0.0, 0.4, 1.0],
+          colors: [Color(0xFF07101E), Color(0xFF0A1628), Color(0xFF0F1D32)],
+          stops: [0.0, 0.45, 1.0],
         ),
       ),
       child: SafeArea(
         bottom: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 10),
-              Text(
-                localizations.informationHub,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 0.5,
-                ),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 26, 20, 100),
+          children: [
+            Text(
+              localizations.informationHub,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 0.5,
               ),
-              const SizedBox(height: 6),
-              Text(
-                localizations.exploreWorldOfHuci,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.7),
-                  fontSize: 14,
-                ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              localizations.exploreWorldOfHuci,
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 14,
               ),
-              const SizedBox(height: 24),
-
-              ...sections.map(
-                (section) => Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: _buildCreativeCard(context, section),
-                ),
+            ),
+            const SizedBox(height: 24),
+            for (final section in sections) ...[
+              _SectionCard(
+                section: section,
+                onTap: () => _showSectionSheet(context, section, localizations),
               ),
-              const SizedBox(height: 80),
+              const SizedBox(height: 14),
             ],
-          ),
+          ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildCreativeCard(BuildContext context, InfoSection section) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => InfoDetailScreen(section: section),
-          ),
-        );
-      },
-      child: Container(
-        height: 110,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: LinearGradient(
-            colors: [
-              Colors.white.withOpacity(0.08),
-              Colors.white.withOpacity(0.02),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: section.accentColor.withOpacity(0.3),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: section.accentColor.withOpacity(0.15),
-              blurRadius: 15,
-              offset: const Offset(0, 8),
-            ),
-          ],
+// =====================================================================
+// Bottom sheet
+// =====================================================================
+void _showSectionSheet(
+  BuildContext context,
+  InfoSection section,
+  AppLocalizations localizations,
+) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    barrierColor: Colors.black.withOpacity(0.6),
+    builder:
+        (_) => _SectionSheet(section: section, localizations: localizations),
+  );
+}
+
+class _SectionSheet extends StatelessWidget {
+  final InfoSection section;
+  final AppLocalizations localizations;
+
+  const _SectionSheet({required this.section, required this.localizations});
+
+  Future<void> _openVideo(BuildContext context) async {
+    final uri = Uri.parse(section.videoUrl);
+    final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(localizations.openingYouTubeTutorial),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFFEF4444),
         ),
-        child: Stack(
-          children: [
-            // Large subtle background icon
-            Positioned(
-              right: -15,
-              bottom: -15,
-              child: Icon(
-                section.icon,
-                size: 110,
-                color: section.accentColor.withOpacity(0.12),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = section.accentColor;
+    final hasVideo = section.videoUrl.trim().isNotEmpty;
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.62,
+      minChildSize: 0.4,
+      maxChildSize: 0.95,
+      builder:
+          (context, scrollController) => Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F1A2C),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(24),
+              ),
+              border: Border(
+                top: BorderSide(color: accent.withOpacity(0.5), width: 1.5),
               ),
             ),
-            // Left accent line
-            Container(
-              width: 6,
-              decoration: BoxDecoration(
-                color: section.accentColor,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  bottomLeft: Radius.circular(20),
+            child: Column(
+              children: [
+                // Drag handle
+                Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 6),
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.white24,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            // Content
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
+
+                // Scrollable content
+                Expanded(
+                  child: ListView(
+                    controller: scrollController,
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
                     children: [
-                      Icon(section.icon, color: section.accentColor, size: 24),
-                      const SizedBox(width: 10),
+                      // Header
+                      Row(
+                        children: [
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: accent.withOpacity(0.15),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: Icon(section.icon, color: accent, size: 32),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  section.title,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 21,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  section.shortDesc,
+                                  style: TextStyle(
+                                    color: accent,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      Divider(color: Colors.white.withOpacity(0.08), height: 1),
+                      const SizedBox(height: 20),
+
+                      // Full content
                       Text(
-                        section.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                        section.fullContent,
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.86),
+                          fontSize: 15,
+                          height: 1.85,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 8),
-                  Text(
-                    section.shortDesc,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.75),
-                      fontSize: 14,
+                ),
+
+                // Video button (pinned at bottom, only if there's a video)
+                if (hasVideo)
+                  SafeArea(
+                    top: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: FilledButton.icon(
+                          onPressed: () => _openVideo(context),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: accent,
+                            foregroundColor: const Color(0xFF0A1628),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.play_circle_fill_rounded,
+                            size: 22,
+                          ),
+                          label: Text(localizations.viewVideoIn),
+                        ),
+                      ),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
-            // Right arrow
-            Positioned(
-              right: 20,
-              top: 0,
-              bottom: 0,
-              child: const Center(
+          ),
+    );
+  }
+}
+
+// =====================================================================
+// Card
+// =====================================================================
+class _SectionCard extends StatelessWidget {
+  final InfoSection section;
+  final VoidCallback onTap;
+  const _SectionCard({required this.section, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = section.accentColor;
+    final radius = BorderRadius.circular(20);
+
+    return Material(
+      color: const Color(0xFF111C2E),
+      borderRadius: radius,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        splashColor: accent.withOpacity(0.12),
+        highlightColor: accent.withOpacity(0.06),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 112),
+          decoration: BoxDecoration(
+            borderRadius: radius,
+            border: Border.all(color: accent.withOpacity(0.25)),
+          ),
+          child: Stack(
+            children: [
+              // Large faded icon (end-bottom corner, flips in RTL)
+              PositionedDirectional(
+                end: -14,
+                bottom: -18,
                 child: Icon(
-                  Icons.arrow_forward_ios,
-                  size: 16,
-                  color: Colors.white54,
+                  section.icon,
+                  size: 112,
+                  color: accent.withOpacity(0.08),
                 ),
               ),
-            ),
-          ],
+
+              // Accent line on the start edge (flips in RTL)
+              PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(width: 5, color: accent),
+              ),
+
+              // Content
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(24, 20, 16, 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(section.icon, color: accent, size: 30),
+                              const SizedBox(width: 12),
+                              Flexible(
+                                child: Text(
+                                  section.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 19,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            section.shortDesc,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white.withOpacity(0.72),
+                              fontSize: 14,
+                              height: 1.5,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Arrow in an accent-tinted circle (flips in RTL)
+                    Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: accent.withOpacity(0.12),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.chevron_right, color: accent, size: 22),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

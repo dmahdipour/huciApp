@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
@@ -16,8 +17,23 @@ class ChanceflipPlayScreen extends StatefulWidget {
 }
 
 class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
+  // Palette — one accent, flat surfaces
+  static const _accent = Color(0xFF3B82F6);
+  static const _surface = Color(0xFF0F172A);
+  static const _surfaceInner = Color(0xFF1E293B);
+  static const _border = Color(0x1AFFFFFF);
+  static const _muted = Color(0x99FFFFFF);
+  static const _green = Color(0xFF10B981);
+  static const _red = Color(0xFFEF4444);
+
   static const List<int> levelQuestions = [1, 2, 3, 4, 7];
   static const List<int> levelTimes = [5, 8, 12, 15, 16];
+
+  // Dividend range (7–8 digits) — same for both answers
+  static const int _minDividend = 1000000;
+  static const int _maxDividend = 99999999;
+
+  final Random _random = Random.secure();
 
   int _currentLevel = 1;
   int _currentQuestion = 0;
@@ -50,34 +66,33 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
     _startTimer();
   }
 
+  /// Both answers come from the same construction: n = d·q (+ r).
+  /// - Same size distribution → the dividend's magnitude gives nothing away.
+  /// - r is a multiple of 10·gcd(d, 63) → last digit, parity, ÷5, ÷3, ÷9
+  ///   and ÷7 shortcuts can't reveal a "false" question.
+  /// - No loops → can't hang.
   void _generateQuestion() {
-    final random = Random();
-    _divisor = random.nextInt(9000) + 1000;
-    final shouldBeDivisible = random.nextBool();
+    final d = _random.nextInt(9000) + 1000; // 4-digit divisor
+    final qMin = (_minDividend + d - 1) ~/ d;
+    final qMax = (_maxDividend - d) ~/ d; // room for a remainder
+    final q = qMin + _random.nextInt(qMax - qMin + 1);
 
-    if (shouldBeDivisible) {
-      final minQuotient = 100;
-      final maxQuotient = 9999;
-      final quotient =
-          random.nextInt(maxQuotient - minQuotient + 1) + minQuotient;
-      _dividend = _divisor! * quotient;
-      while (_dividend! < 1000000) {
-        _dividend = _divisor! * (quotient * 2);
-      }
-      _isRemainderZero = true;
-      debugPrint(
-        '✅ DIVISIBLE: $_dividend ÷ $_divisor = ${_dividend! ~/ _divisor!} (remainder: 0)',
-      );
-    } else {
-      _dividend = random.nextInt(99000000) + 1000000;
-      while (_dividend! % _divisor! == 0) {
-        _dividend = _dividend! + 1;
-      }
-      _isRemainderZero = false;
-      debugPrint(
-        '  NOT DIVISIBLE: $_dividend ÷ $_divisor = ${_dividend! ~/ _divisor!} (remainder: ${_dividend! % _divisor!})',
-      );
+    final divisible = _random.nextBool();
+    var n = d * q;
+
+    if (!divisible) {
+      final step = 10 * d.gcd(63);
+      final maxK = (d - 1) ~/ step; // ≥ 1 because d ≥ 1000
+      n += step * (1 + _random.nextInt(maxK)); // 0 < r < d
     }
+
+    _divisor = d;
+    _dividend = n;
+    _isRemainderZero = divisible;
+
+    debugPrint(
+      '${divisible ? '✅' : '❌'} $n ÷ $d = ${n ~/ d} (remainder: ${n % d})',
+    );
   }
 
   void _startTimer() {
@@ -99,6 +114,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
 
   void _handleAnswer(bool userSaysTrue) {
     if (!_isPlaying) return;
+    HapticFeedback.selectionClick();
 
     if (userSaysTrue == _isRemainderZero) {
       final nextQuestion = _currentQuestion + 1;
@@ -117,15 +133,18 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
           _currentLevel++;
           _currentQuestion = 0;
           _timeLeft = levelTimes[_currentLevel - 1];
+          _generateQuestion();
         });
-        _generateQuestion();
         _startTimer();
       } else {
-        setState(() => _currentQuestion = nextQuestion);
-        _generateQuestion();
+        setState(() {
+          _currentQuestion = nextQuestion;
+          _generateQuestion();
+        });
       }
     } else {
       debugPrint('  WRONG ANSWER at Level $_currentLevel');
+      HapticFeedback.heavyImpact();
       _gameOver();
     }
   }
@@ -147,7 +166,6 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
     );
 
     try {
-      // 1. Submit the level to backend
       final submitResponse = await ApiService.instance.submitGameScore(
         level: levelToSubmit,
       );
@@ -155,7 +173,6 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
 
       if (!mounted) return;
 
-      // 2. Fetch the updated total score from backend
       final scoreResponse = await ApiService.instance.getScore();
       debugPrint('📥 Score Response: ${scoreResponse.data}');
 
@@ -168,16 +185,14 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
       }
       debugPrint('💰 NEW TOTAL SCORE: $newTotalScore');
 
-      // 3. Update UserProvider with the fresh total score instantly
       if (mounted && newTotalScore > 0) {
         final userProvider = context.read<UserProvider>();
         await userProvider.updateScore(newTotalScore);
         debugPrint('✅ UserProvider updated with total score: $newTotalScore');
       }
 
+      if (!mounted) return;
       setState(() => _isSubmitting = false);
-
-      // Show the points earned in THIS session (which is levelToSubmit)
       _showResultDialog(displayPoints, isWin);
     } catch (e, stackTrace) {
       debugPrint('  Error: $e');
@@ -192,72 +207,110 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
   void _showResultDialog(int pointsEarned, bool isWin) {
     final currentLanguage = context.read<LanguageProvider>().currentLanguage;
     final localizations = AppLocalizations(currentLanguage);
+    final color = isWin ? const Color(0xFFF5B83D) : _red;
 
     showDialog(
       context: context,
       barrierDismissible: false,
+      barrierColor: Colors.black.withOpacity(0.7),
       builder:
-          (context) => AlertDialog(
-            backgroundColor: const Color(0xFF0f172a),
+          (dialogContext) => Dialog(
+            backgroundColor: _surface,
+            insetPadding: const EdgeInsets.symmetric(horizontal: 32),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
+              side: const BorderSide(color: _border),
             ),
-            title: Row(
-              children: [
-                Icon(
-                  isWin ? Icons.emoji_events : Icons.gamepad,
-                  color: isWin ? Colors.amber : Colors.redAccent,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  isWin ? localizations.gameWon : localizations.gameOver,
-                  style: const TextStyle(color: Colors.white),
-                ),
-              ],
-            ),
-            content: Text(
-              pointsEarned == 0
-                  ? localizations.noScoreEarned
-                  : localizations.scoreEarned(pointsEarned),
-              style: const TextStyle(color: Colors.white70, fontSize: 16),
-              textAlign: TextAlign.center,
-            ),
-            actions: [
-              ElevatedButton(
-                onPressed: () {
-                  // 1. Close the dialog
-                  Navigator.pop(context);
-                  // 2. Replace the Play Screen with a FRESH instance of the Lobby Screen.
-                  // This guarantees initState runs and fetches the latest API status (grayscale + wait message).
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(
-                      builder: (context) => const ChanceflipGameScreen(),
-                    ),
-                    (route) =>
-                        route
-                            .isFirst, // Keeps the Home screen, replaces everything above it
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF3B82F6),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    isWin
+                        ? Icons.emoji_events_outlined
+                        : Icons.sentiment_dissatisfied_outlined,
+                    color: color,
+                    size: 40,
                   ),
-                ),
-                child: Text(
-                  localizations.backToLobby,
-                  style: const TextStyle(color: Colors.white),
-                ),
+                  const SizedBox(height: 12),
+                  Text(
+                    isWin ? localizations.gameWon : localizations.gameOver,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    pointsEarned == 0
+                        ? localizations.noScoreEarned
+                        : localizations.scoreEarned(pointsEarned),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: _muted,
+                      fontSize: 15,
+                      height: 1.6,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: FilledButton(
+                      onPressed: () {
+                        Navigator.pop(dialogContext);
+                        // Fresh lobby instance so initState re-checks status.
+                        Navigator.of(context).pushAndRemoveUntil(
+                          MaterialPageRoute(
+                            builder: (context) => const ChanceflipGameScreen(),
+                          ),
+                          (route) => route.isFirst,
+                        );
+                      },
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        textStyle: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      child: Text(localizations.backToLobby),
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
     );
+  }
+
+  /// 12345678 → 12,345,678
+  String _fmt(int? n) {
+    if (n == null) return '';
+    final s = n.toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+      buf.write(s[i]);
+    }
+    return buf.toString();
   }
 
   @override
   Widget build(BuildContext context) {
     final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
     final localizations = AppLocalizations(currentLanguage);
+
+    final totalTime = levelTimes[_currentLevel - 1];
+    final isLow = _timeLeft <= 3;
+    final timeColor = isLow ? _red : _accent;
 
     return Scaffold(
       backgroundColor: const Color(0xFF020617),
@@ -266,190 +319,177 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
           Positioned.fill(child: CustomPaint(painter: _AmbientGlowPainter())),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  // ---------- Top bar ----------
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white),
+                        icon: const Icon(Icons.close_rounded),
+                        color: Colors.white,
                         onPressed: () => Navigator.pop(context),
                       ),
-                      Text(
-                        '${localizations.level} $_currentLevel',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color:
-                              _timeLeft <= 3
-                                  ? Colors.red.withOpacity(0.2)
-                                  : Colors.blue.withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(
-                            color: _timeLeft <= 3 ? Colors.red : Colors.blue,
+                      Expanded(
+                        child: Text(
+                          '${localizations.level} $_currentLevel',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.timer,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$_timeLeft s',
-                              style: TextStyle(
-                                color:
-                                    _timeLeft <= 3 ? Colors.red : Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
+                      ),
+                      SizedBox(
+                        width: 48,
+                        child: Text(
+                          '$_timeLeft',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: isLow ? _red : Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 12),
+
+                  // ---------- Time bar ----------
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: _timeLeft / totalTime),
+                      duration: const Duration(milliseconds: 950),
+                      curve: Curves.linear,
+                      builder:
+                          (context, value, _) => LinearProgressIndicator(
+                            value: value,
+                            minHeight: 5,
+                            backgroundColor: _surfaceInner,
+                            valueColor: AlwaysStoppedAnimation(timeColor),
+                          ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // ---------- Level steps ----------
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
                     children: List.generate(5, (index) {
                       final levelNum = index + 1;
-                      final isCompleted = levelNum <= _lastCompletedLevel;
-                      final isCurrent = levelNum == _currentLevel;
-                      return Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: isCurrent ? 24 : 12,
-                        height: 12,
-                        decoration: BoxDecoration(
-                          color:
-                              isCompleted || isCurrent
-                                  ? const Color(0xFF3B82F6)
-                                  : Colors.white24,
-                          borderRadius: BorderRadius.circular(6),
+                      final done = levelNum <= _lastCompletedLevel;
+                      final current = levelNum == _currentLevel;
+                      return Expanded(
+                        child: Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          height: 30,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: done ? _accent.withOpacity(0.18) : _surface,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: current ? _accent : _border,
+                            ),
+                          ),
+                          child:
+                              done
+                                  ? const Icon(
+                                    Icons.check_rounded,
+                                    size: 16,
+                                    color: _accent,
+                                  )
+                                  : Text(
+                                    '$levelNum',
+                                    style: TextStyle(
+                                      color: current ? Colors.white : _muted,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                         ),
                       );
                     }),
                   ),
-                  const SizedBox(height: 48),
+
+                  const Spacer(),
+
+                  // ---------- Question ----------
                   Container(
-                    padding: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF0f172a),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF334155)),
+                      color: _surface,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: _border),
                     ),
                     child: Column(
                       children: [
                         Text(
                           localizations.isRemainderZero,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 16,
-                          ),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: _muted, fontSize: 15),
                         ),
-                        const SizedBox(height: 24),
-                        Text(
-                          '$_dividend',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            '÷',
-                            style: TextStyle(
-                              color: Color(0xFF3B82F6),
-                              fontSize: 36,
-                              fontWeight: FontWeight.bold,
+                        const SizedBox(height: 20),
+                        Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: Column(
+                              key: ValueKey('$_dividend/$_divisor'),
+                              children: [
+                                _NumberText(_fmt(_dividend)),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    '÷',
+                                    style: TextStyle(
+                                      color: _accent,
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                _NumberText(_fmt(_divisor)),
+                              ],
                             ),
                           ),
                         ),
-                        Text(
-                          '$_divisor',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 36,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 2,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 20),
                         Text(
                           '${localizations.question} ${_currentQuestion + 1} / ${levelQuestions[_currentLevel - 1]}',
-                          style: const TextStyle(
-                            color: Colors.white54,
-                            fontSize: 14,
-                          ),
+                          style: const TextStyle(color: _muted, fontSize: 13),
                         ),
                       ],
                     ),
                   ),
+
                   const Spacer(),
+
+                  // ---------- Answers ----------
                   Row(
                     children: [
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed:
-                              _isPlaying ? () => _handleAnswer(true) : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF10B981),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: Text(
-                            localizations.trueBtn,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                        child: _AnswerButton(
+                          label: localizations.trueBtn,
+                          icon: Icons.check_rounded,
+                          color: _green,
+                          onTap: _isPlaying ? () => _handleAnswer(true) : null,
                         ),
                       ),
-                      const SizedBox(width: 16),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: ElevatedButton(
-                          onPressed:
-                              _isPlaying ? () => _handleAnswer(false) : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFFEF4444),
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          child: Text(
-                            localizations.falseBtn,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                        child: _AnswerButton(
+                          label: localizations.falseBtn,
+                          icon: Icons.close_rounded,
+                          color: _red,
+                          onTap: _isPlaying ? () => _handleAnswer(false) : null,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -458,10 +498,75 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
             Container(
               color: Colors.black54,
               child: const Center(
-                child: CircularProgressIndicator(color: Color(0xFF3B82F6)),
+                child: SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    color: _accent,
+                    strokeWidth: 2.5,
+                  ),
+                ),
               ),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _NumberText extends StatelessWidget {
+  final String text;
+  const _NumberText(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 34,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
+      ),
+    );
+  }
+}
+
+class _AnswerButton extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final Color color;
+  final VoidCallback? onTap;
+
+  const _AnswerButton({
+    required this.label,
+    required this.icon,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 56,
+      child: FilledButton.icon(
+        onPressed: onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: color,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: color.withOpacity(0.3),
+          disabledForegroundColor: Colors.white54,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        ),
+        icon: Icon(icon, size: 20),
+        label: Text(label),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/membership_type.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 
 class MembershipPage extends StatelessWidget {
   final MembershipType membershipType;
@@ -37,10 +38,9 @@ class MembershipPage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          color: Colors.white,
-          onPressed: () => Navigator.of(context).maybePop(),
+        leading: GlassIconButton(
+          icon: Icons.arrow_back_ios,
+          onTap: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
           title,
