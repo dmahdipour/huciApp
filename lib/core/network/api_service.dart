@@ -542,15 +542,14 @@ class ApiService {
   }
 
   String getMediaThumbnailUrl(String? path) {
-    path = _normalizeAvatarPath(path);
-    if (path == null) return '';
+    if (path == null || path.isEmpty || path == '-') {
+      return '';
+    }
     if (path.startsWith('http')) return path;
 
-    if (!path.startsWith('storage/')) {
-      return '$_baseUrl/storage/media_thumbnails/$path';
-    }
+    final url = '$_baseUrl/storage/$path';
 
-    return '$_baseUrl/$path';
+    return url;
   }
 
   Future<ApiResponse<dynamic>> getAppVersion() async {

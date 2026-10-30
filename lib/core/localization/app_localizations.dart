@@ -48,6 +48,12 @@ class AppLocalizations {
     AppLanguage.fa => 'دوستان و دعوت',
   };
 
+  String get share => switch (language) {
+    AppLanguage.en => 'Share',
+    AppLanguage.fr => 'Partager',
+    AppLanguage.fa => 'به اشتراک‌گذاری',
+  };
+
   String get inviteFriendsEarnRewards => switch (language) {
     AppLanguage.en => 'Invite friends and earn rewards',
     AppLanguage.fr => 'Invitez des amis et gagnez des recompenses',
@@ -762,8 +768,7 @@ class AppLocalizations {
       'Extra chances in the prize draws (the more meaningful your input, the higher your chances)',
     AppLanguage.fr =>
       'Plus de chances dans les tirages au sort (plus votre contribution est significative, plus vos chances sont élevées)',
-    AppLanguage.fa =>
-      'شانس اضافی در قرعه‌کشی‌ها (هرچه ورودی شما معنادارتر باشد، شانس شما بیشتر است)',
+    AppLanguage.fa => 'شانس اضافی در قرعه‌کشی‌ها',
   };
 
   String get requestToBecome => switch (language) {
@@ -1591,7 +1596,7 @@ class AppLocalizations {
           'مرحله دوم، دو سؤال هست و دو امتیاز\n'
           'مرحله سوم، سه سؤال هست و سه امتیاز\n'
           'مرحله چهارم، چهار سؤال هست و چهار امتیاز\n'
-          'مرحله پنجم، هفت سؤال هست و هفت امتیاز\n'
+          'مرحله پنجم، هفت سؤال هست و پانزده امتیاز\n'
           'فلسفه این بازی، یادآوری این حقیقت هست که هر یک از ما انسان‌ها صرف اینکه بدنیا آمده‌ایم خوش‌شانس هستیم',
   };
 

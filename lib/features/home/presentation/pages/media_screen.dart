@@ -24,14 +24,13 @@ abstract final class _C {
   static const bg = Color(0xFF020617);
   static const surface = Color(0xFF0F172A);
   static const surfaceHi = Color(0xFF1E293B);
+  static const border = Color(0x1AFFFFFF); // ~10% white
   static const textMuted = Color(0xFF94A3B8);
   static const textFaint = Color(0xFF64748B);
   static const accent = Color(0xFF00CED1);
-  static const blue = Color(0xFF3B82F6);
   static const red = Color(0xFFEF4444);
-  static const violet = Color(0xFF8B5CF6);
   static const green = Color(0xFF10B981);
-  static const gold = Color(0xFFFFD700);
+  static const gold = Color(0xFFF5B83D);
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -45,10 +44,10 @@ class MediaScreen extends StatefulWidget {
   State<MediaScreen> createState() => _MediaScreenState();
 }
 
-class _MediaScreenState extends State<MediaScreen> {
+class _MediaScreenState extends State<MediaScreen> with WidgetsBindingObserver {
   static const _watchedKey = 'media_watched_at';
   static const int _unlockSeconds = 5;
-  static const _listPadding = EdgeInsets.fromLTRB(20, 4, 20, 32);
+  static const _listPadding = EdgeInsets.fromLTRB(16, 4, 16, 32);
 
   bool _isLoading = true;
   String? _errorMessage;
@@ -57,6 +56,11 @@ class _MediaScreenState extends State<MediaScreen> {
   final Set<int> _opening = {};
   final Set<int> _liking = {};
   Timer? _ticker;
+
+  // Points earned while the user is away in YouTube — shown on return,
+  // otherwise the popup would play (and auto-close) in the background.
+  int _pendingScore = 0;
+  int _pendingTotal = 0;
 
   AppLocalizations get _loc => AppLocalizations(
     Provider.of<LanguageProvider>(context, listen: false).currentLanguage,
@@ -67,13 +71,23 @@ class _MediaScreenState extends State<MediaScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _init();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker?.cancel();
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Short delay so the screen is visible again before the popup lands
+      Future.delayed(const Duration(milliseconds: 350), _flushScore);
+    }
   }
 
   Future<void> _init() async {
@@ -129,6 +143,14 @@ class _MediaScreenState extends State<MediaScreen> {
       DateTime.now().millisecondsSinceEpoch >=
       watchedAtMs + _unlockSeconds * 1000;
 
+  int _secondsLeft(int watchedAtMs) {
+    final ms =
+        watchedAtMs +
+        _unlockSeconds * 1000 -
+        DateTime.now().millisecondsSinceEpoch;
+    return ms <= 0 ? 0 : (ms / 1000).ceil();
+  }
+
   int? get _activeVideoId {
     for (final entry in _watchedAt.entries) {
       if (!_isUnlocked(entry.value)) return entry.key;
@@ -159,14 +181,22 @@ class _MediaScreenState extends State<MediaScreen> {
 
     try {
       HapticFeedback.selectionClick();
+
+      // Only count it as watched if the video actually opened
+      var launched = false;
       try {
-        await launchUrl(
+        launched = await launchUrl(
           Uri.parse(media.url),
           mode: LaunchMode.externalApplication,
         );
       } catch (_) {}
 
-      if (!mounted || _watchedAt.containsKey(media.id)) return;
+      if (!mounted) return;
+      if (!launched) {
+        _toast(_loc.reportError, error: true);
+        return;
+      }
+      if (_watchedAt.containsKey(media.id)) return;
 
       // Start the countdown now, not after the network round-trip.
       setState(() {
@@ -182,8 +212,9 @@ class _MediaScreenState extends State<MediaScreen> {
       if (addedScore <= 0) return;
 
       final userProvider = Provider.of<UserProvider>(context, listen: false);
-      await userProvider.updateScore(userProvider.score + addedScore);
-      if (mounted) _showScoreGained(addedScore);
+      final newTotal = userProvider.score + addedScore;
+      await userProvider.updateScore(newTotal);
+      if (mounted) _queueScore(addedScore, newTotal);
     } finally {
       _opening.remove(media.id);
     }
@@ -255,13 +286,36 @@ class _MediaScreenState extends State<MediaScreen> {
 
   // ───────────────────────────────────────────────────────────── feedback
 
-  void _showScoreGained(int score) {
+  void _queueScore(int added, int total) {
+    _pendingScore += added;
+    _pendingTotal = total;
+    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+      _flushScore();
+    }
+  }
+
+  void _flushScore() {
+    if (!mounted || _pendingScore <= 0) return;
+    final added = _pendingScore;
+    final total = _pendingTotal;
+    _pendingScore = 0;
+
     HapticFeedback.heavyImpact();
-    showDialog<void>(
+    showGeneralDialog<void>(
       context: context,
-      barrierColor: Colors.black54,
-      builder:
-          (_) => _ScoreGainedDialog(score: score, label: _loc.pointsEarned),
+      barrierDismissible: true,
+      barrierLabel: 'score',
+      barrierColor: Colors.black.withValues(alpha: 0.65),
+      transitionDuration: const Duration(milliseconds: 200),
+      pageBuilder:
+          (_, __, ___) => _ScorePopup(
+            added: added,
+            total: total,
+            label: _loc.pointsEarned,
+            totalLabel: _loc.score,
+          ),
+      transitionBuilder:
+          (_, anim, __, child) => FadeTransition(opacity: anim, child: child),
     );
   }
 
@@ -294,8 +348,8 @@ class _MediaScreenState extends State<MediaScreen> {
           elevation: 0,
           duration: const Duration(seconds: 2),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+            borderRadius: BorderRadius.circular(12),
+            side: const BorderSide(color: _C.border),
           ),
         ),
       );
@@ -356,7 +410,7 @@ class _MediaScreenState extends State<MediaScreen> {
           padding: _listPadding,
           sliver: SliverList.separated(
             itemCount: 3,
-            separatorBuilder: (_, __) => const SizedBox(height: 18),
+            separatorBuilder: (_, __) => const SizedBox(height: 14),
             itemBuilder: (_, __) => const _SkeletonCard(),
           ),
         ),
@@ -394,7 +448,7 @@ class _MediaScreenState extends State<MediaScreen> {
         padding: _listPadding,
         sliver: SliverList.separated(
           itemCount: _media.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 18),
+          separatorBuilder: (_, __) => const SizedBox(height: 14),
           itemBuilder: (context, index) {
             final media = _media[index];
             final at = _watchedAt[media.id];
@@ -405,6 +459,7 @@ class _MediaScreenState extends State<MediaScreen> {
                 media: media,
                 watched: at != null,
                 unlocked: at != null && _isUnlocked(at),
+                secondsLeft: at == null ? 0 : _secondsLeft(at),
                 onTap: () => _openVideo(media),
                 onLike: () => _onLikeTap(media),
               ),
@@ -438,63 +493,42 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 20, 20),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               GlassIconButton(
-                icon: Icons.arrow_back_ios,
+                icon: Icons.arrow_back_ios_new,
                 onTap: () => Navigator.maybePop(context),
               ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [_C.red, _C.violet],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
                   ),
-                  borderRadius: BorderRadius.circular(14),
-                  boxShadow: [
-                    BoxShadow(
-                      color: _C.violet.withValues(alpha: 0.45),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.play_circle_rounded,
-                  color: Colors.white,
-                  size: 22,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 22),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
                   subtitle,
                   style: const TextStyle(
                     color: _C.textMuted,
-                    fontSize: 13,
+                    fontSize: 13.5,
                     height: 1.6,
                   ),
                 ),
@@ -504,7 +538,7 @@ class _Header extends StatelessWidget {
                   child:
                       showStats
                           ? Padding(
-                            padding: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.only(top: 14),
                             child: Row(
                               children: [
                                 _StatPill(
@@ -514,7 +548,7 @@ class _Header extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 8),
                                 _StatPill(
-                                  icon: Icons.visibility_rounded,
+                                  icon: Icons.visibility_outlined,
                                   value: '$watched / $total',
                                   color: _C.green,
                                 ),
@@ -550,20 +584,22 @@ class _StatPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: color, size: 14),
           const SizedBox(width: 6),
-          Text(
-            value,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ],
@@ -581,6 +617,7 @@ class _MediaCard extends StatefulWidget {
     required this.media,
     required this.watched,
     required this.unlocked,
+    required this.secondsLeft,
     required this.onTap,
     required this.onLike,
   });
@@ -588,6 +625,7 @@ class _MediaCard extends StatefulWidget {
   final MediaModel media;
   final bool watched;
   final bool unlocked;
+  final int secondsLeft;
   final VoidCallback onTap;
   final VoidCallback onLike;
 
@@ -602,99 +640,88 @@ class _MediaCardState extends State<_MediaCard> {
   Widget build(BuildContext context) {
     final media = widget.media;
     final descRtl = detectStoryLanguage(media.description) == StoryLanguage.fa;
+    final nameRtl = detectStoryLanguage(media.name) == StoryLanguage.fa;
 
     return AnimatedScale(
-      scale: _pressed ? 0.97 : 1.0,
+      scale: _pressed ? 0.98 : 1.0,
       duration: const Duration(milliseconds: 120),
       curve: Curves.easeOut,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(22),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.35),
-              blurRadius: 24,
-              offset: const Offset(0, 12),
-            ),
-          ],
-        ),
-        child: Material(
-          color: _C.surface.withValues(alpha: 0.9),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-            side: BorderSide(
-              color:
-                  widget.watched
-                      ? _C.green.withValues(alpha: 0.25)
-                      : Colors.white.withValues(alpha: 0.06),
-            ),
+      child: Material(
+        color: _C.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: widget.watched ? _C.green.withValues(alpha: 0.3) : _C.border,
           ),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: widget.onTap,
-            onHighlightChanged: (v) => setState(() => _pressed = v),
-            splashColor: Colors.white.withValues(alpha: 0.04),
-            highlightColor: Colors.transparent,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _Thumbnail(path: media.thumbnail, watched: widget.watched),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: widget.onTap,
+          onHighlightChanged: (v) => setState(() => _pressed = v),
+          splashColor: Colors.white.withValues(alpha: 0.04),
+          highlightColor: Colors.transparent,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Thumbnail(path: media.thumbnail, watched: widget.watched),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      media.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      textDirection:
+                          nameRtl ? TextDirection.rtl : TextDirection.ltr,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        height: 1.4,
+                      ),
+                    ),
+                    if (media.description.isNotEmpty) ...[
+                      const SizedBox(height: 4),
                       Text(
-                        media.name,
+                        media.description,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        textDirection:
+                            descRtl ? TextDirection.rtl : TextDirection.ltr,
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          height: 1.3,
+                          color: _C.textMuted,
+                          fontSize: 13,
+                          height: 1.6,
                         ),
-                      ),
-                      if (media.description.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          media.description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textDirection:
-                              descRtl ? TextDirection.rtl : TextDirection.ltr,
-                          style: const TextStyle(
-                            color: _C.textMuted,
-                            fontSize: 13,
-                            height: 1.55,
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 14),
-                      Row(
-                        children: [
-                          _LikeButton(
-                            count: media.likesCount,
-                            liked: media.liked,
-                            watched: widget.watched,
-                            unlocked: widget.unlocked,
-                            onTap: widget.onLike,
-                          ),
-                          const Spacer(),
-                          Icon(
-                            widget.watched
-                                ? Icons.visibility_rounded
-                                : Icons.arrow_forward_rounded,
-                            color: widget.watched ? _C.green : _C.textFaint,
-                            size: 18,
-                          ),
-                        ],
                       ),
                     ],
-                  ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        _LikeButton(
+                          count: media.likesCount,
+                          liked: media.liked,
+                          watched: widget.watched,
+                          unlocked: widget.unlocked,
+                          secondsLeft: widget.secondsLeft,
+                          onTap: widget.onLike,
+                        ),
+                        const Spacer(),
+                        Icon(
+                          widget.watched
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.open_in_new_rounded,
+                          color: widget.watched ? _C.green : _C.textFaint,
+                          size: 18,
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -733,54 +760,32 @@ class _Thumbnail extends StatelessWidget {
                           ),
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
-          // Bottom scrim for depth
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.55),
-                ],
-                stops: const [0.45, 1.0],
-              ),
-            ),
-          ),
+          // Light dim on watched videos so new ones stand out
+          if (watched) ColoredBox(color: Colors.black.withValues(alpha: 0.35)),
           Center(
             child: Container(
-              width: 54,
-              height: 54,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.black.withValues(alpha: 0.45),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.35),
-                  width: 1.5,
-                ),
+                color: Colors.black.withValues(alpha: 0.5),
               ),
               child: const Icon(
                 Icons.play_arrow_rounded,
                 color: Colors.white,
-                size: 32,
+                size: 30,
               ),
             ),
           ),
           if (watched)
             PositionedDirectional(
-              top: 12,
-              start: 12,
+              top: 10,
+              start: 10,
               child: Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
                   color: _C.green,
                   shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: _C.green.withValues(alpha: 0.5),
-                      blurRadius: 10,
-                    ),
-                  ],
                 ),
                 child: const Icon(
                   Icons.check_rounded,
@@ -800,16 +805,10 @@ class _ThumbFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF141E33), Color(0xFF1A1438)],
-        ),
-      ),
+    return const ColoredBox(
+      color: _C.surfaceHi,
       child: Center(
-        child: Icon(Icons.movie_rounded, color: Color(0xFF334155), size: 36),
+        child: Icon(Icons.movie_outlined, color: _C.textFaint, size: 34),
       ),
     );
   }
@@ -821,6 +820,7 @@ class _LikeButton extends StatelessWidget {
     required this.liked,
     required this.watched,
     required this.unlocked,
+    required this.secondsLeft,
     required this.onTap,
   });
 
@@ -828,76 +828,72 @@ class _LikeButton extends StatelessWidget {
   final bool liked;
   final bool watched;
   final bool unlocked;
+  final int secondsLeft;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final active = unlocked && liked;
+    final counting = watched && !unlocked;
     final fg =
         active
             ? _C.red
             : unlocked
             ? Colors.white70
+            : counting
+            ? _C.gold
             : Colors.white38;
     final icon =
         !watched
             ? Icons.lock_outline_rounded
-            : !unlocked
-            ? Icons.lock_clock
+            : counting
+            ? Icons.hourglass_bottom_rounded
             : liked
             ? Icons.favorite_rounded
             : Icons.favorite_border_rounded;
+    // While counting down, show the seconds left instead of the like count
+    final label = counting ? '${secondsLeft}s' : '$count';
 
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(
-          color:
-              active
-                  ? _C.red.withValues(alpha: 0.15)
-                  : Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color:
-                active
-                    ? _C.red.withValues(alpha: 0.6)
-                    : Colors.white.withValues(alpha: 0.08),
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 350),
-              transitionBuilder:
-                  (child, anim) => ScaleTransition(
-                    scale: CurvedAnimation(
-                      parent: anim,
-                      curve: Curves.elasticOut,
+    return Material(
+      color: active ? _C.red.withValues(alpha: 0.14) : _C.surfaceHi,
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder:
+                    (child, anim) => ScaleTransition(
+                      scale: CurvedAnimation(
+                        parent: anim,
+                        curve: Curves.elasticOut,
+                      ),
+                      child: child,
                     ),
-                    child: child,
+                child: Icon(icon, key: ValueKey(icon), color: fg, size: 17),
+              ),
+              const SizedBox(width: 6),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: Text(
+                  label,
+                  key: ValueKey(label),
+                  textDirection: TextDirection.ltr,
+                  style: TextStyle(
+                    color: fg,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                   ),
-              child: Icon(icon, key: ValueKey(icon), color: fg, size: 17),
-            ),
-            const SizedBox(width: 6),
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
-              child: Text(
-                '$count',
-                key: ValueKey(count),
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -933,7 +929,7 @@ class _EntranceAnimation extends StatelessWidget {
           (_, t, child) => Opacity(
             opacity: t,
             child: Transform.translate(
-              offset: Offset(0, 24 * (1 - t)),
+              offset: Offset(0, 20 * (1 - t)),
               child: child,
             ),
           ),
@@ -954,9 +950,9 @@ class _SkeletonCard extends StatelessWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: _C.surface.withValues(alpha: 0.9),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          color: _C.surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _C.border),
         ),
         child: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -966,7 +962,7 @@ class _SkeletonCard extends StatelessWidget {
               child: ColoredBox(color: _C.surfaceHi),
             ),
             Padding(
-              padding: EdgeInsets.all(16),
+              padding: EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -975,7 +971,7 @@ class _SkeletonCard extends StatelessWidget {
                   _Bone(height: 12),
                   SizedBox(height: 6),
                   _Bone(height: 12, widthFactor: 0.5),
-                  SizedBox(height: 16),
+                  SizedBox(height: 14),
                   _Bone(height: 30, width: 64),
                 ],
               ),
@@ -1044,7 +1040,7 @@ class _ShimmerState extends State<_Shimmer>
                   end: Alignment.bottomRight,
                   colors: [
                     Colors.transparent,
-                    Colors.white.withValues(alpha: 0.07),
+                    Colors.white.withValues(alpha: 0.06),
                     Colors.transparent,
                   ],
                   stops: const [0.35, 0.5, 0.65],
@@ -1090,24 +1086,8 @@ class _StateView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  _C.accent.withValues(alpha: 0.15),
-                  _C.violet.withValues(alpha: 0.15),
-                ],
-              ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-            child: Icon(icon, color: _C.textMuted, size: 38),
-          ),
-          const SizedBox(height: 20),
+          Icon(icon, color: _C.textMuted, size: 44),
+          const SizedBox(height: 14),
           Text(
             message,
             textAlign: TextAlign.center,
@@ -1118,49 +1098,24 @@ class _StateView extends StatelessWidget {
             ),
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 24),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [_C.blue, _C.violet]),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: _C.blue.withValues(alpha: 0.35),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: InkWell(
-                  onTap: onAction,
-                  borderRadius: BorderRadius.circular(14),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 26,
-                      vertical: 13,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.refresh_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          actionLabel!,
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              onPressed: onAction,
+              style: FilledButton.styleFrom(
+                backgroundColor: _C.accent,
+                foregroundColor: _C.bg,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
                 ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(Icons.refresh_rounded, size: 18),
+              label: Text(
+                actionLabel!,
+                style: const TextStyle(fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -1171,116 +1126,304 @@ class _StateView extends StatelessWidget {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Score dialog (closes itself — can never pop the wrong route)
+// Score popup — ring pulse + star burst + count-up. Tap anywhere to close.
 // ═══════════════════════════════════════════════════════════════════════════
 
-class _ScoreGainedDialog extends StatefulWidget {
-  const _ScoreGainedDialog({required this.score, required this.label});
-  final int score;
+class _ScorePopup extends StatefulWidget {
+  const _ScorePopup({
+    required this.added,
+    required this.total,
+    required this.label,
+    required this.totalLabel,
+  });
+
+  final int added;
+  final int total;
   final String label;
+  final String totalLabel;
 
   @override
-  State<_ScoreGainedDialog> createState() => _ScoreGainedDialogState();
+  State<_ScorePopup> createState() => _ScorePopupState();
 }
 
-class _ScoreGainedDialogState extends State<_ScoreGainedDialog> {
+class _ScorePopupState extends State<_ScorePopup>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..forward();
+
+  // Staged timeline on one controller
+  late final _pop = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.0, 0.45, curve: Curves.elasticOut),
+  );
+  late final _burst = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.05, 0.85, curve: Curves.easeOutCubic),
+  );
+  late final _count = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.15, 0.65, curve: Curves.easeOutCubic),
+  );
+  late final _footer = CurvedAnimation(
+    parent: _c,
+    curve: const Interval(0.55, 0.85, curve: Curves.easeOut),
+  );
+
   late final Timer _autoClose;
+  bool _closed = false;
 
   @override
   void initState() {
     super.initState();
-    _autoClose = Timer(const Duration(milliseconds: 2200), () {
-      if (mounted) Navigator.of(context).pop();
-    });
+    _autoClose = Timer(const Duration(milliseconds: 2800), _close);
+  }
+
+  void _close() {
+    if (_closed || !mounted) return; // never pop twice
+    _closed = true;
+    Navigator.of(context).pop();
   }
 
   @override
   void dispose() {
     _autoClose.cancel();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          const _ParticleBurst(),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 600),
-            curve: Curves.elasticOut,
-            builder: (_, v, child) => Transform.scale(scale: v, child: child),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 26),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF26263A), Color(0xFF16162A)],
-                ),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: _C.gold, width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: _C.gold.withValues(alpha: 0.4),
-                    blurRadius: 28,
-                    spreadRadius: 4,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _close,
+      child: Center(
+        child: SizedBox(
+          width: 320,
+          height: 340,
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) {
+              final pop = _pop.value;
+              final added = (widget.added * _count.value).round();
+              final fromTotal = widget.total - widget.added;
+              final total = (fromTotal + widget.added * _count.value).round();
+
+              return Stack(
+                alignment: Alignment.center,
                 children: [
-                  const Icon(Icons.star_rounded, color: _C.gold, size: 58),
-                  const SizedBox(height: 10),
-                  // Counts up from 0 → score
-                  TweenAnimationBuilder<int>(
-                    tween: IntTween(begin: 0, end: widget.score),
-                    duration: const Duration(milliseconds: 700),
-                    curve: Curves.easeOutCubic,
-                    builder:
-                        (_, value, __) => Text(
-                          '+$value',
-                          style: const TextStyle(
-                            fontSize: 44,
-                            fontWeight: FontWeight.w900,
-                            color: _C.gold,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                            shadows: [
-                              Shadow(
-                                color: Colors.black,
-                                blurRadius: 10,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                        ),
+                  // Expanding gold rings
+                  Positioned.fill(
+                    child: CustomPaint(painter: _RingPainter(_burst.value)),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    widget.label,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white70,
+                  // Star + dot burst
+                  Positioned.fill(
+                    child: CustomPaint(painter: _BurstPainter(_burst.value)),
+                  ),
+                  // Card
+                  Transform.scale(
+                    scale: pop,
+                    child: Material(
+                      color: _C.surface,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                        side: BorderSide(color: _C.gold.withValues(alpha: 0.5)),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(32, 24, 32, 20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 64,
+                              decoration: BoxDecoration(
+                                color: _C.gold.withValues(alpha: 0.14),
+                                shape: BoxShape.circle,
+                              ),
+                              child: Transform.rotate(
+                                angle: (1 - pop.clamp(0.0, 1.0)) * -1.2,
+                                child: const Icon(
+                                  Icons.star_rounded,
+                                  color: _C.gold,
+                                  size: 38,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              '+$added',
+                              textDirection: TextDirection.ltr,
+                              style: const TextStyle(
+                                color: _C.gold,
+                                fontSize: 46,
+                                fontWeight: FontWeight.w800,
+                                height: 1.1,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.label,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            Opacity(
+                              opacity: _footer.value,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: _C.surfaceHi,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      widget.totalLabel,
+                                      style: const TextStyle(
+                                        color: _C.textMuted,
+                                        fontSize: 13,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '$total',
+                                      textDirection: TextDirection.ltr,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 13.5,
+                                        fontWeight: FontWeight.w700,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
+              );
+            },
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
+/// Two gold rings that expand and fade from the centre.
+class _RingPainter extends CustomPainter {
+  _RingPainter(this.t);
+  final double t;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    for (final delay in const [0.0, 0.18]) {
+      final p = ((t - delay) / (1 - delay)).clamp(0.0, 1.0);
+      if (p <= 0 || p >= 1) continue;
+      final paint =
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3 * (1 - p) + 0.5
+            ..color = _C.gold.withValues(alpha: 0.55 * (1 - p));
+      canvas.drawCircle(center, 50 + 120 * p, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.t != t;
+}
+
+/// Stars and dots flying outward with a little gravity, then fading.
+class _BurstPainter extends CustomPainter {
+  _BurstPainter(this.t);
+  final double t;
+
+  static const _count = 22;
+  // Fixed seed → same pattern every frame (no per-frame randomness)
+  static final List<_Particle> _particles = () {
+    final r = math.Random(7);
+    return List.generate(_count, (i) {
+      return _Particle(
+        angle: (i / _count) * 2 * math.pi + r.nextDouble() * 0.4,
+        distance: 90 + r.nextDouble() * 70,
+        size: 4 + r.nextDouble() * 5,
+        star: i.isEven,
+        color: i % 3 == 0 ? _C.accent : _C.gold,
+      );
+    });
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t <= 0 || t >= 1) return;
+    final center = size.center(Offset.zero);
+    final fade = (1 - t).clamp(0.0, 1.0);
+
+    for (final p in _particles) {
+      final d = p.distance * t;
+      final pos =
+          center +
+          Offset(math.cos(p.angle) * d, math.sin(p.angle) * d + 40 * t * t);
+      final paint = Paint()..color = p.color.withValues(alpha: fade);
+      final s = p.size * (1 - t * 0.4);
+      if (p.star) {
+        canvas.drawPath(_starPath(pos, s, t * 3 + p.angle), paint);
+      } else {
+        canvas.drawCircle(pos, s * 0.55, paint);
+      }
+    }
+  }
+
+  static Path _starPath(Offset c, double r, double rot) {
+    final path = Path();
+    for (var i = 0; i < 10; i++) {
+      final radius = i.isEven ? r : r * 0.45;
+      final a = rot + i * math.pi / 5 - math.pi / 2;
+      final pt = c + Offset(math.cos(a) * radius, math.sin(a) * radius);
+      i == 0 ? path.moveTo(pt.dx, pt.dy) : path.lineTo(pt.dx, pt.dy);
+    }
+    return path..close();
+  }
+
+  @override
+  bool shouldRepaint(_BurstPainter old) => old.t != t;
+}
+
+class _Particle {
+  const _Particle({
+    required this.angle,
+    required this.distance,
+    required this.size,
+    required this.star,
+    required this.color,
+  });
+  final double angle;
+  final double distance;
+  final double size;
+  final bool star;
+  final Color color;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
-// Background + particles
+// Background
 // ═══════════════════════════════════════════════════════════════════════════
 
 class _AmbientGlowPainter extends CustomPainter {
@@ -1325,85 +1468,4 @@ class _AmbientGlowPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _ParticleBurst extends StatefulWidget {
-  const _ParticleBurst();
-
-  @override
-  State<_ParticleBurst> createState() => _ParticleBurstState();
-}
-
-class _ParticleBurstState extends State<_ParticleBurst>
-    with SingleTickerProviderStateMixin {
-  static const _count = 30;
-
-  late final AnimationController _controller = AnimationController(
-    duration: const Duration(milliseconds: 1200),
-    vsync: this,
-  )..forward();
-  late final Animation<double> _animation = CurvedAnimation(
-    parent: _controller,
-    curve: Curves.easeOutExpo,
-  );
-
-  final _random = math.Random();
-  late final _angles = List.generate(
-    _count,
-    (_) => _random.nextDouble() * 2 * math.pi,
-  );
-  late final _distances = List.generate(
-    _count,
-    (_) => 80 + _random.nextDouble() * 140,
-  );
-  late final _sizes = List.generate(
-    _count,
-    (_) => 16 + _random.nextDouble() * 20,
-  );
-  late final _rotations = List.generate(
-    _count,
-    (_) => _random.nextDouble() * 2 * math.pi,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedBuilder(
-        animation: _animation,
-        builder: (context, _) {
-          final t = _animation.value;
-          return Stack(
-            alignment: Alignment.center,
-            children: List.generate(_count, (i) {
-              final distance = _distances[i] * t;
-              return Transform.translate(
-                offset: Offset(
-                  math.cos(_angles[i]) * distance,
-                  math.sin(_angles[i]) * distance,
-                ),
-                child: Transform.rotate(
-                  angle: _rotations[i] + t * 2,
-                  child: Opacity(
-                    opacity: (1.0 - t).clamp(0.0, 1.0),
-                    child: Icon(
-                      Icons.star_rounded,
-                      color: _C.gold,
-                      size: _sizes[i] * (1 - t * 0.5),
-                      shadows: const [Shadow(color: _C.gold, blurRadius: 12)],
-                    ),
-                  ),
-                ),
-              );
-            }),
-          );
-        },
-      ),
-    );
-  }
 }

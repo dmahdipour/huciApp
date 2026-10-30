@@ -119,4 +119,41 @@ class UserProvider extends ChangeNotifier {
       await prefs.setString('user_data', jsonEncode(_currentUser!.toJson()));
     }
   }
+
+  void addPointsLocally(int points) {
+    if (_currentUser != null) {
+      final currentScore = _currentUser!.score;
+      _currentUser = _currentUser!.copyWith(score: currentScore + points);
+      _saveToPrefs();
+      notifyListeners();
+    }
+  }
+
+  Future<void> fetchScoreFromApi() async {
+    try {
+      final response = await ApiService.instance.getScore();
+
+      if (response.success && response.data != null) {
+        final dynamic data = response.data;
+        int? newScore;
+
+        if (data is Map) {
+          newScore = data['score'] as int?;
+        } else if (data is int) {
+          newScore = data;
+        }
+
+        if (newScore != null &&
+            _currentUser != null &&
+            _currentUser!.score != newScore) {
+          _currentUser = _currentUser!.copyWith(score: newScore);
+          await _saveToPrefs();
+          notifyListeners();
+          debugPrint('Score synced from API: $newScore');
+        }
+      }
+    } catch (e) {
+      debugPrint('Error fetching score from API: $e');
+    }
+  }
 }

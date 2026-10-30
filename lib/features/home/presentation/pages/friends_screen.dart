@@ -294,7 +294,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
                 ),
               ),
               icon: const Icon(Icons.share_outlined, size: 18),
-              label: Text(MaterialLocalizations.of(context).shareButtonLabel),
+              label: Text(localizations.share),
             ),
           ),
         ],

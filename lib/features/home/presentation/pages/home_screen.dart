@@ -40,6 +40,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (mounted) {
+      Provider.of<UserProvider>(context, listen: false).fetchScoreFromApi();
+    }
     _init();
   }
 
@@ -49,13 +52,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     super.dispose();
   }
 
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      Provider.of<UserProvider>(context, listen: false).fetchScoreFromApi();
+    }
+  }
+
   Future<void> _init() async {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     _checkAndShowWelcome(prefs);
     await VersionChecker.checkAndShowDialog(context, waitForWelcome: true);
     _fetchInitialUnreadCount();
-    await _fetchScore();
   }
 
   Future<void> _fetchInitialUnreadCount() async {
@@ -69,28 +78,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (response.success && response.data != null) {
       final count = response.data!['message_count'] ?? 0;
       await userProvider.updateNotificationCount(count);
-    }
-  }
-
-  Future<void> _fetchScore() async {
-    if (!mounted) return;
-
-    final response = await ApiService.instance.getScore();
-    if (!mounted) return;
-
-    if (response.success && response.data != null) {
-      int? newScore;
-
-      if (response.data is int) {
-        newScore = response.data as int;
-      } else if (response.data is Map<String, dynamic>) {
-        newScore = (response.data as Map<String, dynamic>)['score'] as int?;
-      }
-
-      if (newScore != null) {
-        final userProvider = Provider.of<UserProvider>(context, listen: false);
-        await userProvider.updateScore(newScore);
-      }
     }
   }
 

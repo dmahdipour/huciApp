@@ -408,7 +408,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   // Keep in sync with ChanceflipPlayScreen
   static const List<int> _levelQuestions = [1, 2, 3, 4, 7];
   static const List<int> _levelTimes = [5, 8, 12, 15, 16];
-  static const List<int> _levelPoints = [1, 2, 3, 4, 5];
+  static const List<int> _levelPoints = [1, 2, 3, 4, 15];
 
   /// Rules at a glance: the question type + a level table.
   Widget _buildRulesCard(AppLocalizations localizations) {
