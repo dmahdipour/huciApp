@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/localization/app_localizations.dart';
@@ -44,7 +46,8 @@ class MediaScreen extends StatefulWidget {
   State<MediaScreen> createState() => _MediaScreenState();
 }
 
-class _MediaScreenState extends State<MediaScreen> with WidgetsBindingObserver {
+class _MediaScreenState extends State<MediaScreen>
+    with WidgetsBindingObserver, PageMusic {
   static const _watchedKey = 'media_watched_at';
   static const int _unlockSeconds = 5;
   static const _listPadding = EdgeInsets.fromLTRB(16, 4, 16, 32);
@@ -67,6 +70,8 @@ class _MediaScreenState extends State<MediaScreen> with WidgetsBindingObserver {
   );
 
   // ───────────────────────────────────────────────────────────── lifecycle
+  @override
+  AppMusic get pageMusic => AppMusic.video;
 
   @override
   void initState() {

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/story_model.dart';
@@ -17,7 +19,7 @@ class StoriesScreen extends StatefulWidget {
   State<StoriesScreen> createState() => _StoriesScreenState();
 }
 
-class _StoriesScreenState extends State<StoriesScreen> {
+class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
   // Palette — flat surfaces, accent only per language
   static const _surface = Color(0xFF0F172A);
   static const _border = Color(0x1AFFFFFF); // ~10% white
@@ -27,6 +29,9 @@ class _StoriesScreenState extends State<StoriesScreen> {
   bool _isLoading = true;
   String? _errorMessage;
   List<StoryModel> _stories = [];
+
+  @override
+  AppMusic get pageMusic => AppMusic.play;
 
   @override
   void initState() {

@@ -3,6 +3,8 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
@@ -16,7 +18,8 @@ class ChanceflipPlayScreen extends StatefulWidget {
   State<ChanceflipPlayScreen> createState() => _ChanceflipPlayScreenState();
 }
 
-class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
+class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
+    with PageMusic {
   // Palette — one accent, flat surfaces
   static const _accent = Color(0xFF3B82F6);
   static const _surface = Color(0xFF0F172A);
@@ -46,6 +49,9 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen> {
   int? _divisor;
   bool? _isRemainderZero;
   Timer? _timer;
+
+  @override
+  AppMusic get pageMusic => AppMusic.chanceFlip;
 
   @override
   void initState() {

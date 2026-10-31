@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import '../../../../core/providers/language_provider.dart';
@@ -18,7 +20,8 @@ class ChanceflipGameScreen extends StatefulWidget {
   State<ChanceflipGameScreen> createState() => _ChanceflipGameScreenState();
 }
 
-class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
+class _ChanceflipGameScreenState extends State<ChanceflipGameScreen>
+    with PageMusic {
   // Palette — one accent, flat surfaces
   static const _accent = Color(0xFF3B82F6);
   static const _surface = Color(0xFF0F172A);
@@ -40,6 +43,9 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
     'آدمیان ندیده غیر از شانس',
     'پرس پرسان ز هم که شانس کجاست',
   ];
+
+  @override
+  AppMusic get pageMusic => AppMusic.chanceFlip;
 
   @override
   void initState() {

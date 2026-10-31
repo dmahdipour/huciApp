@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
@@ -29,12 +31,16 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver, PageMusic {
   int _selectedIndex = 0;
 
   // Must live in State — a local in build() resets on every rebuild,
   // so "press back twice to exit" could fail.
   DateTime? _lastBackPress;
+
+  @override
+  AppMusic get pageMusic => AppMusic.main;
 
   @override
   void initState() {
@@ -97,6 +103,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   void _showWelcomeOverlay() {
     if (!mounted) return;
+    preserveMusicPositionOnNextReturn();
     showDialog(
       context: context,
       barrierDismissible: false,
