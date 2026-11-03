@@ -6,6 +6,7 @@ import '../../../../core/models/membership_type.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class AccountTypeSelector extends StatelessWidget {
   /// Server value of the user's role (Persian strings, e.g. 'عمومی').
@@ -150,13 +151,10 @@ class AccountTypeSelector extends StatelessWidget {
                 type: _types[i],
                 label: _types[i].label(lang),
                 selected: i == selectedIndex,
-                onTap:
-                    () => _handleTap(
-                      context,
-                      _types[i],
-                      lang,
-                      i == selectedIndex,
-                    ),
+                onTap: TapSound.withRequiredSound(
+                  () =>
+                      _handleTap(context, _types[i], lang, i == selectedIndex),
+                ),
               ),
             ),
           ],
@@ -206,7 +204,7 @@ class _Segment extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: TapSound.withSound(onTap),
           borderRadius: radius,
           splashColor: type.color.withValues(alpha: 0.14),
           highlightColor: type.color.withValues(alpha: 0.08),

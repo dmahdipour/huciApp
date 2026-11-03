@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class GameGuideScreen extends StatelessWidget {
   const GameGuideScreen({super.key});
@@ -87,7 +88,9 @@ class GameGuideScreen extends StatelessWidget {
                         label: localizations.game,
                         color: const Color(0xFFFFC107), // Amber
                         icon: Icons.sports_esports,
-                        onTap: () => _showGameDetails(context, data.play),
+                        onTap: TapSound.withRequiredSound(
+                          () => _showGameDetails(context, data.play),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -97,7 +100,9 @@ class GameGuideScreen extends StatelessWidget {
                         label: localizations.play,
                         color: const Color(0xFFFF5722), // Deep Orange
                         icon: Icons.play_arrow_outlined,
-                        onTap: () => _showPlayDetails(context, data.play),
+                        onTap: TapSound.withRequiredSound(
+                          () => _showPlayDetails(context, data.play),
+                        ),
                       ),
                     ),
                   ],
@@ -114,8 +119,9 @@ class GameGuideScreen extends StatelessWidget {
                         label: localizations.miniGame,
                         color: const Color(0xFF2196F3), // Blue
                         icon: Icons.casino,
-                        onTap:
-                            () => _showMiniGameDetails(context, data.miniGames),
+                        onTap: TapSound.withRequiredSound(
+                          () => _showMiniGameDetails(context, data.miniGames),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -125,7 +131,9 @@ class GameGuideScreen extends StatelessWidget {
                         label: localizations.mediaLabel,
                         color: const Color(0xFF4CAF50), // Green
                         icon: Icons.movie,
-                        onTap: () => _showMediaDetails(context, data.media),
+                        onTap: TapSound.withRequiredSound(
+                          () => _showMediaDetails(context, data.media),
+                        ),
                       ),
                     ),
                   ],
@@ -252,7 +260,7 @@ class GameGuideScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
@@ -374,10 +382,10 @@ class GameGuideScreen extends StatelessWidget {
             actions: [
               if (section.videoUrl.isNotEmpty)
                 TextButton(
-                  onPressed: () {
+                  onPressed: TapSound.withSound(() {
                     Navigator.pop(context);
                     _launchURL(section.videoUrl);
-                  },
+                  }),
                   child: Text(
                     AppLocalizations.of(
                       context.read<LanguageProvider>().currentLanguage,
@@ -386,7 +394,7 @@ class GameGuideScreen extends StatelessWidget {
                   ),
                 ),
               TextButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: TapSound.withSound(() => Navigator.pop(context)),
                 child: Text(
                   AppLocalizations.of(
                     context.read<LanguageProvider>().currentLanguage,

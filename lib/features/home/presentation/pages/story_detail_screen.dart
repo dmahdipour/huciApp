@@ -8,6 +8,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
 import 'report_bottom_sheet.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class StoryDetailScreen extends StatefulWidget {
   final StoryModel story;
@@ -165,7 +166,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
               child: SizedBox(
                 height: 50,
                 child: FilledButton.icon(
-                  onPressed: () => _openWriteSheet(localizations),
+                  onPressed: TapSound.withSound(
+                    () => _openWriteSheet(localizations),
+                  ),
                   icon: const Icon(Icons.edit_outlined, size: 18),
                   label: Text(localizations.writeSentence),
                   style: FilledButton.styleFrom(
@@ -196,7 +199,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
         children: [
           GlassIconButton(
             icon: Icons.arrow_back_ios_new,
-            onTap: () => Navigator.pop(context),
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -404,92 +407,89 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                       width: double.infinity,
                       height: 48,
                       child: ElevatedButton(
-                        onPressed:
-                            isLengthValid && !isSubmitting
-                                ? () async {
-                                  setSheetState(() {
-                                    isSubmitting = true;
-                                    submitError = null;
-                                  });
-                                  final text = controller.text.trim();
+                        onPressed: TapSound.withSound(
+                          isLengthValid && !isSubmitting
+                              ? () async {
+                                setSheetState(() {
+                                  isSubmitting = true;
+                                  submitError = null;
+                                });
+                                final text = controller.text.trim();
 
-                                  final response = await ApiService.instance
-                                      .addNewSentence(
-                                        storyId: widget.story.id,
-                                        sentence: text,
-                                      );
-
-                                  if (!mounted) return;
-
-                                  if (response.success) {
-                                    _writtenStoryIds.add(widget.story.id);
-
-                                    final scoreData = response.data;
-                                    final addedScoreStr =
-                                        scoreData is Map
-                                            ? scoreData['addedScore'] as String?
-                                            : null;
-                                    final addedScore =
-                                        addedScoreStr != null
-                                            ? int.tryParse(addedScoreStr)
-                                            : null;
-
-                                    if (addedScore != null) {
-                                      final userProvider =
-                                          Provider.of<UserProvider>(
-                                            context,
-                                            listen: false,
-                                          );
-                                      final currentScore = userProvider.score;
-                                      await userProvider.updateScore(
-                                        currentScore + addedScore,
-                                      );
-                                    }
-
-                                    Navigator.pop(sheetCtx);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Row(
-                                          children: [
-                                            const Icon(
-                                              Icons.check_circle_rounded,
-                                              color: Colors.white,
-                                              size: 20,
-                                            ),
-                                            const SizedBox(width: 8),
-                                            Expanded(
-                                              child: Text(
-                                                addedScore != null
-                                                    ? '${localizations.sentenceSubmitted} (+$addedScore ${localizations.points})'
-                                                    : localizations
-                                                        .sentenceSubmitted,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        backgroundColor: const Color(
-                                          0xFF10B981,
-                                        ),
-                                        behavior: SnackBarBehavior.floating,
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                      ),
+                                final response = await ApiService.instance
+                                    .addNewSentence(
+                                      storyId: widget.story.id,
+                                      sentence: text,
                                     );
-                                    await _loadSentences();
-                                  } else {
-                                    setSheetState(() {
-                                      isSubmitting = false;
-                                      submitError =
-                                          response.message.isNotEmpty
-                                              ? response.message
-                                              : localizations.reportError;
-                                    });
+
+                                if (!mounted) return;
+
+                                if (response.success) {
+                                  _writtenStoryIds.add(widget.story.id);
+
+                                  final scoreData = response.data;
+                                  final addedScoreStr =
+                                      scoreData is Map
+                                          ? scoreData['addedScore'] as String?
+                                          : null;
+                                  final addedScore =
+                                      addedScoreStr != null
+                                          ? int.tryParse(addedScoreStr)
+                                          : null;
+
+                                  if (addedScore != null) {
+                                    final userProvider =
+                                        Provider.of<UserProvider>(
+                                          context,
+                                          listen: false,
+                                        );
+                                    final currentScore = userProvider.score;
+                                    await userProvider.updateScore(
+                                      currentScore + addedScore,
+                                    );
                                   }
+
+                                  Navigator.pop(sheetCtx);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Expanded(
+                                            child: Text(
+                                              addedScore != null
+                                                  ? '${localizations.sentenceSubmitted} (+$addedScore ${localizations.points})'
+                                                  : localizations
+                                                      .sentenceSubmitted,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      backgroundColor: const Color(0xFF10B981),
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  );
+                                  await _loadSentences();
+                                } else {
+                                  setSheetState(() {
+                                    isSubmitting = false;
+                                    submitError =
+                                        response.message.isNotEmpty
+                                            ? response.message
+                                            : localizations.reportError;
+                                  });
                                 }
-                                : null,
+                              }
+                              : null,
+                        ),
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
                           backgroundColor: accent,
@@ -611,7 +611,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
     final flag = Padding(
       padding: const EdgeInsets.only(top: 6),
       child: ReportFlagButton(
-        onTap: () => ReportBottomSheet.show(context, sentenceId: sentence.id),
+        onTap: TapSound.withRequiredSound(
+          () => ReportBottomSheet.show(context, sentenceId: sentence.id),
+        ),
       ),
     );
 
@@ -687,7 +689,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
           ),
           const SizedBox(height: 20),
           FilledButton(
-            onPressed: _loadSentences,
+            onPressed: TapSound.withSound(_loadSentences),
             style: FilledButton.styleFrom(
               backgroundColor: const Color(0xFF3B82F6),
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),

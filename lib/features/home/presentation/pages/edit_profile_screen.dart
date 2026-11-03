@@ -7,6 +7,7 @@ import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -102,10 +103,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   localizations.changePhoto,
                   style: const TextStyle(color: Colors.white),
                 ),
-                onTap: () {
+                onTap: TapSound.withSound(() {
                   Navigator.pop(context);
                   _pickImage();
-                },
+                }),
               ),
               if (hasCurrentImage)
                 ListTile(
@@ -117,10 +118,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     localizations.viewPhoto,
                     style: const TextStyle(color: Colors.white),
                   ),
-                  onTap: () {
+                  onTap: TapSound.withSound(() {
                     Navigator.pop(context);
                     _viewAvatar();
-                  },
+                  }),
                 ),
               const SizedBox(height: 8),
             ],
@@ -260,7 +261,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 20),
 
                   GestureDetector(
-                    onTap: _showAvatarOptions,
+                    onTap: TapSound.withSound(_showAvatarOptions),
                     child: Container(
                       width: 120,
                       height: 120,
@@ -386,7 +387,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _saveProfile,
+                      onPressed: TapSound.withSound(
+                        _isLoading ? null : _saveProfile,
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF00CED1),
                         shape: RoundedRectangleBorder(

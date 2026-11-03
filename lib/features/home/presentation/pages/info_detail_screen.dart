@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class InfoDetailScreen extends StatelessWidget {
   final InfoSection section;
@@ -101,7 +102,9 @@ class InfoDetailScreen extends StatelessWidget {
                   // Watch Video Button (if URL exists)
                   if (section.videoUrl.isNotEmpty)
                     GestureDetector(
-                      onTap: () => _launchURL(section.videoUrl),
+                      onTap: TapSound.withSound(
+                        () => _launchURL(section.videoUrl),
+                      ),
                       child: Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(vertical: 16),

@@ -10,6 +10,7 @@ import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import 'chanceflip_game_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ChanceflipPlayScreen extends StatefulWidget {
   const ChanceflipPlayScreen({super.key});
@@ -267,7 +268,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                     width: double.infinity,
                     height: 48,
                     child: FilledButton(
-                      onPressed: () {
+                      onPressed: TapSound.withSound(() {
                         Navigator.pop(dialogContext);
                         // Fresh lobby instance so initState re-checks status.
                         Navigator.of(context).pushAndRemoveUntil(
@@ -276,7 +277,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                           ),
                           (route) => route.isFirst,
                         );
-                      },
+                      }),
                       style: FilledButton.styleFrom(
                         backgroundColor: _accent,
                         foregroundColor: Colors.white,
@@ -343,11 +344,12 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                         IconButton(
                           icon: const Icon(Icons.close_rounded),
                           color: Colors.white,
-                          onPressed:
-                              () =>
-                                  _isPlaying
-                                      ? _gameOver()
-                                      : Navigator.maybePop(context),
+                          onPressed: TapSound.withSound(
+                            () =>
+                                _isPlaying
+                                    ? _gameOver()
+                                    : Navigator.maybePop(context),
+                          ),
                         ),
                         Expanded(
                           child: Text(
@@ -497,8 +499,9 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                             label: localizations.trueBtn,
                             icon: Icons.check_rounded,
                             color: _green,
-                            onTap:
-                                _isPlaying ? () => _handleAnswer(true) : null,
+                            onTap: TapSound.withSound(
+                              _isPlaying ? () => _handleAnswer(true) : null,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -507,8 +510,9 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                             label: localizations.falseBtn,
                             icon: Icons.close_rounded,
                             color: _red,
-                            onTap:
-                                _isPlaying ? () => _handleAnswer(false) : null,
+                            onTap: TapSound.withSound(
+                              _isPlaying ? () => _handleAnswer(false) : null,
+                            ),
                           ),
                         ),
                       ],
@@ -578,7 +582,7 @@ class _AnswerButton extends StatelessWidget {
     return SizedBox(
       height: 56,
       child: FilledButton.icon(
-        onPressed: onTap,
+        onPressed: TapSound.withSound(onTap),
         style: FilledButton.styleFrom(
           backgroundColor: color,
           foregroundColor: Colors.white,

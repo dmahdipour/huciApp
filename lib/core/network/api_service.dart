@@ -9,7 +9,7 @@ class ApiService {
   ApiService._();
   static final ApiService instance = ApiService._();
 
-  static const String _baseUrl = 'https://api.chanceflip.com';
+  static const String _baseUrl = 'https://api.chanceflip.ir';
   static const String _apiVersion = '/api/v2';
   static const Duration _timeout = Duration(seconds: 15);
 

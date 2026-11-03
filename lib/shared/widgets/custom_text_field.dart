@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/tap_sound.dart';
 
 class CustomTextField extends StatefulWidget {
   final String hintText;
@@ -51,8 +52,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       color: Colors.white38,
                       size: 20,
                     ),
-                    onPressed:
-                        () => setState(() => _obscureText = !_obscureText),
+                    onPressed: TapSound.withSound(
+                      () => setState(() => _obscureText = !_obscureText),
+                    ),
                   )
                   : null,
           hintText: widget.hintText,

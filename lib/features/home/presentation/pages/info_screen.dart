@@ -4,6 +4,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class InfoScreen extends StatelessWidget {
   const InfoScreen({super.key});
@@ -52,7 +53,9 @@ class InfoScreen extends StatelessWidget {
             for (final section in sections) ...[
               _SectionCard(
                 section: section,
-                onTap: () => _showSectionSheet(context, section, localizations),
+                onTap: TapSound.withRequiredSound(
+                  () => _showSectionSheet(context, section, localizations),
+                ),
               ),
               const SizedBox(height: 14),
             ],
@@ -210,7 +213,9 @@ class _SectionSheet extends StatelessWidget {
                         width: double.infinity,
                         height: 50,
                         child: FilledButton.icon(
-                          onPressed: () => _openVideo(context),
+                          onPressed: TapSound.withSound(
+                            () => _openVideo(context),
+                          ),
                           style: FilledButton.styleFrom(
                             backgroundColor: accent,
                             foregroundColor: const Color(0xFF0A1628),
@@ -256,7 +261,7 @@ class _SectionCard extends StatelessWidget {
       borderRadius: radius,
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: TapSound.withSound(onTap),
         splashColor: accent.withOpacity(0.12),
         highlightColor: accent.withOpacity(0.06),
         child: Container(

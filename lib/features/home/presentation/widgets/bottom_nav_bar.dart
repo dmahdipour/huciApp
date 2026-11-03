@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../../core/utils/tap_sound.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 
@@ -46,7 +47,7 @@ class BottomNavBar extends StatelessWidget {
               return Expanded(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => onTapped(i),
+                  onTap: TapSound.withSound(() => onTapped(i)),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [

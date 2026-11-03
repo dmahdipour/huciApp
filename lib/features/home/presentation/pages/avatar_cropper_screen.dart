@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:image/image.dart' as img;
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 enum _CropHandle { topLeft, topRight, bottomLeft, bottomRight }
 
@@ -299,7 +300,7 @@ class _AvatarCropperScreenState extends State<AvatarCropperScreen>
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+          onPressed: TapSound.withSound(() => Navigator.pop(context)),
         ),
         title: Text(
           localizations.editProfilePicture,
@@ -310,8 +311,9 @@ class _AvatarCropperScreenState extends State<AvatarCropperScreen>
         ),
         actions: [
           TextButton(
-            onPressed:
-                (_isProcessing || _cropRect == null) ? null : _cropAndSave,
+            onPressed: TapSound.withSound(
+              (_isProcessing || _cropRect == null) ? null : _cropAndSave,
+            ),
             child:
                 _isProcessing
                     ? const SizedBox(

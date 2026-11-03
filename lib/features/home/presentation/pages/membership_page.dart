@@ -4,6 +4,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/membership_type.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MembershipPage extends StatelessWidget {
   final MembershipType membershipType;
@@ -40,7 +41,9 @@ class MembershipPage extends StatelessWidget {
         iconTheme: const IconThemeData(color: Colors.white),
         leading: GlassIconButton(
           icon: Icons.arrow_back_ios,
-          onTap: () => Navigator.of(context).maybePop(),
+          onTap: TapSound.withRequiredSound(
+            () => Navigator.of(context).maybePop(),
+          ),
         ),
         title: Text(
           title,
@@ -220,7 +223,9 @@ class MembershipPage extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () => _showRequestDialog(context, localizations),
+                    onPressed: TapSound.withSound(
+                      () => _showRequestDialog(context, localizations),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           isProducer
@@ -321,7 +326,7 @@ class MembershipPage extends StatelessWidget {
             ),
             actions: [
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: TapSound.withSound(() => Navigator.pop(context)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
                       membershipType == MembershipType.producer

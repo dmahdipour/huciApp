@@ -10,6 +10,7 @@ import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
 import '../../../../core/utils/version_checker.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -147,7 +148,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             actions: [
               TextButton.icon(
-                onPressed: () => _handleResendCode(email),
+                onPressed: TapSound.withSound(() => _handleResendCode(email)),
                 icon: const Icon(Icons.refresh, size: 18),
                 label: Text(loc.resendCode),
                 style: TextButton.styleFrom(
@@ -155,7 +156,7 @@ class _LoginFormState extends State<LoginForm> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () {
+                onPressed: TapSound.withSound(() {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
@@ -164,7 +165,7 @@ class _LoginFormState extends State<LoginForm> {
                           (context) => EmailVerificationScreen(email: email),
                     ),
                   );
-                },
+                }),
                 icon: const Icon(Icons.arrow_forward_ios_outlined, size: 18),
                 label: Text(loc.enterCode),
                 style: ElevatedButton.styleFrom(
@@ -294,8 +295,9 @@ class _LoginFormState extends State<LoginForm> {
                       : Icons.visibility_outlined,
                   color: Colors.white54,
                 ),
-                onPressed:
-                    () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: TapSound.withSound(
+                  () => setState(() => _obscurePassword = !_obscurePassword),
+                ),
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
@@ -314,13 +316,14 @@ class _LoginFormState extends State<LoginForm> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed:
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ForgotPasswordEmailScreen(),
-                    ),
+              onPressed: TapSound.withSound(
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ForgotPasswordEmailScreen(),
                   ),
+                ),
+              ),
               child: Text(
                 loc.forgotPassword,
                 style: const TextStyle(
@@ -345,7 +348,7 @@ class _LoginFormState extends State<LoginForm> {
           const SizedBox(height: 16),
 
           ElevatedButton(
-            onPressed: _isLoading ? null : _login,
+            onPressed: TapSound.withSound(_isLoading ? null : _login),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: const Color(0xFF00CED1),

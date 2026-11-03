@@ -8,6 +8,7 @@ import '../../../../core/network/api_service.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/models/user_model.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
@@ -371,7 +372,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : _verifyCode,
+                    onPressed: TapSound.withSound(
+                      _isLoading ? null : _verifyCode,
+                    ),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: const Color(0xFF00CED1),
@@ -407,7 +410,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 ),
                 const SizedBox(height: 20),
                 TextButton(
-                  onPressed: _canResend && !_isLoading ? _resendCode : null,
+                  onPressed: TapSound.withSound(
+                    _canResend && !_isLoading ? _resendCode : null,
+                  ),
                   child: Text(
                     _canResend
                         ? loc.resendCode

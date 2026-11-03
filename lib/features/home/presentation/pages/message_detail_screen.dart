@@ -5,14 +5,12 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/message_model.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MessageDetailScreen extends StatelessWidget {
   final MessageModel message;
 
-  const MessageDetailScreen({
-    super.key,
-    required this.message,
-  });
+  const MessageDetailScreen({super.key, required this.message});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +25,9 @@ class MessageDetailScreen extends StatelessWidget {
         elevation: 0,
         leading: GlassIconButton(
           icon: Icons.arrow_back_ios_new,
-          onTap: () => Navigator.of(context).maybePop(),
+          onTap: TapSound.withRequiredSound(
+            () => Navigator.of(context).maybePop(),
+          ),
         ),
         title: Text(
           localizations.messages,
@@ -143,7 +143,10 @@ class MessageDetailScreen extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      _formatDateTime(context, message.createdAt),
+                                      _formatDateTime(
+                                        context,
+                                        message.createdAt,
+                                      ),
                                       style: TextStyle(
                                         color: Colors.white.withOpacity(0.6),
                                         fontSize: 12,
@@ -191,7 +194,9 @@ class MessageDetailScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  message.isRead ? localizations.messageRead : localizations.messageUnread,
+                                  message.isRead
+                                      ? localizations.messageRead
+                                      : localizations.messageUnread,
                                   style: TextStyle(
                                     color:
                                         message.isRead
@@ -295,7 +300,9 @@ class MessageDetailScreen extends StatelessWidget {
   String _formatDateTime(BuildContext context, DateTime dateTime) {
     final now = DateTime.now();
     final difference = now.difference(dateTime);
-    final localizations = AppLocalizations(context.read<LanguageProvider>().currentLanguage);
+    final localizations = AppLocalizations(
+      context.read<LanguageProvider>().currentLanguage,
+    );
 
     if (difference.inMinutes < 1) {
       return localizations.justNow;

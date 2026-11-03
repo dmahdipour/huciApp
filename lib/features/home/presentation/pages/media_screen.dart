@@ -17,6 +17,7 @@ import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Palette
@@ -465,7 +466,7 @@ class _MediaScreenState extends State<MediaScreen>
                 watched: at != null,
                 unlocked: at != null && _isUnlocked(at),
                 secondsLeft: at == null ? 0 : _secondsLeft(at),
-                onTap: () => _openVideo(media),
+                onTap: TapSound.withRequiredSound(() => _openVideo(media)),
                 onLike: () => _onLikeTap(media),
               ),
             );
@@ -506,7 +507,9 @@ class _Header extends StatelessWidget {
             children: [
               GlassIconButton(
                 icon: Icons.arrow_back_ios_new,
-                onTap: () => Navigator.maybePop(context),
+                onTap: TapSound.withRequiredSound(
+                  () => Navigator.maybePop(context),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -661,7 +664,7 @@ class _MediaCardState extends State<_MediaCard> {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: widget.onTap,
+          onTap: TapSound.withSound(widget.onTap),
           onHighlightChanged: (v) => setState(() => _pressed = v),
           splashColor: Colors.white.withValues(alpha: 0.04),
           highlightColor: Colors.transparent,
@@ -711,7 +714,7 @@ class _MediaCardState extends State<_MediaCard> {
                           watched: widget.watched,
                           unlocked: widget.unlocked,
                           secondsLeft: widget.secondsLeft,
-                          onTap: widget.onLike,
+                          onTap: TapSound.withRequiredSound(widget.onLike),
                         ),
                         const Spacer(),
                         Icon(
@@ -863,7 +866,7 @@ class _LikeButton extends StatelessWidget {
       color: active ? _C.red.withValues(alpha: 0.14) : _C.surfaceHi,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
-        onTap: onTap,
+        onTap: TapSound.withSound(onTap),
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -1105,7 +1108,7 @@ class _StateView extends StatelessWidget {
           if (actionLabel != null && onAction != null) ...[
             const SizedBox(height: 20),
             FilledButton.icon(
-              onPressed: onAction,
+              onPressed: TapSound.withSound(onAction),
               style: FilledButton.styleFrom(
                 backgroundColor: _C.accent,
                 foregroundColor: _C.bg,
@@ -1202,7 +1205,7 @@ class _ScorePopupState extends State<_ScorePopup>
   Widget build(BuildContext context) {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: _close,
+      onTap: TapSound.withSound(_close),
       child: Center(
         child: SizedBox(
           width: 320,

@@ -10,9 +10,14 @@ mixin PageMusic<T extends StatefulWidget> on State<T> implements RouteAware {
   AppMusic get pageMusic;
   MusicProvider get _music => context.read<MusicProvider>();
   bool _restartOnNextReturn = true;
+  bool _keepPlayingWhileCovered = false;
 
   void preserveMusicPositionOnNextReturn() {
     _restartOnNextReturn = false;
+  }
+
+  void keepMusicPlayingWhileCovered() {
+    _keepPlayingWhileCovered = true;
   }
 
   @override
@@ -27,7 +32,7 @@ mixin PageMusic<T extends StatefulWidget> on State<T> implements RouteAware {
   void didChangeDependencies() {
     super.didChangeDependencies();
     final route = ModalRoute.of(context);
-    if (route != null) routeObserver.subscribe(this, route);
+    if (route is PageRoute<dynamic>) routeObserver.subscribe(this, route);
   }
 
   @override
@@ -37,17 +42,20 @@ mixin PageMusic<T extends StatefulWidget> on State<T> implements RouteAware {
   }
 
   @override
-  void didPushNext() => _music.pause();
+  void didPushNext() {
+    if (!_keepPlayingWhileCovered) _music.pause();
+  }
 
   @override
   void didPopNext() {
+    _keepPlayingWhileCovered = false;
     final restart = _restartOnNextReturn;
     _restartOnNextReturn = true;
     _music.playFor(pageMusic, restart: restart);
   }
 
   @override
-  void didPop() => _music.stop();
+  void didPop() {}
 
   @override
   void didPush() => _music.playFor(pageMusic);

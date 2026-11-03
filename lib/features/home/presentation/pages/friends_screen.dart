@@ -8,6 +8,7 @@ import '../../../../core/network/api_service.dart';
 import '../../../../core/models/friend_model.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../widgets/friends_list_widget.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class FriendsScreen extends StatefulWidget {
   const FriendsScreen({super.key});
@@ -203,7 +204,9 @@ class _FriendsScreenState extends State<FriendsScreen> {
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               borderRadius: BorderRadius.circular(12),
-              onTap: () => _copyCode(referralCode, localizations),
+              onTap: TapSound.withSound(
+                () => _copyCode(referralCode, localizations),
+              ),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(16, 14, 8, 14),
                 decoration: BoxDecoration(
@@ -278,10 +281,11 @@ class _FriendsScreenState extends State<FriendsScreen> {
           SizedBox(
             height: 46,
             child: FilledButton.icon(
-              onPressed:
-                  () => Share.share(
-                    '${localizations.joinHuciUsingMyReferralCode} $referralCode',
-                  ),
+              onPressed: TapSound.withSound(
+                () => Share.share(
+                  '${localizations.joinHuciUsingMyReferralCode} $referralCode',
+                ),
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: _accent,
                 foregroundColor: const Color(0xFF07101E),

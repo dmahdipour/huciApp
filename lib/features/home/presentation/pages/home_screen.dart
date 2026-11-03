@@ -101,10 +101,11 @@ class _HomeScreenState extends State<HomeScreen>
     }
   }
 
-  void _showWelcomeOverlay() {
+  Future<void> _showWelcomeOverlay() async {
     if (!mounted) return;
     preserveMusicPositionOnNextReturn();
-    showDialog(
+    keepMusicPlayingWhileCovered();
+    await showDialog<void>(
       context: context,
       barrierDismissible: false,
       barrierColor: Colors.black.withValues(alpha: 0.7),
@@ -112,6 +113,9 @@ class _HomeScreenState extends State<HomeScreen>
           (context) =>
               WelcomeOverlay(onClose: () => Navigator.of(context).pop()),
     );
+    if (mounted) {
+      await context.read<MusicProvider>().playFor(pageMusic);
+    }
   }
 
   void _onBottomNavTapped(int index) {

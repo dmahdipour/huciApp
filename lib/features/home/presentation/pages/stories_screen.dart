@@ -11,6 +11,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
 import 'story_detail_screen.dart';
 import 'report_bottom_sheet.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class StoriesScreen extends StatefulWidget {
   const StoriesScreen({super.key});
@@ -166,7 +167,7 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
         children: [
           GlassIconButton(
             icon: Icons.arrow_back_ios_new,
-            onTap: () => Navigator.pop(context),
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -223,7 +224,7 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
             child: _StoryCard(
               story: story,
               accent: _accentFor(story.language),
-              onTap: () => _openStory(story),
+              onTap: TapSound.withRequiredSound(() => _openStory(story)),
               onLongPress: () => _reportStory(story),
             ),
           ),
@@ -261,7 +262,7 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
             if (showRetry) ...[
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: _loadStories,
+                onPressed: TapSound.withSound(_loadStories),
                 style: FilledButton.styleFrom(
                   backgroundColor: _primary,
                   padding: const EdgeInsets.symmetric(
@@ -403,7 +404,7 @@ class _StoryCard extends StatelessWidget {
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: onTap,
+            onTap: TapSound.withSound(onTap),
             onLongPress: onLongPress,
             splashColor: accent.withOpacity(0.12),
             highlightColor: accent.withOpacity(0.06),

@@ -9,6 +9,7 @@ import '../../../auth/presentation/pages/auth_screen.dart';
 import '../pages/edit_profile_screen.dart';
 import '../pages/settings_screen.dart';
 import 'language_selector_dialog.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ProfileBottomSheet extends StatelessWidget {
   const ProfileBottomSheet({super.key});
@@ -65,7 +66,7 @@ class ProfileBottomSheet extends StatelessWidget {
                 context,
                 Icons.person_outline,
                 localizations.editProfile,
-                onTap: () {
+                onTap: TapSound.withSound(() {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
@@ -73,13 +74,13 @@ class ProfileBottomSheet extends StatelessWidget {
                       builder: (context) => const EditProfileScreen(),
                     ),
                   );
-                },
+                }),
               ),
               _buildSheetItem(
                 context,
                 Icons.settings_outlined,
                 localizations.settings,
-                onTap: () {
+                onTap: TapSound.withSound(() {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
@@ -87,7 +88,7 @@ class ProfileBottomSheet extends StatelessWidget {
                       builder: (context) => const SettingsScreen(),
                     ),
                   );
-                },
+                }),
               ),
               const Divider(color: Color(0xFF334155), height: 32),
               _buildSheetItem(
@@ -110,13 +111,13 @@ class ProfileBottomSheet extends StatelessWidget {
     final displayName = userProvider.displayName;
 
     return GestureDetector(
-      onTap: () {
+      onTap: TapSound.withSound(() {
         Navigator.pop(context);
         Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => const EditProfileScreen()),
         );
-      },
+      }),
       child: Container(
         width: 70,
         height: 70,
@@ -250,14 +251,15 @@ class ProfileBottomSheet extends StatelessWidget {
     VoidCallback? onTap,
   }) {
     return InkWell(
-      onTap:
-          onTap ??
-          () {
-            Navigator.pop(context);
-            if (isLogout && userProvider != null) {
-              _logout(context, userProvider);
-            }
-          },
+      onTap: TapSound.withSound(
+        onTap ??
+            () {
+              Navigator.pop(context);
+              if (isLogout && userProvider != null) {
+                _logout(context, userProvider);
+              }
+            },
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Row(
@@ -310,14 +312,18 @@ class ProfileBottomSheet extends StatelessWidget {
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(context, false),
+                onPressed: TapSound.withSound(
+                  () => Navigator.pop(context, false),
+                ),
                 child: Text(
                   localizations.cancel,
                   style: const TextStyle(color: Colors.white70),
                 ),
               ),
               ElevatedButton(
-                onPressed: () => Navigator.pop(context, true),
+                onPressed: TapSound.withSound(
+                  () => Navigator.pop(context, true),
+                ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.redAccent,
                   shape: RoundedRectangleBorder(

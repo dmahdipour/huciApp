@@ -6,6 +6,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class SignupForm extends StatefulWidget {
   const SignupForm({super.key});
@@ -235,8 +236,9 @@ class _SignupFormState extends State<SignupForm> {
                       : Icons.visibility_off_outlined,
                   color: Colors.white70,
                 ),
-                onPressed:
-                    () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: TapSound.withSound(
+                  () => setState(() => _obscurePassword = !_obscurePassword),
+                ),
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -283,7 +285,7 @@ class _SignupFormState extends State<SignupForm> {
           const SizedBox(height: 24),
 
           ElevatedButton(
-            onPressed: _isLoading ? null : _signup,
+            onPressed: TapSound.withSound(_isLoading ? null : _signup),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: const Color(0xFF00CED1),

@@ -5,6 +5,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../pages/chanceflip_game_screen.dart';
 import '../pages/stories_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ActionButtons extends StatelessWidget {
   const ActionButtons({super.key});
@@ -21,14 +22,14 @@ class ActionButtons extends StatelessWidget {
             label: localizations.miniGamesLabel,
             icon: Icons.sports_esports_rounded,
             accentColor: const Color(0xFF3B82F6),
-            onTap: () {
+            onTap: TapSound.withRequiredSound(() {
               Navigator.push(
                 context,
                 MaterialPageRoute(
                   builder: (context) => const ChanceflipGameScreen(),
                 ),
               );
-            },
+            }),
           ),
         ),
         const SizedBox(width: 10),
@@ -37,12 +38,12 @@ class ActionButtons extends StatelessWidget {
             label: localizations.mediaLabel,
             icon: Icons.play_circle_outline_rounded,
             accentColor: const Color(0xFF8B5CF6),
-            onTap: () {
+            onTap: TapSound.withRequiredSound(() {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (context) => const MediaScreen()),
               );
-            },
+            }),
           ),
         ),
       ],
@@ -66,7 +67,7 @@ class _ActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(

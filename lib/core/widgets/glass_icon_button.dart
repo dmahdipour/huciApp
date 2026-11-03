@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../utils/tap_sound.dart';
 
 class GlassIconButton extends StatelessWidget {
   const GlassIconButton({super.key, required this.icon, required this.onTap});
@@ -16,7 +17,7 @@ class GlassIconButton extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: TapSound.withSound(onTap),
         child: Padding(
           padding: const EdgeInsets.all(10),
           child: Icon(icon, color: Colors.white, size: 20),

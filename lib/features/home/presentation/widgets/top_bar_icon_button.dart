@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class TopBarIconButton extends StatelessWidget {
   final IconData icon;
@@ -15,7 +16,7 @@ class TopBarIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       child: Stack(
         clipBehavior: Clip.none,
         children: [

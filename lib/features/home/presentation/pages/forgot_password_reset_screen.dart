@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ForgotPasswordResetScreen extends StatefulWidget {
   final String email;
@@ -270,7 +271,9 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                   ),
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: _canResend && !_isLoading ? _resendCode : null,
+                    onPressed: TapSound.withSound(
+                      _canResend && !_isLoading ? _resendCode : null,
+                    ),
                     child: Text(
                       _canResend
                           ? loc.resendCode
@@ -304,10 +307,11 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                               : Icons.visibility_off,
                           color: Colors.white70,
                         ),
-                        onPressed:
-                            () => setState(
-                              () => _obscurePassword = !_obscurePassword,
-                            ),
+                        onPressed: TapSound.withSound(
+                          () => setState(
+                            () => _obscurePassword = !_obscurePassword,
+                          ),
+                        ),
                       ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.1),
@@ -345,12 +349,13 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                               : Icons.visibility_off,
                           color: Colors.white70,
                         ),
-                        onPressed:
-                            () => setState(
-                              () =>
-                                  _obscureConfirmPassword =
-                                      !_obscureConfirmPassword,
-                            ),
+                        onPressed: TapSound.withSound(
+                          () => setState(
+                            () =>
+                                _obscureConfirmPassword =
+                                    !_obscureConfirmPassword,
+                          ),
+                        ),
                       ),
                       filled: true,
                       fillColor: Colors.white.withValues(alpha: 0.1),
@@ -373,7 +378,9 @@ class _ForgotPasswordResetScreenState extends State<ForgotPasswordResetScreen> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _resetPassword,
+                      onPressed: TapSound.withSound(
+                        _isLoading ? null : _resetPassword,
+                      ),
                       style: ElevatedButton.styleFrom(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         backgroundColor: const Color(0xFF00CED1),

@@ -13,9 +13,12 @@ import 'core/localization/app_language.dart';
 
 import 'core/providers/music_provider.dart';
 import 'core/utils/route_observer.dart';
+import 'core/utils/tap_sound.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await TapSound.initialize();
 
   final languageProvider = LanguageProvider();
   await languageProvider.loadLanguage();

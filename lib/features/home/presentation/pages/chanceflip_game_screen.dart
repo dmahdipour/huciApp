@@ -12,6 +12,7 @@ import '../../../../core/providers/user_provider.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
 import '../../../auth/presentation/pages/auth_screen.dart';
 import 'chanceflip_play_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ChanceflipGameScreen extends StatefulWidget {
   const ChanceflipGameScreen({super.key});
@@ -234,7 +235,7 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen>
         children: [
           GlassIconButton(
             icon: Icons.arrow_back_ios_new,
-            onTap: () => Navigator.pop(context),
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -337,8 +338,9 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen>
     return SizedBox(
       height: 52,
       child: FilledButton(
-        onPressed:
-            _isPlayable ? () => _handlePlayButtonTap(localizations) : null,
+        onPressed: TapSound.withSound(
+          _isPlayable ? () => _handlePlayButtonTap(localizations) : null,
+        ),
         style: FilledButton.styleFrom(
           backgroundColor: _accent,
           foregroundColor: Colors.white,
@@ -658,11 +660,12 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen>
       borderRadius: BorderRadius.circular(16),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap:
-            () => _launchURL(
-              'https://youtube.com/shorts/-_f0ljGKSno?feature=share',
-              localizations,
-            ),
+        onTap: TapSound.withSound(
+          () => _launchURL(
+            'https://youtube.com/shorts/-_f0ljGKSno?feature=share',
+            localizations,
+          ),
+        ),
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(

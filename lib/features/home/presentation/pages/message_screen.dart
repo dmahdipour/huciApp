@@ -9,6 +9,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/widgets/glass_icon_button.dart';
 import '../widgets/message_card.dart';
 import '../pages/message_detail_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -210,7 +211,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         children: [
           GlassIconButton(
             icon: Icons.arrow_back_ios_new,
-            onTap: () => Navigator.pop(context),
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -226,7 +227,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           if (_messages.any((message) => !message.isRead))
             IconButton(
               tooltip: localizations.markAsRead,
-              onPressed: _markAllAsRead,
+              onPressed: TapSound.withSound(_markAllAsRead),
               icon: const Icon(
                 Icons.done_all_rounded,
                 color: Color(0xFF00CED1),
@@ -333,7 +334,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _loadMessages,
+            onPressed: TapSound.withSound(_loadMessages),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF00CED1),
               shape: RoundedRectangleBorder(
@@ -445,7 +446,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           final message = _messages[index];
           return MessageCard(
             message: message,
-            onTap: () => _markAsRead(message.id),
+            onTap: TapSound.withRequiredSound(() => _markAsRead(message.id)),
           );
         },
       ),
