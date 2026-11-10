@@ -891,7 +891,7 @@ class AppLocalizations {
   String get play => switch (language) {
     AppLanguage.en => 'Play',
     AppLanguage.fr => 'Jouer',
-    AppLanguage.fa => 'بازی کن',
+    AppLanguage.fa => 'بازی اصلی',
   };
 
   String get miniGame => switch (language) {
@@ -1361,7 +1361,7 @@ class AppLocalizations {
     AppLanguage.fr =>
       'Regardez des vidéos pour gagner des points (les likes n\'affectent pas le score).\nNous attendons avec impatience vos sentiments et impressions sur les vidéos.',
     AppLanguage.fa =>
-      'در این قسمت با مشاهده فیلم‌ها امتیاز می‌گیری (لایک کردن تاثیری در امتیاز نداره).\n\nمشتاقانه منتظر ابراز احساسات و برداشت‌های شما از ویدئوها هستیم',
+      'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
   };
 
   String get messagesDescription => switch (language) {
@@ -1589,7 +1589,7 @@ class AppLocalizations {
           'Niveau 5 : sept questions et sept points\n'
           'La philosophie de ce jeu est de nous rappeler cette vérité : chacun de nous, humains, simplement par le fait d\'être né, est chanceux.',
     AppLanguage.fa =>
-      'فعلاً یک بازی شانسی به اسم چنس فیلیپ هست که یه سؤال ریاضی ساده داره ولی فرصت برای پاسخ‌گویی کم هست\n'
+      'در این قسمت یک بازی شانسی به اسم چنس فیلیپ هست که یه سؤال ریاضی ساده داره ولی فرصت برای پاسخ‌گویی کم هست\n'
           'و چاره‌ای جز پاسخ‌دهی شانسی نداری حالا ببینیم کی خوش‌شانس‌تره\n'
           'جواب درست جلو چشماته ولی زمان کافی نداری ...\n'
           'این بازی ۵ مرحله داره که در مرحله اول، یک سؤال هست و یک امتیاز\n'

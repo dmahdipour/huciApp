@@ -204,38 +204,38 @@ class _SectionSheet extends StatelessWidget {
                 ),
 
                 // Video button (pinned at bottom, only if there's a video)
-                if (hasVideo)
-                  SafeArea(
-                    top: false,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: FilledButton.icon(
-                          onPressed: TapSound.withSound(
-                            () => _openVideo(context),
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: const Color(0xFF0A1628),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          icon: const Icon(
-                            Icons.play_circle_fill_rounded,
-                            size: 22,
-                          ),
-                          label: Text(localizations.viewVideoIn),
-                        ),
-                      ),
-                    ),
-                  ),
+                // if (hasVideo)
+                //   SafeArea(
+                //     top: false,
+                //     child: Padding(
+                //       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                //       child: SizedBox(
+                //         width: double.infinity,
+                //         height: 50,
+                //         child: FilledButton.icon(
+                //           onPressed: TapSound.withSound(
+                //             () => _openVideo(context),
+                //           ),
+                //           style: FilledButton.styleFrom(
+                //             backgroundColor: accent,
+                //             foregroundColor: const Color(0xFF0A1628),
+                //             shape: RoundedRectangleBorder(
+                //               borderRadius: BorderRadius.circular(14),
+                //             ),
+                //             textStyle: const TextStyle(
+                //               fontSize: 15,
+                //               fontWeight: FontWeight.w700,
+                //             ),
+                //           ),
+                //           icon: const Icon(
+                //             Icons.play_circle_fill_rounded,
+                //             size: 22,
+                //           ),
+                //           label: Text(localizations.viewVideoIn),
+                //         ),
+                //       ),
+                //     ),
+                //   ),
               ],
             ),
           ),
