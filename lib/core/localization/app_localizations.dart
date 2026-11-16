@@ -1265,6 +1265,18 @@ class AppLocalizations {
     AppLanguage.fa => 'پایان داستان',
   };
 
+  String get showMore => switch (language) {
+    AppLanguage.en => 'Show more',
+    AppLanguage.fr => 'Afficher plus',
+    AppLanguage.fa => 'نمایش بیشتر',
+  };
+
+  String get showLess => switch (language) {
+    AppLanguage.en => 'Show less',
+    AppLanguage.fr => 'Afficher moins',
+    AppLanguage.fa => 'نمایش کمتر',
+  };
+
   String storiesCount(int count) => switch (language) {
     AppLanguage.en => '$count stories available',
     AppLanguage.fr => '$count histoires disponibles',

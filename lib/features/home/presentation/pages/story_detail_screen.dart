@@ -595,13 +595,9 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                 ),
               ),
             ),
-          Text(
-            sentence.sentence,
-            style: const TextStyle(
-              color: Color(0xFFE2E8F0),
-              fontSize: 15,
-              height: 1.8,
-            ),
+          _ExpandableStoryMessage(
+            text: sentence.sentence,
+            localizations: localizations,
           ),
         ],
       ),
@@ -761,6 +757,94 @@ class _SkeletonSentence extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ExpandableStoryMessage extends StatefulWidget {
+  final String text;
+  final AppLocalizations localizations;
+
+  const _ExpandableStoryMessage({
+    required this.text,
+    required this.localizations,
+  });
+
+  @override
+  State<_ExpandableStoryMessage> createState() =>
+      _ExpandableStoryMessageState();
+}
+
+class _ExpandableStoryMessageState extends State<_ExpandableStoryMessage> {
+  static const int _previewLines = 4;
+  static const TextStyle _textStyle = TextStyle(
+    color: Color(0xFFE2E8F0),
+    fontSize: 15,
+    height: 1.8,
+  );
+
+  bool _isExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth =
+            constraints.maxWidth.isFinite
+                ? constraints.maxWidth
+                : MediaQuery.sizeOf(context).width * 0.68 - 28;
+        final layoutWidth = availableWidth.clamp(1.0, double.infinity);
+        final messageLayout = TextPainter(
+          text: TextSpan(text: widget.text, style: _textStyle),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: layoutWidth);
+        final isLong =
+            messageLayout.computeLineMetrics().length > _previewLines;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AnimatedSize(
+              alignment: AlignmentDirectional.topStart,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              child: Text(
+                widget.text,
+                style: _textStyle,
+                maxLines: isLong && !_isExpanded ? _previewLines : null,
+                overflow:
+                    isLong && !_isExpanded
+                        ? TextOverflow.ellipsis
+                        : TextOverflow.clip,
+              ),
+            ),
+            if (isLong)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  onPressed: () => setState(() => _isExpanded = !_isExpanded),
+                  style: TextButton.styleFrom(
+                    foregroundColor: const Color(0xFF94A3B8),
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(0, 32),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  ),
+                  icon: Icon(
+                    _isExpanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                  ),
+                  label: Text(
+                    _isExpanded
+                        ? widget.localizations.showLess
+                        : widget.localizations.showMore,
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
