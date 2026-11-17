@@ -6,6 +6,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class SignupForm extends StatefulWidget {
   const SignupForm({super.key});
@@ -20,6 +21,10 @@ class _SignupFormState extends State<SignupForm> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _referralController = TextEditingController();
+  final _usernameFocusNode = FocusNode();
+  final _emailFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
+  final _referralFocusNode = FocusNode();
   bool _isLoading = false;
   bool _obscurePassword = true;
 
@@ -96,9 +101,7 @@ class _SignupFormState extends State<SignupForm> {
       } else if (errorMessage.contains('این نام کاربری قبلاً انتخاب شده است')) {
         userFriendlyMessage = localizations.usernameTaken;
       } else {
-        // Fallback for unknown errors - you might want to localize this generic error too
-        // Or keep the original API error if it's already localized server-side
-        userFriendlyMessage = errorMessage;
+        userFriendlyMessage = localizations.genericAuthError;
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -123,6 +126,10 @@ class _SignupFormState extends State<SignupForm> {
     _emailController.dispose();
     _passwordController.dispose();
     _referralController.dispose();
+    _usernameFocusNode.dispose();
+    _emailFocusNode.dispose();
+    _passwordFocusNode.dispose();
+    _referralFocusNode.dispose();
     super.dispose();
   }
 
@@ -138,7 +145,11 @@ class _SignupFormState extends State<SignupForm> {
         children: [
           TextFormField(
             controller: _usernameController,
+            focusNode: _usernameFocusNode,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_emailFocusNode),
             decoration: InputDecoration(
               labelText: localizations.username, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -169,8 +180,12 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _emailController,
+            focusNode: _emailFocusNode,
             keyboardType: TextInputType.emailAddress,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_passwordFocusNode),
             decoration: InputDecoration(
               labelText: localizations.email, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -201,8 +216,12 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _passwordController,
+            focusNode: _passwordFocusNode,
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_referralFocusNode),
             decoration: InputDecoration(
               labelText: localizations.password, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -217,8 +236,9 @@ class _SignupFormState extends State<SignupForm> {
                       : Icons.visibility_off_outlined,
                   color: Colors.white70,
                 ),
-                onPressed:
-                    () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: TapSound.withSound(
+                  () => setState(() => _obscurePassword = !_obscurePassword),
+                ),
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.1),
@@ -243,7 +263,10 @@ class _SignupFormState extends State<SignupForm> {
 
           TextFormField(
             controller: _referralController,
+            focusNode: _referralFocusNode,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _signup(),
             decoration: InputDecoration(
               labelText: localizations.referralCode, // Use localized label
               labelStyle: const TextStyle(color: Colors.white70),
@@ -262,7 +285,7 @@ class _SignupFormState extends State<SignupForm> {
           const SizedBox(height: 24),
 
           ElevatedButton(
-            onPressed: _isLoading ? null : _signup,
+            onPressed: TapSound.withSound(_isLoading ? null : _signup),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: const Color(0xFF00CED1),

@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/models/membership_type.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MembershipPage extends StatelessWidget {
   final MembershipType membershipType;
@@ -37,10 +39,11 @@ class MembershipPage extends StatelessWidget {
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
-          color: Colors.white,
-          onPressed: () => Navigator.of(context).maybePop(),
+        leading: GlassIconButton(
+          icon: Icons.arrow_back_ios,
+          onTap: TapSound.withRequiredSound(
+            () => Navigator.of(context).maybePop(),
+          ),
         ),
         title: Text(
           title,
@@ -220,7 +223,9 @@ class MembershipPage extends StatelessWidget {
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () => _showRequestDialog(context, localizations),
+                    onPressed: TapSound.withSound(
+                      () => _showRequestDialog(context, localizations),
+                    ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor:
                           isProducer
@@ -321,7 +326,7 @@ class MembershipPage extends StatelessWidget {
             ),
             actions: [
               ElevatedButton(
-                onPressed: () => Navigator.pop(context),
+                onPressed: TapSound.withSound(() => Navigator.pop(context)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
                       membershipType == MembershipType.producer

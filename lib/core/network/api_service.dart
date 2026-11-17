@@ -9,7 +9,7 @@ class ApiService {
   ApiService._();
   static final ApiService instance = ApiService._();
 
-  static const String _baseUrl = 'https://api.chanceflip.com';
+  static const String _baseUrl = 'https://api.chanceflip.ir';
   static const String _apiVersion = '/api/v2';
   static const Duration _timeout = Duration(seconds: 15);
 
@@ -17,6 +17,27 @@ class ApiService {
 
   void setAuthToken(String token) => _authToken = token;
   void clearAuthToken() => _authToken = null;
+
+  String? _normalizeAvatarPath(String? avatarPath) {
+    var path = avatarPath?.trim();
+    if (path == null || path.isEmpty) return null;
+
+    if (path.length >= 2 &&
+        ((path.startsWith('`') && path.endsWith('`')) ||
+            (path.startsWith('"') && path.endsWith('"')) ||
+            (path.startsWith("'") && path.endsWith("'")))) {
+      path = path.substring(1, path.length - 1).trim();
+    }
+    if (path.isEmpty || path == '-') return null;
+
+    final uri = Uri.tryParse(path);
+    final segments =
+        uri != null && uri.hasAuthority ? uri.pathSegments : path.split('/');
+    if (segments.isNotEmpty && segments.last == '-') {
+      return null;
+    }
+    return path;
+  }
 
   Future<void> _ensureAuthToken() async {
     if (_authToken == null || _authToken!.isEmpty) {
@@ -44,7 +65,6 @@ class ApiService {
     await _ensureAuthToken();
     final uri = Uri.parse('$_baseUrl$_apiVersion$endpoint');
 
-    debugPrint('🔐 AUTH TOKEN: ${_authToken ?? "NULL"}');
     debugPrint(' HEADERS: $_headers');
     debugPrint('🚀 API $method: $uri');
     if (body != null) {
@@ -392,10 +412,10 @@ class ApiService {
   // ────────────────────────────────────────────────────────────
 
   String getFullAvatarUrl(String? avatarPath) {
-    if (avatarPath == null || avatarPath.isEmpty || avatarPath == '-')
-      return '';
-    if (avatarPath.startsWith('http')) return avatarPath;
-    return '$_baseUrl/$avatarPath';
+    final path = _normalizeAvatarPath(avatarPath);
+    if (path == null) return '';
+    if (path.startsWith('http')) return path;
+    return '$_baseUrl/$path';
   }
 
   // ─────────────────────────────────────────────────────────────
@@ -493,7 +513,7 @@ class ApiService {
     return ApiResponse<dynamic>(
       success: response.success,
       statusCode: response.statusCode,
-      data: response.data?['data'],
+      data: response.data,
       message: response.message,
     );
   }
@@ -522,17 +542,15 @@ class ApiService {
   }
 
   String getMediaThumbnailUrl(String? path) {
-    if (path == null || path.isEmpty || path == '-') return '';
-    if (path.startsWith('http')) return path;
-    return '$_baseUrl/storage/$path';
+    final p = (path ?? '').trim();
+    if (p.isEmpty || p == '-' || p == 'null' || p == 'undefined') return '';
+    if (p.startsWith('http')) return p;
+    if (p.startsWith('/')) return '$_baseUrl$p';
+    return '$_baseUrl/storage/$p';
   }
 
   Future<ApiResponse<dynamic>> getAppVersion() async {
     final response = await post('/setting', {'name': 'AppVersion'});
-
-    // 💡 Extract the version from the nested structure:
-    // Full response: {"data": {"name": "AppVersion", "value": "1.0.1", ...}}
-    // We need: response.data['data']['value']
     String? version;
     if (response.success && response.data is Map<String, dynamic>) {
       final fullResponse = response.data as Map<String, dynamic>;
@@ -547,6 +565,16 @@ class ApiService {
       success: response.success && version != null,
       statusCode: response.statusCode,
       data: version,
+      message: response.message,
+    );
+  }
+
+  Future<ApiResponse<dynamic>> watchMedia({required int mediaId}) async {
+    final response = await post('/media/watch', {'media_id': mediaId});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data,
       message: response.message,
     );
   }

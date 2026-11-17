@@ -7,6 +7,7 @@ import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -67,12 +68,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final localizations = AppLocalizations(currentLanguage);
 
     final userProvider = context.read<UserProvider>();
-    final currentAvatar = userProvider.currentUser?.avatar;
     final hasCurrentImage =
-        _avatarFile != null ||
-        (currentAvatar != null &&
-            currentAvatar != '-' &&
-            currentAvatar.isNotEmpty);
+        _avatarFile != null || userProvider.avatarUrl != null;
 
     if (!mounted) return;
 
@@ -106,10 +103,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   localizations.changePhoto,
                   style: const TextStyle(color: Colors.white),
                 ),
-                onTap: () {
+                onTap: TapSound.withSound(() {
                   Navigator.pop(context);
                   _pickImage();
-                },
+                }),
               ),
               if (hasCurrentImage)
                 ListTile(
@@ -121,10 +118,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     localizations.viewPhoto,
                     style: const TextStyle(color: Colors.white),
                   ),
-                  onTap: () {
+                  onTap: TapSound.withSound(() {
                     Navigator.pop(context);
                     _viewAvatar();
-                  },
+                  }),
                 ),
               const SizedBox(height: 8),
             ],
@@ -138,16 +135,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   /// full-screen, pinch-to-zoom viewer.
   void _viewAvatar() {
     final userProvider = context.read<UserProvider>();
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
 
-    final ImageProvider imageProvider =
-        _avatarFile != null
-            ? FileImage(_avatarFile!)
-            : NetworkImage(
-              currentAvatar!.startsWith('http')
-                  ? currentAvatar
-                  : 'https://testapi.chanceflip.com/$currentAvatar',
-            );
+    final ImageProvider imageProvider;
+    if (_avatarFile != null) {
+      imageProvider = FileImage(_avatarFile!);
+    } else if (avatarUrl != null) {
+      imageProvider = NetworkImage(avatarUrl);
+    } else {
+      return;
+    }
 
     Navigator.push(
       context,
@@ -225,7 +222,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final localizations = AppLocalizations(currentLanguage);
     final userProvider = context.watch<UserProvider>();
     final displayName = userProvider.displayName;
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -264,7 +261,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   const SizedBox(height: 20),
 
                   GestureDetector(
-                    onTap: _showAvatarOptions,
+                    onTap: TapSound.withSound(_showAvatarOptions),
                     child: Container(
                       width: 120,
                       height: 120,
@@ -286,15 +283,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                   fit: BoxFit.cover,
                                 ),
                               )
-                              : currentAvatar != null &&
-                                  currentAvatar != '-' &&
-                                  currentAvatar.isNotEmpty
+                              : avatarUrl != null
                               ? ClipOval(
                                 child: Image.network(
-                                  currentAvatar.startsWith('http')
-                                      ? currentAvatar
-                                      : 'https://testapi.chanceflip.com/$currentAvatar',
-
+                                  avatarUrl,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) {
                                     return Center(
@@ -395,7 +387,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _saveProfile,
+                      onPressed: TapSound.withSound(
+                        _isLoading ? null : _saveProfile,
+                      ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF00CED1),
                         shape: RoundedRectangleBorder(

@@ -5,6 +5,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -272,7 +273,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
               return Expanded(
                 child: GestureDetector(
-                  onTap: () => setState(() => _pendingLanguage = lang),
+                  onTap: TapSound.withSound(
+                    () => setState(() => _pendingLanguage = lang),
+                  ),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 180),
                     padding: const EdgeInsets.symmetric(vertical: 12),
@@ -419,7 +422,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: _checkForUpdates,
+                onPressed: TapSound.withSound(_checkForUpdates),
                 icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: Text(localizations.checkForUpdates),
                 style: OutlinedButton.styleFrom(

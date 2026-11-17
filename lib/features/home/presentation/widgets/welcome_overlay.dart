@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class WelcomeOverlay extends StatefulWidget {
   final VoidCallback onClose;
@@ -148,7 +149,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(20),
-              onTap: _handleClose,
+              onTap: TapSound.withSound(_handleClose),
               child: Container(
                 padding: const EdgeInsets.all(6),
                 child: Icon(
@@ -179,9 +180,9 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
               return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
                 child: GestureDetector(
-                  onTap: () async {
+                  onTap: TapSound.withSound(() async {
                     context.read<LanguageProvider>().setLanguage(lang);
-                  },
+                  }),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 200),
                     padding: const EdgeInsets.symmetric(
@@ -291,7 +292,9 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
               const SizedBox(height: 16),
               // Don't show again
               GestureDetector(
-                onTap: () => setState(() => _dontShowAgain = !_dontShowAgain),
+                onTap: TapSound.withSound(
+                  () => setState(() => _dontShowAgain = !_dontShowAgain),
+                ),
                 child: Row(
                   children: [
                     AnimatedContainer(
@@ -339,7 +342,7 @@ class _WelcomeOverlayState extends State<WelcomeOverlay>
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _handleClose,
+                  onPressed: TapSound.withSound(_handleClose),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2563EB),
                     foregroundColor: Colors.white,

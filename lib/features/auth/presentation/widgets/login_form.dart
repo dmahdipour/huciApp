@@ -10,6 +10,7 @@ import '../../../home/presentation/pages/home_screen.dart';
 import '../../../home/presentation/pages/forgot_password_email_screen.dart';
 import '../../../home/presentation/pages/email_verification_screen.dart';
 import '../../../../core/utils/version_checker.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class LoginForm extends StatefulWidget {
   const LoginForm({super.key});
@@ -22,6 +23,8 @@ class _LoginFormState extends State<LoginForm> {
   final _formKey = GlobalKey<FormState>();
   final _emailOrUsernameController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _emailOrUsernameFocusNode = FocusNode();
+  final _passwordFocusNode = FocusNode();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
@@ -42,10 +45,11 @@ class _LoginFormState extends State<LoginForm> {
 
     final input = _emailOrUsernameController.text.trim();
     final bool isEmail = input.contains('@');
+    final String cleanInput = isEmail ? input.toLowerCase() : input;
 
     final response = await ApiService.instance.login(
-      username: isEmail ? null : input,
-      email: isEmail ? input : null,
+      username: isEmail ? null : cleanInput,
+      email: isEmail ? cleanInput : null,
       password: _passwordController.text,
     );
 
@@ -78,7 +82,7 @@ class _LoginFormState extends State<LoginForm> {
       } else {
         setState(() {
           _isLoading = false;
-          _formError = '  Invalid login response from server';
+          _formError = loc.genericAuthError;
         });
       }
     } else {
@@ -87,25 +91,23 @@ class _LoginFormState extends State<LoginForm> {
       final errorMessage =
           response.data?['error'] as String? ?? response.message;
 
-      if (errorMessage.contains('تایید نشده') ||
-          errorMessage.toLowerCase().contains('not verified')) {
-        _showUnverifiedEmailDialog(input);
+      if (errorMessage.contains('یافت نشد') ||
+          errorMessage.toLowerCase().contains('not found')) {
+        setState(() => _formError = loc.userNotFound);
         return;
       }
 
-      if (errorMessage.contains('کاربری با این مشخصات یافت نشد')) {
-        setState(() => _formError = loc.userNotFound);
-      } else if (errorMessage.contains('رمز عبور صحیح نمی‌باشد') ||
+      if (errorMessage.contains('تایید نشده') ||
+          errorMessage.toLowerCase().contains('not verified')) {
+        _showUnverifiedEmailDialog(cleanInput);
+        return;
+      }
+
+      if (errorMessage.contains('رمز عبور صحیح نمی‌باشد') ||
           errorMessage.contains('incorrect')) {
         setState(() => _formError = loc.incorrectPassword);
       } else {
-        setState(
-          () =>
-              _formError =
-                  errorMessage.isNotEmpty
-                      ? '  $errorMessage'
-                      : loc.userNotFound,
-        );
+        setState(() => _formError = loc.genericAuthError);
       }
     }
   }
@@ -146,7 +148,7 @@ class _LoginFormState extends State<LoginForm> {
             ),
             actions: [
               TextButton.icon(
-                onPressed: () => _handleResendCode(email),
+                onPressed: TapSound.withSound(() => _handleResendCode(email)),
                 icon: const Icon(Icons.refresh, size: 18),
                 label: Text(loc.resendCode),
                 style: TextButton.styleFrom(
@@ -154,7 +156,7 @@ class _LoginFormState extends State<LoginForm> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () {
+                onPressed: TapSound.withSound(() {
                   Navigator.pop(context);
                   Navigator.push(
                     context,
@@ -163,7 +165,7 @@ class _LoginFormState extends State<LoginForm> {
                           (context) => EmailVerificationScreen(email: email),
                     ),
                   );
-                },
+                }),
                 icon: const Icon(Icons.arrow_forward_ios_outlined, size: 18),
                 label: Text(loc.enterCode),
                 style: ElevatedButton.styleFrom(
@@ -183,13 +185,21 @@ class _LoginFormState extends State<LoginForm> {
     final response = await ApiService.instance.resendConfirmEmail(email: email);
     if (!mounted) return;
 
-    // 💡 Close the dialog first
     Navigator.pop(context);
+
+    final msg = response.message;
+    final notFound =
+        !response.success &&
+        (msg.contains('یافت نشد') || msg.toLowerCase().contains('not found'));
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          response.success ? loc.verificationSent : response.message,
+          response.success
+              ? loc.verificationSent
+              : notFound
+              ? loc.userNotFound
+              : loc.genericAuthError,
         ),
         backgroundColor: response.success ? Colors.green : Colors.red,
         behavior: SnackBarBehavior.floating,
@@ -197,7 +207,11 @@ class _LoginFormState extends State<LoginForm> {
       ),
     );
 
-    // 💡 NEW: walk them straight to the code boxes — no dead-end
+    if (notFound) {
+      setState(() => _formError = loc.userNotFound);
+      return;
+    }
+
     if (response.success) {
       Navigator.push(
         context,
@@ -216,6 +230,8 @@ class _LoginFormState extends State<LoginForm> {
   void dispose() {
     _emailOrUsernameController.dispose();
     _passwordController.dispose();
+    _emailOrUsernameFocusNode.dispose();
+    _passwordFocusNode.dispose();
     super.dispose();
   }
 
@@ -228,8 +244,12 @@ class _LoginFormState extends State<LoginForm> {
         children: [
           TextFormField(
             controller: _emailOrUsernameController,
+            focusNode: _emailOrUsernameFocusNode,
             style: const TextStyle(color: Colors.white),
             keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            onFieldSubmitted:
+                (_) => FocusScope.of(context).requestFocus(_passwordFocusNode),
             onChanged: (_) => _clearError(),
             decoration: InputDecoration(
               labelText: loc.emailOrUsername,
@@ -255,8 +275,11 @@ class _LoginFormState extends State<LoginForm> {
 
           TextFormField(
             controller: _passwordController,
+            focusNode: _passwordFocusNode,
             obscureText: _obscurePassword,
             style: const TextStyle(color: Colors.white),
+            textInputAction: TextInputAction.done,
+            onFieldSubmitted: (_) => _login(),
             onChanged: (_) => _clearError(),
             decoration: InputDecoration(
               labelText: loc.password,
@@ -272,8 +295,9 @@ class _LoginFormState extends State<LoginForm> {
                       : Icons.visibility_outlined,
                   color: Colors.white54,
                 ),
-                onPressed:
-                    () => setState(() => _obscurePassword = !_obscurePassword),
+                onPressed: TapSound.withSound(
+                  () => setState(() => _obscurePassword = !_obscurePassword),
+                ),
               ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
@@ -292,13 +316,14 @@ class _LoginFormState extends State<LoginForm> {
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
-              onPressed:
-                  () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => ForgotPasswordEmailScreen(),
-                    ),
+              onPressed: TapSound.withSound(
+                () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ForgotPasswordEmailScreen(),
                   ),
+                ),
+              ),
               child: Text(
                 loc.forgotPassword,
                 style: const TextStyle(
@@ -323,7 +348,7 @@ class _LoginFormState extends State<LoginForm> {
           const SizedBox(height: 16),
 
           ElevatedButton(
-            onPressed: _isLoading ? null : _login,
+            onPressed: TapSound.withSound(_isLoading ? null : _login),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 16),
               backgroundColor: const Color(0xFF00CED1),

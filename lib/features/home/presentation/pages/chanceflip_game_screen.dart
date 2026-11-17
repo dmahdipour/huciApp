@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:telegram_bot/core/providers/music_provider.dart';
+import 'package:telegram_bot/core/utils/page_music.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
-import '../../../auth/presentation/pages/auth_screen.dart'; // <-- Add this import
+import '../../../../core/widgets/glass_icon_button.dart';
+import '../../../auth/presentation/pages/auth_screen.dart';
 import 'chanceflip_play_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class ChanceflipGameScreen extends StatefulWidget {
   const ChanceflipGameScreen({super.key});
@@ -17,7 +21,17 @@ class ChanceflipGameScreen extends StatefulWidget {
   State<ChanceflipGameScreen> createState() => _ChanceflipGameScreenState();
 }
 
-class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
+class _ChanceflipGameScreenState extends State<ChanceflipGameScreen>
+    with PageMusic {
+  // Palette — one accent, flat surfaces
+  static const _accent = Color(0xFF3B82F6);
+  static const _surface = Color(0xFF0F172A);
+  static const _surfaceInner = Color(0xFF1E293B);
+  static const _border = Color(0x1AFFFFFF); // ~10% white
+  static const _muted = Color(0x99FFFFFF); // ~60% white
+  static const _waiting = Color(0xFFF59E0B);
+  static const _ready = Color(0xFF10B981);
+
   bool _isPlayable = false;
   bool _isLoading = true;
   bool _isChecking = false;
@@ -25,6 +39,14 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
   String _waitingMessage = '';
   int _retryCount = 0;
   static const int _maxRetries = 100;
+
+  static const List<String> _huciPoem = [
+    'آدمیان ندیده غیر از شانس',
+    'پرس پرسان ز هم که شانس کجاست',
+  ];
+
+  @override
+  AppMusic get pageMusic => AppMusic.chanceFlip;
 
   @override
   void initState() {
@@ -156,7 +178,11 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(localizations.openingYouTubeTutorial),
+            behavior: SnackBarBehavior.floating,
             backgroundColor: const Color(0xFFEF4444),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
           ),
         );
       }
@@ -178,18 +204,20 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
               children: [
                 _buildHeader(context, localizations),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: Column(
-                      children: [
-                        _buildGameImageCard(),
-                        const SizedBox(height: 24),
-                        _buildPlayButton(localizations),
-                        const SizedBox(height: 24),
-                        _buildTutorialSection(localizations),
-                        if (!_isLoading) _buildStatusIndicator(localizations),
-                      ],
-                    ),
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                    children: [
+                      _buildGameImageCard(),
+                      const SizedBox(height: 16),
+                      _buildPlayButton(localizations),
+                      if (!_isLoading) _buildStatusIndicator(localizations),
+                      const SizedBox(height: 24),
+                      _buildRulesCard(localizations),
+                      const SizedBox(height: 12),
+                      _buildDescriptionSection(localizations, currentLanguage),
+                      // const SizedBox(height: 12),
+                      // _buildTutorialSection(localizations),
+                    ],
                   ),
                 ),
               ],
@@ -202,20 +230,23 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
 
   Widget _buildHeader(BuildContext context, AppLocalizations localizations) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.fromLTRB(12, 8, 16, 12),
       child: Row(
         children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+          GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
-          const SizedBox(width: 8),
-          Text(
-            localizations.chanceFlipTitle,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              localizations.chanceFlipTitle,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
@@ -225,305 +256,454 @@ class _ChanceflipGameScreenState extends State<ChanceflipGameScreen> {
 
   Widget _buildGameImageCard() {
     return Container(
+      height: 220,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        color: _surfaceInner,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _border),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          children: [
-            ColorFiltered(
-              colorFilter:
-                  _isPlayable
-                      ? const ColorFilter.mode(
-                        Colors.transparent,
-                        BlendMode.multiply,
-                      )
-                      : const ColorFilter.matrix(<double>[
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0.2126,
-                        0.7152,
-                        0.0722,
-                        0,
-                        0,
-                        0,
-                        0,
-                        0,
-                        1,
-                        0,
-                      ]),
-              child: Image.asset(
-                'assets/img/ChanceFlip.png',
-                fit: BoxFit.cover,
-                width: double.infinity,
-                height: 250,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    height: 250,
-                    color: const Color(0xFF1E293B),
-                    child: const Center(
-                      child: Icon(
-                        Icons.sports_esports,
-                        size: 80,
-                        color: Colors.white24,
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-            Container(
-              height: 250,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.transparent, Colors.black.withOpacity(0.4)],
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 300),
+        opacity: _isPlayable ? 1 : 0.55,
+        child: ColorFiltered(
+          colorFilter:
+              _isPlayable
+                  ? const ColorFilter.mode(
+                    Colors.transparent,
+                    BlendMode.multiply,
+                  )
+                  : const ColorFilter.matrix(<double>[
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0.2126,
+                    0.7152,
+                    0.0722,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    1,
+                    0,
+                  ]),
+          child: Image.asset(
+            'assets/img/ChanceFlip.png',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            errorBuilder:
+                (context, error, stackTrace) => const Center(
+                  child: Icon(
+                    Icons.sports_esports_outlined,
+                    size: 64,
+                    color: Colors.white24,
+                  ),
                 ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPlayButton(AppLocalizations localizations) {
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(12),
+    );
+
     if (_isLoading) {
       return Container(
-        height: 56,
+        height: 52,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          color: const Color(0xFF1e293b),
+          color: _surfaceInner,
+          borderRadius: BorderRadius.circular(12),
         ),
         child: const Center(
-          child: CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00CED1)),
+          child: SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(color: _accent, strokeWidth: 2),
           ),
         ),
       );
     }
-    final buttonColor =
-        _isPlayable
-            ? const LinearGradient(
-              colors: [Color(0xFF3B82F6), Color(0xFF8B5CF6)],
-            )
-            : const LinearGradient(
-              colors: [Color(0xFF475569), Color(0xFF64748B)],
-            );
-    return Container(
-      height: 56,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(16),
-        gradient: buttonColor,
-        boxShadow:
-            _isPlayable
-                ? [
-                  BoxShadow(
-                    color: const Color(0xFF3B82F6).withOpacity(0.4),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
-                  ),
-                ]
-                : null,
+
+    return SizedBox(
+      height: 52,
+      child: FilledButton(
+        onPressed: TapSound.withSound(
+          _isPlayable ? () => _handlePlayButtonTap(localizations) : null,
+        ),
+        style: FilledButton.styleFrom(
+          backgroundColor: _accent,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: _surfaceInner,
+          disabledForegroundColor: _muted,
+          shape: shape,
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (_isChecking && !_isPlayable)
+              const SizedBox(
+                width: 18,
+                height: 18,
+                child: CircularProgressIndicator(strokeWidth: 2, color: _muted),
+              )
+            else
+              Icon(
+                _isPlayable
+                    ? Icons.play_arrow_rounded
+                    : Icons.lock_outline_rounded,
+                size: 22,
+              ),
+            const SizedBox(width: 8),
+            Text(
+              _isPlayable
+                  ? localizations.playChanceFlip
+                  : localizations.gameUnavailable,
+            ),
+          ],
+        ),
       ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _isPlayable ? () => _handlePlayButtonTap(localizations) : null,
-          borderRadius: BorderRadius.circular(16),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+    );
+  }
+
+  Widget _buildStatusIndicator(AppLocalizations localizations) {
+    final color = _isPlayable ? _ready : _waiting;
+    final text =
+        _isPlayable
+            ? localizations.gameReadyStatus
+            : (_waitingMessage.isNotEmpty
+                ? _waitingMessage
+                : localizations.gameCheckingStatus);
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          ),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: _muted,
+                fontSize: 13.5,
+                height: 1.5,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // Keep in sync with ChanceflipPlayScreen
+  static const List<int> _levelQuestions = [1, 2, 3, 4, 7];
+  static const List<int> _levelTimes = [5, 8, 12, 15, 16];
+  static const List<int> _levelPoints = [1, 2, 3, 4, 15];
+
+  /// Rules at a glance: the question type + a level table.
+  Widget _buildRulesCard(AppLocalizations localizations) {
+    Widget chip(String text, Color color) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.5)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: color,
+          fontSize: 13,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+
+    Widget cell(IconData icon, String value, {Color color = _muted}) => Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 5),
+        Text(
+          value,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            fontFeatures: [FontFeature.tabularFigures()],
+          ),
+        ),
+      ],
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _accent.withOpacity(0.45)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // What you answer
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: _accent.withOpacity(0.1),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(15),
+              ),
+            ),
+            child: Column(
               children: [
-                if (_isChecking)
-                  const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    '48,213,672  ÷  6,284',
+                    style: TextStyle(
+                      color: Colors.white.withOpacity(0.9),
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.5,
                     ),
-                  )
-                else
-                  Icon(
-                    _isPlayable
-                        ? Icons.play_arrow_rounded
-                        : Icons.lock_outline_rounded,
-                    color: Colors.white,
-                    size: 28,
                   ),
-                const SizedBox(width: 8),
+                ),
+                const SizedBox(height: 8),
                 Text(
-                  _isPlayable
-                      ? localizations.playChanceFlip
-                      : localizations.gameUnavailable,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  localizations.isRemainderZero,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: _muted, fontSize: 14),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    chip(localizations.trueBtn, _ready),
+                    const SizedBox(width: 10),
+                    chip(localizations.falseBtn, const Color(0xFFEF4444)),
+                  ],
                 ),
               ],
             ),
           ),
+
+          const SizedBox(height: 8),
+
+          // Level rows: level · questions · time · points
+          for (int i = 0; i < _levelQuestions.length; i++)
+            Container(
+              margin: const EdgeInsets.fromLTRB(12, 4, 12, 0),
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              decoration: BoxDecoration(
+                color: i.isEven ? _surfaceInner.withOpacity(0.55) : null,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 44,
+                    child: Center(
+                      child: Container(
+                        width: 26,
+                        height: 26,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: _accent.withOpacity(0.18),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text(
+                          '${i + 1}',
+                          style: const TextStyle(
+                            color: _accent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: cell(
+                      Icons.help_outline_rounded,
+                      '${_levelQuestions[i]}',
+                    ),
+                  ),
+                  Expanded(
+                    child: cell(Icons.timer_outlined, '${_levelTimes[i]}s'),
+                  ),
+                  Expanded(
+                    child: cell(
+                      Icons.star_rounded,
+                      '+${_levelPoints[i]}',
+                      color: const Color(0xFFF5B83D),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDescriptionSection(
+    AppLocalizations localizations,
+    AppLanguage currentLanguage,
+  ) {
+    final isRtl = currentLanguage == AppLanguage.fa;
+    final dir = isRtl ? TextDirection.rtl : TextDirection.ltr;
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            localizations.chanceFlipDescriptionTitle,
+            textDirection: dir,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            localizations.chanceFlipDescription,
+            textDirection: dir,
+            style: const TextStyle(
+              color: Color(0xFFCBD5E1),
+              fontSize: 14,
+              height: 1.85,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Divider(color: _border, height: 1),
+          const SizedBox(height: 18),
+          Text(
+            localizations.chanceFlipPoemIntro,
+            textDirection: dir,
+            style: const TextStyle(
+              color: _muted,
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _buildPoem(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPoem() {
+    const lineStyle = TextStyle(
+      color: Color(0xFFE2C98A),
+      fontSize: 15,
+      height: 1.8,
+      fontWeight: FontWeight.w500,
+    );
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: _surfaceInner.withOpacity(0.6),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: Column(
+          children: [
+            // Mobile beyt layout: first hemistich right, second left,
+            // each on its own line so nothing wraps mid-hemistich.
+            for (int i = 0; i < _huciPoem.length; i++)
+              Align(
+                alignment:
+                    i.isEven
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.centerEnd,
+                child: Text(_huciPoem[i], style: lineStyle),
+              ),
+          ],
         ),
       ),
     );
   }
 
   Widget _buildTutorialSection(AppLocalizations localizations) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0f172a),
+    return Material(
+      color: _surface,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF334155)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        onTap: TapSound.withSound(
+          () => _launchURL(
+            'https://youtube.com/shorts/-_f0ljGKSno?feature=share',
+            localizations,
+          ),
+        ),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: _border),
+          ),
+          child: Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(
-                  Icons.video_library,
-                  color: Color(0xFF3B82F6),
-                  size: 24,
-                ),
+              const Icon(
+                Icons.play_circle_outline_rounded,
+                color: Color(0xFFEF4444),
+                size: 26,
               ),
               const SizedBox(width: 12),
-              Text(
-                localizations.viewVideoIn,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      localizations.viewVideoIn,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'YouTube',
+                      style: TextStyle(color: _muted, fontSize: 13),
+                    ),
+                  ],
                 ),
               ),
+              const Icon(Icons.open_in_new_rounded, color: _muted, size: 18),
             ],
           ),
-          const SizedBox(height: 12),
-          InkWell(
-            onTap:
-                () => _launchURL(
-                  'https://youtube.com/shorts/-_f0ljGKSno?feature=share',
-                  localizations,
-                ),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1e293b),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Row(
-                children: [
-                  Icon(
-                    Icons.play_circle_outline,
-                    color: Color(0xFFEF4444),
-                    size: 24,
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Watch Tutorial on YouTube',
-                      style: TextStyle(color: Colors.white70, fontSize: 14),
-                    ),
-                  ),
-                  Icon(Icons.open_in_new, color: Colors.white54, size: 16),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatusIndicator(AppLocalizations localizations) {
-    if (!_isPlayable) {
-      final displayMessage =
-          _waitingMessage.isNotEmpty
-              ? _waitingMessage
-              : localizations.gameCheckingStatus;
-      return Container(
-        margin: const EdgeInsets.only(top: 16),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withOpacity(0.2),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFF59E0B)),
         ),
-        child: Row(
-          children: [
-            const Icon(
-              Icons.hourglass_empty,
-              color: Color(0xFFF59E0B),
-              size: 20,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                displayMessage,
-                style: const TextStyle(
-                  color: Color(0xFFF59E0B),
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: const Color(0xFF10B981).withOpacity(0.2),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF10B981)),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.check_circle_outline,
-            color: Color(0xFF10B981),
-            size: 20,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              localizations.gameReadyStatus,
-              style: const TextStyle(
-                color: Color(0xFF10B981),
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

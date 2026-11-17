@@ -9,6 +9,7 @@ import 'profile_bottom_sheet.dart';
 import 'top_bar_icon_button.dart';
 import 'language_selector_dialog.dart';
 import '../pages/message_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class TopBar extends StatelessWidget {
   const TopBar({super.key});
@@ -52,7 +53,9 @@ class TopBar extends StatelessWidget {
                 child: Row(
                   children: [
                     GestureDetector(
-                      onTap: () => ProfileBottomSheet.show(context),
+                      onTap: TapSound.withSound(
+                        () => ProfileBottomSheet.show(context),
+                      ),
                       child: Container(
                         width: 34,
                         height: 34,
@@ -128,14 +131,14 @@ class TopBar extends StatelessWidget {
                     TopBarIconButton(
                       icon: Icons.mail_rounded,
                       badgeCount: userProvider.notificationCount,
-                      onTap: () {
+                      onTap: TapSound.withRequiredSound(() {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => MessagesScreen(),
                           ),
                         );
-                      },
+                      }),
                     ),
                   ],
                 ),
@@ -154,21 +157,10 @@ class TopBar extends StatelessWidget {
   }
 
   Widget _buildAvatar(UserProvider userProvider) {
-    final currentAvatar = userProvider.currentUser?.avatar;
+    final avatarUrl = userProvider.avatarUrl;
     final displayName = userProvider.displayName;
 
-    String avatarUrl = '';
-    if (currentAvatar != null &&
-        currentAvatar != '-' &&
-        currentAvatar.isNotEmpty) {
-      if (currentAvatar.startsWith('http')) {
-        avatarUrl = currentAvatar;
-      } else {
-        avatarUrl = 'https://testapi.chanceflip.com/$currentAvatar';
-      }
-    }
-
-    if (avatarUrl.isNotEmpty) {
+    if (avatarUrl != null) {
       return Image.network(
         avatarUrl,
         fit: BoxFit.cover,

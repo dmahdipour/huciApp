@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart'; // Keep for now if 
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class LanguageSelectorDialog extends StatefulWidget {
   const LanguageSelectorDialog({super.key});
@@ -74,7 +75,7 @@ class _LanguageSelectorDialogState extends State<LanguageSelectorDialog> {
             _buildLanguageOption(AppLanguage.fa, 'فارسی', '🇮🇷'),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () => Navigator.pop(context),
+              onPressed: TapSound.withSound(() => Navigator.pop(context)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF334155),
                 shape: RoundedRectangleBorder(
@@ -96,7 +97,7 @@ class _LanguageSelectorDialogState extends State<LanguageSelectorDialog> {
     final isSelected = _selectedLanguage == language;
 
     return InkWell(
-      onTap: () => _saveLanguage(language),
+      onTap: TapSound.withSound(() => _saveLanguage(language)),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

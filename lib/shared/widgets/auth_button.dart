@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/tap_sound.dart';
 
 class AuthButton extends StatelessWidget {
   final String text;
@@ -15,7 +16,7 @@ class AuthButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: isLoading ? null : onPressed,
+      onTap: TapSound.withSound(isLoading ? null : onPressed),
       child: AnimatedOpacity(
         opacity: isLoading ? 0.7 : 1.0,
         duration: const Duration(milliseconds: 200),

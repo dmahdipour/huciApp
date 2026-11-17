@@ -8,6 +8,7 @@ import '../../../../core/network/api_service.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/models/user_model.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class EmailVerificationScreen extends StatefulWidget {
   final String email;
@@ -21,10 +22,10 @@ class EmailVerificationScreen extends StatefulWidget {
 
 class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   final List<TextEditingController> _codeControllers = List.generate(
-    6,
+    5,
     (_) => TextEditingController(),
   );
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
+  final List<FocusNode> _focusNodes = List.generate(5, (_) => FocusNode());
   bool _isLoading = false;
   bool _canResend = false;
   int _resendTimer = 60;
@@ -53,7 +54,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
   Future<void> _verifyCode() async {
     final code = _codeControllers.map((c) => c.text).join();
-    if (code.length != 6) {
+    if (code.length != 5) {
       _showError(loc.completeCode);
       return;
     }
@@ -290,7 +291,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   textDirection: TextDirection.ltr,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(6, (index) {
+                    children: List.generate(5, (index) {
                       return Container(
                         width: 45,
                         margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -339,12 +340,12 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                                 RegExp(r'\D'),
                                 '',
                               );
-                              for (int i = 0; i < 6; i++) {
+                              for (int i = 0; i < 5; i++) {
                                 _codeControllers[i].text =
                                     i < digits.length ? digits[i] : '';
                               }
-                              if (digits.length >= 6) {
-                                _focusNodes[5].requestFocus();
+                              if (digits.length >= 5) {
+                                _focusNodes[4].requestFocus();
                                 _verifyCode();
                               } else {
                                 _focusNodes[digits.length].requestFocus();
@@ -352,13 +353,13 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                               return;
                             }
                             // 💡 TYPE: auto-advance / auto-backspace
-                            if (value.isNotEmpty && index < 5) {
+                            if (value.isNotEmpty && index < 4) {
                               _focusNodes[index + 1].requestFocus();
                             } else if (value.isEmpty && index > 0) {
                               _focusNodes[index - 1].requestFocus();
                             }
-                            // 💡 TELEGRAM-STYLE: the 6th digit submits by itself
-                            if (index == 5 && value.isNotEmpty) {
+                            // 💡 TELEGRAM-STYLE: the 5th digit submits by itself
+                            if (index == 4 && value.isNotEmpty) {
                               _verifyCode();
                             }
                           },
@@ -371,7 +372,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
-                    onPressed: _isLoading ? null : _verifyCode,
+                    onPressed: TapSound.withSound(
+                      _isLoading ? null : _verifyCode,
+                    ),
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 16),
                       backgroundColor: const Color(0xFF00CED1),
@@ -407,7 +410,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 ),
                 const SizedBox(height: 20),
                 TextButton(
-                  onPressed: _canResend && !_isLoading ? _resendCode : null,
+                  onPressed: TapSound.withSound(
+                    _canResend && !_isLoading ? _resendCode : null,
+                  ),
                   child: Text(
                     _canResend
                         ? loc.resendCode

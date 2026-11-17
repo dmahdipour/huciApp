@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/models/message_model.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MessageCard extends StatelessWidget {
   final MessageModel message;
@@ -13,7 +14,7 @@ class MessageCard extends StatelessWidget {
     final isUnread = !message.isRead;
 
     return GestureDetector(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(

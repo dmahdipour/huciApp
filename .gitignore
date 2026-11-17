@@ -43,4 +43,11 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-assets/
+assets/*
+!assets/music/
+assets/music/*
+!assets/music/main.mp3
+!assets/music/chanceflip.mp3
+!assets/music/play.mp3
+!assets/music/video.mp3
+!assets/music/tap.mp3

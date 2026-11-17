@@ -48,6 +48,12 @@ class AppLocalizations {
     AppLanguage.fa => 'دوستان و دعوت',
   };
 
+  String get share => switch (language) {
+    AppLanguage.en => 'Share',
+    AppLanguage.fr => 'Partager',
+    AppLanguage.fa => 'به اشتراک‌گذاری',
+  };
+
   String get inviteFriendsEarnRewards => switch (language) {
     AppLanguage.en => 'Invite friends and earn rewards',
     AppLanguage.fr => 'Invitez des amis et gagnez des recompenses',
@@ -195,10 +201,9 @@ class AppLocalizations {
   };
 
   String get verificationSent => switch (language) {
-    AppLanguage.en => 'We\'ve sent a 6-digit verification code to your email:',
-    AppLanguage.fr =>
-      'Nous avons envoyé un code de vérification à 6 chiffres à :',
-    AppLanguage.fa => 'یک کد تأیید ۶ رقمی به ایمیلتان ارسال کردیم:',
+    AppLanguage.en => 'We\'ve sent a code to your email:',
+    AppLanguage.fr => 'Nous avons envoyé un code de vérification à :',
+    AppLanguage.fa => 'یک کد به ایمیلتان ارسال کردیم:',
   };
 
   String get verify => switch (language) {
@@ -293,6 +298,12 @@ class AppLocalizations {
       'رمز عبور اشتباه است!\n\nلطفاً دوباره تلاش کنید یا از "فراموشی رمز" استفاده کنید.',
   };
 
+  String get genericAuthError => switch (language) {
+    AppLanguage.en => 'Something went wrong. Please try again.',
+    AppLanguage.fr => 'Une erreur est survenue. Veuillez réessayer.',
+    AppLanguage.fa => 'مشکلی پیش آمده است. لطفاً دوباره تلاش کنید.',
+  };
+
   String get emailRegistered => switch (language) {
     AppLanguage.en =>
       'This email is already registered!\n\nTry logging in or use "Forgot Password" to reset your password.',
@@ -381,9 +392,9 @@ class AppLocalizations {
   };
 
   String get completeCode => switch (language) {
-    AppLanguage.en => 'Please enter the complete 6-digit code',
+    AppLanguage.en => 'Please enter the complete code',
     AppLanguage.fr => 'Veuillez entrer le code complet à 6 chiffres',
-    AppLanguage.fa => 'لطفاً کد ۶ رقمی کامل را وارد کنید',
+    AppLanguage.fa => 'لطفاً کد ارسالی را کامل وارد کنید',
   };
 
   String get codeResent => switch (language) {
@@ -459,9 +470,9 @@ class AppLocalizations {
   };
 
   String get enterCodeSentTo => switch (language) {
-    AppLanguage.en => 'Enter the 6-digit code sent to:',
-    AppLanguage.fr => 'Entrez le code à 6 chiffres envoyé à :',
-    AppLanguage.fa => 'کد ۶ رقمی ارسال شده به را وارد کنید:',
+    AppLanguage.en => 'Enter the code sent to your email ',
+    AppLanguage.fr => 'Entrez le code envoyé à :',
+    AppLanguage.fa => 'کد ارسال شده به ایمیلتان را وارد کنید:',
   };
 
   String get resendInSeconds => switch (language) {
@@ -757,8 +768,7 @@ class AppLocalizations {
       'Extra chances in the prize draws (the more meaningful your input, the higher your chances)',
     AppLanguage.fr =>
       'Plus de chances dans les tirages au sort (plus votre contribution est significative, plus vos chances sont élevées)',
-    AppLanguage.fa =>
-      'شانس اضافی در قرعه‌کشی‌ها (هرچه ورودی شما معنادارتر باشد، شانس شما بیشتر است)',
+    AppLanguage.fa => 'شانس اضافی در قرعه‌کشی‌ها',
   };
 
   String get requestToBecome => switch (language) {
@@ -848,9 +858,9 @@ class AppLocalizations {
 
   // ─── INFO SCREEN TRANSLATIONS ───
   String get informationHub => switch (language) {
-    AppLanguage.en => 'Information Hub',
+    AppLanguage.en => 'Help Center',
     AppLanguage.fr => 'Centre d\'information',
-    AppLanguage.fa => 'مرکز اطلاعات',
+    AppLanguage.fa => ' راهنما ',
   };
 
   String get exploreWorldOfHuci => switch (language) {
@@ -881,7 +891,7 @@ class AppLocalizations {
   String get play => switch (language) {
     AppLanguage.en => 'Play',
     AppLanguage.fr => 'Jouer',
-    AppLanguage.fa => 'بازی کن',
+    AppLanguage.fa => 'بازی اصلی',
   };
 
   String get miniGame => switch (language) {
@@ -891,9 +901,9 @@ class AppLocalizations {
   };
 
   String get mediaLabel => switch (language) {
-    AppLanguage.en => 'Media',
-    AppLanguage.fr => 'Média',
-    AppLanguage.fa => 'رسانه',
+    AppLanguage.en => 'Videos',
+    AppLanguage.fr => 'Vidéos',
+    AppLanguage.fa => 'ویدئوها',
   };
 
   String get gameDividedIntoThree => switch (language) {
@@ -922,22 +932,46 @@ class AppLocalizations {
     AppLanguage.fa => 'مینی گیم‌ها',
   };
 
+  String get chanceFlipTitle => switch (language) {
+    AppLanguage.en => 'Chance Flip',
+    AppLanguage.fr => 'Chance Flip',
+    AppLanguage.fa => 'چنس فلیپ',
+  };
+
+  String get watchTutorialYoutube => switch (language) {
+    AppLanguage.en => 'Watch Tutorial on YouTube',
+    AppLanguage.fr => 'Regarder le tutoriel sur YouTube',
+    AppLanguage.fa => 'تماشای آموزش در یوتیوب',
+  };
+
   String get chanceFlipTestLuck => switch (language) {
     AppLanguage.en => 'Chance Flip - Test Your Luck',
     AppLanguage.fr => 'Pile ou Face - Testez votre chance',
     AppLanguage.fa => 'شیر یا خط - شانس خود را تست کنید',
   };
 
-  String get chanceFlipTitle => switch (language) {
-    AppLanguage.en => 'Chance Flip',
-    AppLanguage.fr => 'Pile ou Face',
-    AppLanguage.fa => 'Chace Flip',
-  };
-
   String get playChanceFlip => switch (language) {
     AppLanguage.en => 'Play Chance Flip',
     AppLanguage.fr => 'Jouer à Pile ou Face',
     AppLanguage.fa => 'Chance Flip',
+  };
+
+  String get sentenceSubmitted => switch (language) {
+    AppLanguage.en => 'Sentence submitted!',
+    AppLanguage.fr => 'Phrase soumise !',
+    AppLanguage.fa => 'جمله ثبت شد!',
+  };
+
+  String get points => switch (language) {
+    AppLanguage.en => 'points',
+    AppLanguage.fr => 'points',
+    AppLanguage.fa => 'امتیاز',
+  };
+
+  String get pointsEarned => switch (language) {
+    AppLanguage.en => 'Points earned',
+    AppLanguage.fr => 'Points gagnés',
+    AppLanguage.fa => 'امتیاز کسب‌شده',
   };
 
   String get gameUnavailable => switch (language) {
@@ -1231,6 +1265,18 @@ class AppLocalizations {
     AppLanguage.fa => 'پایان داستان',
   };
 
+  String get showMore => switch (language) {
+    AppLanguage.en => 'Show more',
+    AppLanguage.fr => 'Afficher plus',
+    AppLanguage.fa => 'نمایش بیشتر',
+  };
+
+  String get showLess => switch (language) {
+    AppLanguage.en => 'Show less',
+    AppLanguage.fr => 'Afficher moins',
+    AppLanguage.fa => 'نمایش کمتر',
+  };
+
   String storiesCount(int count) => switch (language) {
     AppLanguage.en => '$count stories available',
     AppLanguage.fr => '$count histoires disponibles',
@@ -1316,21 +1362,39 @@ class AppLocalizations {
 
   // Media Screen
   String get mediaTitle => switch (language) {
-    AppLanguage.en => 'Media',
-    AppLanguage.fr => 'Médias',
-    AppLanguage.fa => 'رسانه',
+    AppLanguage.en => 'Videos',
+    AppLanguage.fr => 'Vidéos',
+    AppLanguage.fa => 'ویدئوها',
+  };
+
+  String get mediaDescription => switch (language) {
+    AppLanguage.en =>
+      'Watch videos to earn points (liking does not affect score).\nWe eagerly await your feelings and impressions of the videos.',
+    AppLanguage.fr =>
+      'Regardez des vidéos pour gagner des points (les likes n\'affectent pas le score).\nNous attendons avec impatience vos sentiments et impressions sur les vidéos.',
+    AppLanguage.fa =>
+      'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
+  };
+
+  String get messagesDescription => switch (language) {
+    AppLanguage.en =>
+      'This is where public and private HUCI team announcements are posted.\n\nMessages include updates, news, and even competitions.\n\nDon’t miss reading new messages!',
+    AppLanguage.fr =>
+      'C’est ici que sont publiées les annonces publiques et privées de l’équipe HUCI.\n\nLes messages incluent des actualités et même des compétitions.\n\nNe manquez pas de lire les nouveaux messages !',
+    AppLanguage.fa =>
+      'اینجا محل اطلاع‌رسانی پیام‌های عمومی و یا اختصاصی تیم هوچی هست.\n\nپیام‌ها شامل اطلاعات جدید و حتی مسابقاته.\n\nخواندن پیام‌های جدید رو از دست نده!',
   };
 
   String get failedToLoadMedia => switch (language) {
-    AppLanguage.en => 'Failed to load media',
-    AppLanguage.fr => 'Échec du chargement des médias',
-    AppLanguage.fa => 'خطا در دریافت رسانه‌ها',
+    AppLanguage.en => 'Failed to load videos',
+    AppLanguage.fr => 'Échec du chargement des vidéos',
+    AppLanguage.fa => 'خطا در دریافت ویدئوها',
   };
 
   String get mediaEmpty => switch (language) {
-    AppLanguage.en => 'No media available yet',
-    AppLanguage.fr => 'Aucun média disponible pour le moment',
-    AppLanguage.fa => 'هنوز رسانه‌ای موجود نیست',
+    AppLanguage.en => 'No videos available yet',
+    AppLanguage.fr => 'Aucune vidéo disponible pour le moment',
+    AppLanguage.fa => 'هنوز ویدئویی موجود نیست',
   };
 
   String get watchToLike => switch (language) {
@@ -1495,9 +1559,9 @@ class AppLocalizations {
   };
 
   String get navInfo => switch (language) {
-    AppLanguage.en => 'Info',
+    AppLanguage.en => 'Help',
     AppLanguage.fr => 'Info',
-    AppLanguage.fa => 'اطلاعات',
+    AppLanguage.fa => 'راهنما',
   };
 
   // ─── SETTINGS TRANSLATIONS ───
@@ -1505,6 +1569,53 @@ class AppLocalizations {
     AppLanguage.en => 'Apply',
     AppLanguage.fr => 'Appliquer',
     AppLanguage.fa => 'اعمال',
+  };
+
+  String get chanceFlipDescriptionTitle => switch (language) {
+    AppLanguage.en => 'Description',
+    AppLanguage.fr => 'Description',
+    AppLanguage.fa => 'توضیحات',
+  };
+
+  String get chanceFlipDescription => switch (language) {
+    AppLanguage.en =>
+      'For now, there is a luck-based game called Chance Flip: a simple math question, but very little time to answer.\n'
+          'You have no choice but to answer by luck — now let\'s see who is luckier!\n'
+          'The correct answer is right in front of your eyes, but you don\'t have enough time...\n'
+          'The game has 5 levels:\n'
+          'Level 1: one question and one point\n'
+          'Level 2: two questions and two points\n'
+          'Level 3: three questions and three points\n'
+          'Level 4: four questions and four points\n'
+          'Level 5: seven questions and seven points\n'
+          'The philosophy of this game is to remind us of this truth: every one of us humans, simply by being born, is lucky.',
+    AppLanguage.fr =>
+      'Pour l\'instant, il existe un jeu de chance appelé Chance Flip : une question de maths simple, mais très peu de temps pour répondre.\n'
+          'Tu n\'as d\'autre choix que de répondre au hasard — voyons qui est le plus chanceux !\n'
+          'La bonne réponse est sous tes yeux, mais tu n\'as pas assez de temps...\n'
+          'Le jeu comporte 5 niveaux :\n'
+          'Niveau 1 : une question et un point\n'
+          'Niveau 2 : deux questions et deux points\n'
+          'Niveau 3 : trois questions et trois points\n'
+          'Niveau 4 : quatre questions et quatre points\n'
+          'Niveau 5 : sept questions et sept points\n'
+          'La philosophie de ce jeu est de nous rappeler cette vérité : chacun de nous, humains, simplement par le fait d\'être né, est chanceux.',
+    AppLanguage.fa =>
+      'در این قسمت یک بازی شانسی به اسم چنس فیلیپ هست که یه سؤال ریاضی ساده داره ولی فرصت برای پاسخ‌گویی کم هست\n'
+          'و چاره‌ای جز پاسخ‌دهی شانسی نداری حالا ببینیم کی خوش‌شانس‌تره\n'
+          'جواب درست جلو چشماته ولی زمان کافی نداری ...\n'
+          'این بازی ۵ مرحله داره که در مرحله اول، یک سؤال هست و یک امتیاز\n'
+          'مرحله دوم، دو سؤال هست و دو امتیاز\n'
+          'مرحله سوم، سه سؤال هست و سه امتیاز\n'
+          'مرحله چهارم، چهار سؤال هست و چهار امتیاز\n'
+          'مرحله پنجم، هفت سؤال هست و پانزده امتیاز\n'
+          'فلسفه این بازی، یادآوری این حقیقت هست که هر یک از ما انسان‌ها صرف اینکه بدنیا آمده‌ایم خوش‌شانس هستیم',
+  };
+
+  String get chanceFlipPoemIntro => switch (language) {
+    AppLanguage.en => 'And now, the HUCI poem:',
+    AppLanguage.fr => 'Et maintenant, le poème de HUCI :',
+    AppLanguage.fa => 'و اما این شعر هوچی:',
   };
 }
 
@@ -1588,7 +1699,7 @@ const _persianIncomeStreams = [
   IncomeStream(
     title: 'کسب درآمد از شبکه\u200Cهای اجتماعی',
     description:
-        'با انتشار محتوای طنزآمیز، علمی و روایت\u200Cمحور به صورت ویدیوهای کوتاه و مجموعه\u200Cهای اپیزودی، HUCI می\u200Cتواند مخاطب جذب کند و از طریق پلتفرم\u200Cهایی مانند YouTube و TikTok درآمد کسب کند.',
+        'با انتشار محتوای، علمی و روایت\u200Cمحور به صورت ویدیوهای کوتاه و مجموعه\u200Cهای اپیزودی، HUCI می\u200Cتواند مخاطب جذب کند و از طریق پلتفرم\u200Cهایی مانند YouTube و TikTok درآمد کسب کند.',
   ),
   IncomeStream(
     title: 'همکاری\u200Cهای هنری سفارشی',
@@ -1598,7 +1709,7 @@ const _persianIncomeStreams = [
   IncomeStream(
     title: 'فروش آفرینش\u200Cهای فرهنگی درون بازی',
     description:
-        'برخی از داستان\u200Cها، شخصیت\u200Cها و روایت\u200Cهای طنزآمیز تولید شده توسط کاربران پتانسیل تبدیل شدن به محصولات فرهنگی قابل فروش را دارند.',
+        'برخی از داستان\u200Cها، شخصیت\u200Cها و روایت\u200Cهای تولید شده توسط کاربران پتانسیل تبدیل شدن به محصولات فرهنگی قابل فروش را دارند.',
   ),
   IncomeStream(
     title: 'توکن\u200Cهای ارزش واقعی',
@@ -1647,22 +1758,27 @@ const _frenchGuide =
     'ZODIAC est un rappel que la narration, le symbolisme et la vérité émotionnelle nous appartiennent encore. 🌌\n\n'
     'ℹ️ Pour plus de détails, consultez la section Info.';
 
-const _persianGuide =
-    'اینجا فقط بازی نیست:\n\n'
-    'شما امتیاز کسب می‌کنید (که به توکن و در نهایت به پول واقعی تبدیل می‌شود)،\n'
-    'و با پیوستن به بخش اصلی بازی، به خلق آثار فرهنگی و هنری منحصر به فرد کمک می‌کنید.\n\n'
-    '✨ این فقط یک بازی نیست، یک حرکت انسان‌محور است.\n\n'
-    '🔹 چهار راه برای جمع‌آوری امتیاز:\n'
-    '۱. دعوت دوستان\n'
-    '۲. شانس (بازی‌های کوچک)\n'
-    '۳. رأی دادن و به اشتراک گذاشتن نظرات (رسانه)\n'
-    '۴. بازی اصلی (بازی کن)\n\n'
-    ' در بخش اصلی (بازی کن)، جایی که بیشترین امتیاز را کسب می‌کنید، شما و تیمتان در خلق یک داستان یا بحث درباره یک موضوع شرکت می‌کنید.\n'
-    'هر داستان با یک جمله شروع می‌شود — سپس، مانند یک مسابقه امدادی، هفت عضو هر تیم یکی پس از دیگری ادامه می‌دهند…\n'
-    'و نتیجه؟ داستانی غافلگیرکننده، خنده‌دار، خیال‌پردازانه یا حتی فلسفی — که هیچ‌کس نمی‌تواند پایان آن را پیش‌بینی کند! 🎬✨\n\n'
-    'نماد این بازی زودیاک است\n\n'
-    'در HUCI، زودیاک نمایانگر قدرت تخیل انسان است.\n'
-    'هوش مصنوعی می‌تواند ستارگان را اسکن کند —\n'
-    'اما فقط انسان‌ها می‌توانند معنا از آنها بسازند.\n'
-    'زودیاک یادآوری است که داستان‌سرایی، نمادگرایی و حقیقت احساسی هنوز متعلق به ماست. 🌌\n\n'
-    'ℹ️ برای جزئیات بیشتر، بخش اطلاعات را بررسی کنید.';
+const _persianGuide = '''به HUCI خوش اومدی!
+
+اینجا فقط بازی نمی‌کنی؛
+هم امتیاز می‌گیری (که تبدیل به توکن و در نهایت پول میشه)،
+و هم با مشارکت در بخش اصلی بازی، توی خلق آثار فرهنگی و هنری ناب نقش داری.
+
+✨ این فقط یک بازی نیست، یک جنبش انسان‌محوره.
+
+🔹 سه راه برای جمع‌آوری امتیاز داری:
+۱. دعوت از دوستان
+۲. بازی‌های شانسی (بازی‌های کوچک)
+۳. بخش اصلی بازی (بازی)
+
+📌 در بخش اصلی (Play)، جایی که بیشترین امتیاز رو می‌گیری، تو به همراه گروهت در ساخت یک داستان یا موضوع مشارکت می‌کنی.
+هر داستان با یک جمله آغاز میشه، بعد اعضای گروه مثل دومیدانی امدادی، ادامه جمله‌ها رو می‌نویسید…
+و نتیجه؟ یک داستان شگفت‌انگیز، خنده‌دار، تخیلی یا حتی فلسفی که هیچ‌کس پایانش رو نمی‌تونه حدس بزنه!
+
+نماد این بازی: زودیاک (صورت فلکی)
+در بازی HUCI، زودیاک نماد قدرت تخیل انسان است.
+هوش مصنوعی می‌تواند ستارگان را اسکن کند،
+اما تنها انسان است که از میان آن‌ها معنا می‌آفریند.
+زودیاک یادآور این حقیقت است که داستان‌گویی، نمادپردازی و احساسات واقعی، هنوز به ما تعلق دارند. 🌌
+
+ℹ️ برای راهنما بیشتر، به بخش اطلاعات سر بزن''';

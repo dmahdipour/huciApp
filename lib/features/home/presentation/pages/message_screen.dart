@@ -6,8 +6,10 @@ import '../../../../core/models/message_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/user_provider.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/widgets/glass_icon_button.dart';
 import '../widgets/message_card.dart';
 import '../pages/message_detail_screen.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class MessagesScreen extends StatefulWidget {
   const MessagesScreen({super.key});
@@ -161,59 +163,144 @@ class _MessagesScreenState extends State<MessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
+    final localizations = AppLocalizations(currentLanguage);
+
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        title: Text(
-          localizations.messages,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          if (_messages.any((m) => !m.isRead))
-            TextButton(
-              onPressed: _markAllAsRead,
-              child: Text(
-                localizations.markAsRead,
-                style: const TextStyle(color: Color(0xFF00CED1), fontSize: 13),
-              ),
+      backgroundColor: const Color(0xFF020617),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildPremiumHeader(context, localizations),
+                _buildInfoBanner(localizations),
+                const SizedBox(height: 24),
+                Expanded(
+                  child:
+                      _isLoading
+                          ? const Center(
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF00CED1),
+                              ),
+                            ),
+                          )
+                          : _hasError
+                          ? _buildErrorView()
+                          : _messages.isEmpty
+                          ? _buildPremiumEmptyState(localizations)
+                          : _buildMessagesList(),
+                ),
+              ],
             ),
+          ),
         ],
       ),
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF07101E), Color(0xFF0A1628), Color(0xFF0F1D32)],
-            stops: [0.0, 0.45, 1.0],
+    );
+  }
+
+  Widget _buildPremiumHeader(
+    BuildContext context,
+    AppLocalizations localizations,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          GlassIconButton(
+            icon: Icons.arrow_back_ios_new,
+            onTap: TapSound.withRequiredSound(() => Navigator.pop(context)),
           ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              localizations.messages,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          if (_messages.any((message) => !message.isRead))
+            IconButton(
+              tooltip: localizations.markAsRead,
+              onPressed: TapSound.withSound(_markAllAsRead),
+              icon: const Icon(
+                Icons.done_all_rounded,
+                color: Color(0xFF00CED1),
+              ),
+            ),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF0F172A),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: const Color(0xFF334155).withOpacity(0.5),
+              ),
+            ),
+            child: const Icon(
+              Icons.notifications_none_rounded,
+              color: Color(0xFF00CED1),
+              size: 22,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInfoBanner(AppLocalizations localizations) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF00CED1).withOpacity(0.1),
+            const Color(0xFF3B82F6).withOpacity(0.05),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        child: SafeArea(
-          child:
-              _isLoading
-                  ? const Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        Color(0xFF00CED1),
-                      ),
-                    ),
-                  )
-                  : _hasError
-                  ? _buildErrorView()
-                  : _messages.isEmpty
-                  ? _buildEmptyView()
-                  : _buildMessagesList(),
-        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF00CED1).withOpacity(0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: const Color(0xFF00CED1).withOpacity(0.15),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.campaign_rounded,
+              color: Color(0xFF00CED1),
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              localizations.messagesDescription,
+              textDirection:
+                  localizations.language == AppLanguage.fa
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+              style: const TextStyle(
+                color: Color(0xFFCBD5E1),
+                fontSize: 13,
+                height: 1.6,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -247,7 +334,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           ),
           const SizedBox(height: 24),
           ElevatedButton(
-            onPressed: _loadMessages,
+            onPressed: TapSound.withSound(_loadMessages),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF00CED1),
               shape: RoundedRectangleBorder(
@@ -264,33 +351,82 @@ class _MessagesScreenState extends State<MessagesScreen> {
     );
   }
 
-  Widget _buildEmptyView() {
+  Widget _buildPremiumEmptyState(AppLocalizations localizations) {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF00CED1).withOpacity(0.1),
-              border: Border.all(
-                color: const Color(0xFF00CED1).withOpacity(0.3),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.8, end: 1.2),
+            duration: const Duration(seconds: 2),
+            curve: Curves.easeInOut,
+            builder: (context, value, child) {
+              return Transform.scale(scale: value, child: child);
+            },
+            child: Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFF00CED1).withOpacity(0.2),
+                    const Color(0xFF00CED1).withOpacity(0),
+                  ],
+                ),
+              ),
+              child: Center(
+                child: Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFF0F172A),
+                    border: Border.all(
+                      color: const Color(0xFF00CED1).withOpacity(0.5),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF00CED1).withOpacity(0.3),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.mail_outline_rounded,
+                    color: Color(0xFF00CED1),
+                    size: 40,
+                  ),
+                ),
               ),
             ),
-            child: const Icon(
-              Icons.mail_outline_rounded,
-              color: Color(0xFF00CED1),
-              size: 64,
-            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 32),
           Text(
             localizations.noMessages,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 20,
+              fontSize: 18,
               fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40),
+            child: Text(
+              localizations.noMessagesSubtitle,
+              textAlign: TextAlign.center,
+              textDirection:
+                  localizations.language == AppLanguage.fa
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 13,
+                height: 1.5,
+              ),
             ),
           ),
         ],
@@ -310,7 +446,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
           final message = _messages[index];
           return MessageCard(
             message: message,
-            onTap: () => _markAsRead(message.id),
+            onTap: TapSound.withRequiredSound(() => _markAsRead(message.id)),
           );
         },
       ),

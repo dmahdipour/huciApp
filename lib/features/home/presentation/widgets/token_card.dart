@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/user_provider.dart';
+import '../../../../core/utils/zodiac_utils.dart';
 
 class TokenCard extends StatelessWidget {
   const TokenCard({super.key});
 
-  String get _currentMonthCode {
-    final month = DateTime.now().month;
-    return month.toString().padLeft(2, '0');
-  }
-
   @override
   Widget build(BuildContext context) {
+    // 💡 Get the correct zodiac sign from the full date (not just month)
+    final sign = ZodiacUtil.fromDateTime(DateTime.now());
+
     return Consumer<UserProvider>(
       builder: (context, userProvider, child) {
         final token = userProvider.token;
@@ -79,10 +78,10 @@ class TokenCard extends StatelessWidget {
                   children: [
                     // Background
                     Container(color: const Color(0xFF020617)),
-                    // Zodiac image
+                    // Zodiac GIFs are numbered in zodiac-sign order.
                     Positioned.fill(
                       child: Image.asset(
-                        'assets/Zodiac/zodiac-$_currentMonthCode.gif',
+                        sign.gifAsset,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
                         gaplessPlayback: true,

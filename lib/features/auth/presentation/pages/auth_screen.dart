@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../../core/localization/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
@@ -116,7 +117,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Widget _buildToggleButton(String title, bool isActive, VoidCallback onTap) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 10),
@@ -208,7 +209,7 @@ class _LanguageSelectorState extends State<_LanguageSelector> {
     final currentLanguage = context.watch<LanguageProvider>().currentLanguage;
     final isActive = currentLanguage == lang;
     return GestureDetector(
-      onTap: () => _handleTap(lang),
+      onTap: TapSound.withSound(() => _handleTap(lang)),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: 32,

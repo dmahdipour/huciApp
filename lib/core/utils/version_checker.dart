@@ -5,6 +5,7 @@ import '../localization/app_localizations.dart';
 import '../network/api_service.dart';
 import '../providers/language_provider.dart';
 import 'startup_gate.dart';
+import 'tap_sound.dart';
 
 class VersionChecker {
   VersionChecker._();
@@ -151,7 +152,7 @@ class _UpdateDialog extends StatelessWidget {
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: () => Navigator.of(context).pop(),
+              onPressed: TapSound.withSound(() => Navigator.of(context).pop()),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF10B981),
                 padding: const EdgeInsets.symmetric(vertical: 12),

@@ -11,8 +11,14 @@ import 'core/providers/language_provider.dart';
 import 'core/utils/version_checker.dart';
 import 'core/localization/app_language.dart';
 
+import 'core/providers/music_provider.dart';
+import 'core/utils/route_observer.dart';
+import 'core/utils/tap_sound.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await TapSound.initialize();
 
   final languageProvider = LanguageProvider();
   await languageProvider.loadLanguage();
@@ -22,6 +28,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider.value(value: languageProvider),
         ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => MusicProvider()),
       ],
       child: const MyApp(),
     ),
@@ -38,6 +45,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: 'HUCI',
           debugShowCheckedModeBanner: false,
+          navigatorObservers: [routeObserver],
           theme: ThemeData.dark().copyWith(
             scaffoldBackgroundColor: const Color(0xFF0A1628),
           ),

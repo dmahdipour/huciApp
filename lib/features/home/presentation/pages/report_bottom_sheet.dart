@@ -5,6 +5,7 @@ import '../../../../core/models/report_type_model.dart';
 import '../../../../core/models/story_model.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/utils/tap_sound.dart';
 
 // ── EYE-CATCHING REPORT FLAG BUTTON ───────────────────────────
 class ReportFlagButton extends StatelessWidget {
@@ -15,7 +16,7 @@ class ReportFlagButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onTap,
+      onTap: TapSound.withSound(onTap),
       borderRadius: BorderRadius.circular(size / 2),
       child: Container(
         width: size,
@@ -221,7 +222,9 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
                         final isFa =
                             detectStoryLanguage(type.title) == StoryLanguage.fa;
                         return InkWell(
-                          onTap: () => setState(() => _selectedId = type.id),
+                          onTap: TapSound.withSound(
+                            () => setState(() => _selectedId = type.id),
+                          ),
                           borderRadius: BorderRadius.circular(12),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
@@ -285,7 +288,9 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
                       child: SizedBox(
                         height: 48,
                         child: OutlinedButton(
-                          onPressed: () => Navigator.pop(context),
+                          onPressed: TapSound.withSound(
+                            () => Navigator.pop(context),
+                          ),
                           style: OutlinedButton.styleFrom(
                             side: const BorderSide(color: Color(0xFF334155)),
                             shape: RoundedRectangleBorder(
@@ -308,10 +313,11 @@ class _ReportBottomSheetState extends State<ReportBottomSheet> {
                       child: SizedBox(
                         height: 48,
                         child: ElevatedButton(
-                          onPressed:
-                              _selectedId != null && !_isSubmitting
-                                  ? () => _submit(localizations)
-                                  : null,
+                          onPressed: TapSound.withSound(
+                            _selectedId != null && !_isSubmitting
+                                ? () => _submit(localizations)
+                                : null,
+                          ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFFEF4444),
                             disabledBackgroundColor: const Color(0xFF334155),
