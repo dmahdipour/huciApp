@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'core/providers/user_provider.dart';
-import 'core/providers/language_provider.dart';
-import 'features/auth/presentation/pages/auth_screen.dart';
-import 'features/home/presentation/pages/home_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'core/providers/user_provider.dart';
-import 'core/providers/language_provider.dart';
-import 'core/utils/version_checker.dart';
-import 'core/localization/app_language.dart';
 
+import 'core/providers/user_provider.dart';
+import 'core/providers/language_provider.dart';
 import 'core/providers/music_provider.dart';
+
+import 'core/utils/version_checker.dart';
 import 'core/utils/route_observer.dart';
 import 'core/utils/tap_sound.dart';
 
-void main() async {
+import 'core/localization/app_language.dart';
+
+import 'features/auth/presentation/pages/auth_screen.dart';
+import 'features/home/presentation/pages/home_screen.dart';
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await TapSound.initialize();
@@ -46,11 +45,22 @@ class MyApp extends StatelessWidget {
           title: 'HUCI',
           debugShowCheckedModeBanner: false,
           navigatorObservers: [routeObserver],
+
           theme: ThemeData.dark().copyWith(
             scaffoldBackgroundColor: const Color(0xFF0A1628),
+
+            textTheme: ThemeData.dark().textTheme.apply(
+              fontFamily: 'YekanBakh',
+            ),
+
+            primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(
+              fontFamily: 'YekanBakh',
+            ),
           ),
+
           builder: (context, child) {
             final lang = context.watch<LanguageProvider>().currentLanguage;
+
             return Directionality(
               textDirection:
                   lang == AppLanguage.fa
@@ -59,6 +69,7 @@ class MyApp extends StatelessWidget {
               child: child ?? const SizedBox.shrink(),
             );
           },
+
           home: const AuthWrapper(),
         );
       },
@@ -77,7 +88,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
   @override
   void initState() {
     super.initState();
-    // Load user data after the first frame is built
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserData();
     });
@@ -92,7 +103,6 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Widget build(BuildContext context) {
     return Consumer<UserProvider>(
       builder: (context, userProvider, child) {
-        // Show loading screen while initializing
         if (!userProvider.isInitialized) {
           return Scaffold(
             backgroundColor: const Color(0xFF0A1628),

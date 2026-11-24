@@ -249,6 +249,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                       color: Colors.white,
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
+                      fontFamily: 'YekanBakh',
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -261,6 +262,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                       color: _muted,
                       fontSize: 15,
                       height: 1.6,
+                      fontFamily: 'YekanBakh',
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -287,6 +289,7 @@ class _ChanceflipPlayScreenState extends State<ChanceflipPlayScreen>
                         textStyle: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
+                          fontFamily: 'YekanBakh',
                         ),
                       ),
                       child: Text(localizations.backToLobby),
