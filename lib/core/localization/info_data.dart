@@ -82,9 +82,7 @@ Where fortune might yet flow."''',
     accentColor: Color(0xFF26C6DA), // Cyan
     videoUrl: 'https://youtube.com/shorts/LnBq74qHXsY',
     fullContent:
-        '''In these creative games, you vote based on the emotion you feel from the listed items. By collecting points—and if your choice being the most voted option during the event—you’ll receive special scores.
-
-Symbol of Game: ZODIAC''',
+        'Watch videos to earn points (liking does not affect score).\nWe eagerly await your feelings and impressions of the videos.',
   ),
   messages: InfoSection(
     title: 'Messages & Notes',
@@ -124,9 +122,7 @@ Participez à un défi d’écriture collaborative : chaque histoire commence pa
     accentColor: Color(0xFF26C6DA),
     videoUrl: 'https://youtube.com/shorts/LnBq74qHXsY',
     fullContent:
-        '''Dans ces jeux créatifs, votez selon l’émotion ressentie face aux éléments proposés. En collectant des points — et si votre choix obtient le plus de votes pendant l’événement — vous recevrez des scores spéciaux.
-
-Symbole du jeu : ZODIAC''',
+        'Regardez des vidéos pour gagner des points (les likes n\'affectent pas le score).\nNous attendons avec impatience vos sentiments et impressions sur les vidéos.',
   ),
   messages: InfoSection(
     title: 'Messages et notes',
@@ -166,9 +162,7 @@ const InfoData _infoDataFa = InfoData(
     accentColor: Color(0xFF26C6DA),
     videoUrl: 'https://youtube.com/shorts/LnBq74qHXsY',
     fullContent:
-        '''در این بازی‌های خلاقانه، بر اساس احساسی که از موارد نمایش‌داده‌شده دریافت می‌کنید رأی می‌دهید. اگر انتخاب شما بیشترین رأی را به دست آورد، امتیاز ویژه دریافت خواهید کرد.
-
-''',
+        'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک ‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
   ),
   messages: InfoSection(
     title: 'پیام‌ها و یادداشت‌ها',

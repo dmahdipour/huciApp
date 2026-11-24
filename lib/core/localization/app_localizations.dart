@@ -1373,7 +1373,7 @@ class AppLocalizations {
     AppLanguage.fr =>
       'Regardez des vidéos pour gagner des points (les likes n\'affectent pas le score).\nNous attendons avec impatience vos sentiments et impressions sur les vidéos.',
     AppLanguage.fa =>
-      'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
+      'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک ‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
   };
 
   String get messagesDescription => switch (language) {

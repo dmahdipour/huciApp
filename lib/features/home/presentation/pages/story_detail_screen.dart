@@ -177,6 +177,7 @@ class _StoryDetailScreenState extends State<StoryDetailScreen> {
                     textStyle: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
+                      fontFamily: 'YekanBakh',
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
