@@ -46,7 +46,12 @@ class MyApp extends StatelessWidget {
           title: 'HUCI',
           debugShowCheckedModeBanner: false,
           navigatorObservers: [routeObserver],
-          theme: AppTheme.darkTheme,
+
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            fontFamily: 'YekanBakh',
+            scaffoldBackgroundColor: const Color(0xFF0A1628),
+          ),
 
           builder: (context, child) {
             final lang = context.watch<LanguageProvider>().currentLanguage;
