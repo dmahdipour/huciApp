@@ -5,6 +5,7 @@ import 'core/providers/user_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'core/providers/music_provider.dart';
 
+import 'core/theme/app_theme.dart';
 import 'core/utils/version_checker.dart';
 import 'core/utils/route_observer.dart';
 import 'core/utils/tap_sound.dart';
