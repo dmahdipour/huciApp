@@ -228,7 +228,6 @@ class _Segment extends StatelessWidget {
                       color: textColor,
                       fontSize: 13,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                      fontFamily: 'YekanBakh',
                     ),
                     child: Text(label, maxLines: 1),
                   ),

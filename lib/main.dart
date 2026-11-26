@@ -5,6 +5,7 @@ import 'core/providers/user_provider.dart';
 import 'core/providers/language_provider.dart';
 import 'core/providers/music_provider.dart';
 
+import 'core/theme/app_theme.dart';
 import 'core/utils/version_checker.dart';
 import 'core/utils/route_observer.dart';
 import 'core/utils/tap_sound.dart';
@@ -45,18 +46,7 @@ class MyApp extends StatelessWidget {
           title: 'HUCI',
           debugShowCheckedModeBanner: false,
           navigatorObservers: [routeObserver],
-
-          theme: ThemeData.dark().copyWith(
-            scaffoldBackgroundColor: const Color(0xFF0A1628),
-
-            textTheme: ThemeData.dark().textTheme.apply(
-              fontFamily: 'YekanBakh',
-            ),
-
-            primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(
-              fontFamily: 'YekanBakh',
-            ),
-          ),
+          theme: AppTheme.darkTheme,
 
           builder: (context, child) {
             final lang = context.watch<LanguageProvider>().currentLanguage;
