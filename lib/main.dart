@@ -46,16 +46,10 @@ class MyApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           navigatorObservers: [routeObserver],
 
-          theme: ThemeData.dark().copyWith(
+          theme: ThemeData(
+            brightness: Brightness.dark,
+            fontFamily: 'YekanBakh',
             scaffoldBackgroundColor: const Color(0xFF0A1628),
-
-            textTheme: ThemeData.dark().textTheme.apply(
-              fontFamily: 'YekanBakh',
-            ),
-
-            primaryTextTheme: ThemeData.dark().primaryTextTheme.apply(
-              fontFamily: 'YekanBakh',
-            ),
           ),
 
           builder: (context, child) {
