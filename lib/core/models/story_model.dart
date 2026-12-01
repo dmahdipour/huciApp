@@ -12,6 +12,7 @@ class StoryModel {
   final int member;
   final String name;
   final String firstSentence;
+  final int? sentenceCount;
   final int status;
   final int voteStatus;
   final String? thumbnail;
@@ -21,6 +22,7 @@ class StoryModel {
     required this.member,
     required this.name,
     required this.firstSentence,
+    required this.sentenceCount,
     required this.status,
     required this.voteStatus,
     this.thumbnail,
@@ -32,6 +34,7 @@ class StoryModel {
       member: (json['member'] as num?)?.toInt() ?? 0,
       name: (json['name'] as String? ?? '').trim(),
       firstSentence: (json['first_sentence'] as String? ?? '').trim(),
+      sentenceCount: _parseSentenceCount(json['sentence_count']),
       status: (json['status'] as num?)?.toInt() ?? 0,
       voteStatus: (json['vote_status'] as num?)?.toInt() ?? 0,
       thumbnail: json['thumbnail'] as String?,
@@ -39,6 +42,12 @@ class StoryModel {
   }
 
   StoryLanguage get language => detectStoryLanguage('$name $firstSentence');
+}
+
+int? _parseSentenceCount(dynamic value) {
+  if (value is num) return value.toInt();
+  if (value is String) return int.tryParse(value);
+  return null;
 }
 
 class StorySentenceModel {

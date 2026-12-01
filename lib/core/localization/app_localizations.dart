@@ -1342,10 +1342,23 @@ class AppLocalizations {
     AppLanguage.fa => 'ثبت جمله',
   };
 
+  String formatNumber(int number) {
+    final value = number.toString();
+    if (language != AppLanguage.fa) return value;
+
+    const persianDigits = '۰۱۲۳۴۵۶۷۸۹';
+    return value.replaceAllMapped(
+      RegExp(r'\d'),
+      (match) => persianDigits[int.parse(match.group(0)!)],
+    );
+  }
+
   String sentencesCount(int count) => switch (language) {
-    AppLanguage.en => '$count sentences',
-    AppLanguage.fr => '$count phrases',
-    AppLanguage.fa => '$count جمله',
+    AppLanguage.en =>
+      '${formatNumber(count)} ${count == 1 ? 'sentence' : 'sentences'}',
+    AppLanguage.fr =>
+      '${formatNumber(count)} ${count == 1 ? 'phrase' : 'phrases'}',
+    AppLanguage.fa => '${formatNumber(count)} جمله',
   };
 
   String get noWritePermission => switch (language) {

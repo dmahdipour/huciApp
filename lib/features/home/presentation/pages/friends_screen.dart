@@ -7,6 +7,7 @@ import '../../../../core/providers/language_provider.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/models/friend_model.dart';
 import '../../../../core/localization/app_localizations.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../widgets/friends_list_widget.dart';
 import '../../../../core/utils/tap_sound.dart';
 
@@ -293,7 +294,8 @@ class _FriendsScreenState extends State<FriendsScreen> {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 textStyle: const TextStyle(
-                  fontSize: 15,
+                  fontFamily: AppTheme.fontFamily,
+                  fontSize: 17,
                   fontWeight: FontWeight.w600,
                 ),
               ),
