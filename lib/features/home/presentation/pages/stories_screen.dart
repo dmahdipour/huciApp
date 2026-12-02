@@ -100,6 +100,13 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
     StoryLanguage.fr => 'Français',
   };
 
+  static AppLanguage _appLanguageFor(StoryLanguage language) =>
+      switch (language) {
+        StoryLanguage.fa => AppLanguage.fa,
+        StoryLanguage.en => AppLanguage.en,
+        StoryLanguage.fr => AppLanguage.fr,
+      };
+
   void _openStory(StoryModel story) {
     Navigator.push(
       context,
@@ -212,6 +219,7 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
           child: _SectionLabel(
             name: _languageName(lang),
             count: group.length,
+            localizations: AppLocalizations(_appLanguageFor(lang)),
             color: _accentFor(lang),
             topPadding: items.isEmpty ? 4 : 20,
           ),
@@ -222,7 +230,9 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
           _Entrance(
             index: animIndex++,
             child: _StoryCard(
+              key: ValueKey(story.id),
               story: story,
+              localizations: AppLocalizations(_appLanguageFor(story.language)),
               accent: _accentFor(story.language),
               onTap: TapSound.withRequiredSound(() => _openStory(story)),
               onLongPress: () => _reportStory(story),
@@ -330,12 +340,14 @@ class _StoriesScreenState extends State<StoriesScreen> with PageMusic {
 class _SectionLabel extends StatelessWidget {
   final String name;
   final int count;
+  final AppLocalizations localizations;
   final Color color;
   final double topPadding;
 
   const _SectionLabel({
     required this.name,
     required this.count,
+    required this.localizations,
     required this.color,
     required this.topPadding,
   });
@@ -362,7 +374,7 @@ class _SectionLabel extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            '$count',
+            localizations.formatNumber(count),
             style: const TextStyle(
               color: _StoriesScreenState._muted,
               fontSize: 13,
@@ -375,21 +387,73 @@ class _SectionLabel extends StatelessWidget {
 }
 
 // ── STORY CARD ────────────────────────────────────────────────
-class _StoryCard extends StatelessWidget {
+class _StoryCard extends StatefulWidget {
   final StoryModel story;
+  final AppLocalizations localizations;
   final Color accent;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
   const _StoryCard({
+    super.key,
     required this.story,
+    required this.localizations,
     required this.accent,
     required this.onTap,
     required this.onLongPress,
   });
 
   @override
+  State<_StoryCard> createState() => _StoryCardState();
+}
+
+class _StoryCardState extends State<_StoryCard> {
+  int? _sentenceCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _sentenceCount = widget.story.sentenceCount;
+    if (_sentenceCount == null) _loadSentenceCount();
+  }
+
+  Future<void> _loadSentenceCount() async {
+    final response = await ApiService.instance.getStorySentences(
+      storyId: widget.story.id,
+    );
+    if (!mounted) return;
+
+    if (!response.success || response.data is! Map) {
+      debugPrint(
+        'Could not load sentence count for story ${widget.story.id}: '
+        '${response.message}',
+      );
+      return;
+    }
+
+    final data = response.data as Map;
+    final rawCount = data['sentence_count'];
+    final count =
+        rawCount is num
+            ? rawCount.toInt()
+            : rawCount is String
+            ? int.tryParse(rawCount)
+            : null;
+    if (count == null) {
+      debugPrint(
+        'Story sentence response omitted sentence_count for '
+        'story ${widget.story.id}.',
+      );
+      return;
+    }
+
+    setState(() => _sentenceCount = count);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final story = widget.story;
+    final sentenceCount = _sentenceCount;
     final isRtl = story.language == StoryLanguage.fa;
     final radius = BorderRadius.circular(14);
 
@@ -404,10 +468,10 @@ class _StoryCard extends StatelessWidget {
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: InkWell(
-            onTap: TapSound.withSound(onTap),
-            onLongPress: onLongPress,
-            splashColor: accent.withOpacity(0.12),
-            highlightColor: accent.withOpacity(0.06),
+            onTap: TapSound.withSound(widget.onTap),
+            onLongPress: widget.onLongPress,
+            splashColor: widget.accent.withOpacity(0.12),
+            highlightColor: widget.accent.withOpacity(0.06),
             child: Container(
               decoration: BoxDecoration(
                 borderRadius: radius,
@@ -418,7 +482,7 @@ class _StoryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Accent strip on the start edge
-                    Container(width: 4, color: accent),
+                    Container(width: 4, color: widget.accent),
                     Expanded(
                       child: Padding(
                         padding: const EdgeInsetsDirectional.fromSTEB(
@@ -431,15 +495,33 @@ class _StoryCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              story.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w600,
-                              ),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    story.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                if (sentenceCount != null) ...[
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    widget.localizations.sentencesCount(
+                                      sentenceCount,
+                                    ),
+                                    style: const TextStyle(
+                                      color: Color(0x99FFFFFF),
+                                      fontSize: 11.5,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
                             const SizedBox(height: 5),
                             Text(
