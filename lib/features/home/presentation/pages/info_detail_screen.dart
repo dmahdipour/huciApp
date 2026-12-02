@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/providers/language_provider.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/localization/info_data.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/tap_sound.dart';
 
 class InfoDetailScreen extends StatelessWidget {
@@ -36,6 +37,7 @@ class InfoDetailScreen extends StatelessWidget {
             section.title,
             style: const TextStyle(
               color: Colors.white,
+              fontFamily: AppTheme.fontFamily,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -92,6 +94,7 @@ class InfoDetailScreen extends StatelessWidget {
                       section.fullContent,
                       style: TextStyle(
                         color: Colors.white.withOpacity(0.9),
+                        fontFamily: AppTheme.fontFamily,
                         fontSize: 15,
                         height: 1.6,
                       ),
@@ -137,6 +140,7 @@ class InfoDetailScreen extends StatelessWidget {
                               localizations.watchTutorialVideo,
                               style: const TextStyle(
                                 color: Colors.white,
+                                fontFamily: AppTheme.fontFamily,
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                                 letterSpacing: 0.5,

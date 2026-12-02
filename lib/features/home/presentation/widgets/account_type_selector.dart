@@ -6,6 +6,7 @@ import '../../../../core/models/membership_type.dart';
 import '../../../../core/localization/app_language.dart';
 import '../../../../core/localization/app_localizations.dart';
 import '../../../../core/providers/language_provider.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/tap_sound.dart';
 
 class AccountTypeSelector extends StatelessWidget {
@@ -226,6 +227,7 @@ class _Segment extends StatelessWidget {
                     duration: const Duration(milliseconds: 220),
                     style: TextStyle(
                       color: textColor,
+                      fontFamily: AppTheme.fontFamily,
                       fontSize: 13,
                       fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                     ),
