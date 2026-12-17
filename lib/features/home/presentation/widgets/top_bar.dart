@@ -9,6 +9,7 @@ import 'profile_bottom_sheet.dart';
 import 'top_bar_icon_button.dart';
 import 'language_selector_dialog.dart';
 import '../pages/message_screen.dart';
+import '../pages/leaderboard_screen.dart'; // 💡 NEW: leaderboard entry
 import '../../../../core/utils/tap_sound.dart';
 
 class TopBar extends StatelessWidget {
@@ -120,13 +121,23 @@ class TopBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    // // Settings/Language Button
-                    // IconButton(
-                    //   icon: const Icon(Icons.settings, size: 22),
-                    //   color: const Color(0xFF00CED1),
-                    //   onPressed: () => _showLanguageSelector(context),
-                    //   tooltip: localizations.settings,
-                    // ),
+                    const SizedBox(width: 4),
+                    // 💡 NEW: Leaderboard (rankings) button
+                    Tooltip(
+                      message: localizations.leaderboardTitle,
+                      child: TopBarIconButton(
+                        icon: Icons.emoji_events_rounded,
+                        badgeCount: 0, // required param; no badge for rankings
+                        onTap: TapSound.withRequiredSound(() {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const LeaderboardScreen(),
+                            ),
+                          );
+                        }),
+                      ),
+                    ),
                     const SizedBox(width: 4),
                     TopBarIconButton(
                       icon: Icons.mail_rounded,

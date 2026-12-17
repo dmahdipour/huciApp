@@ -1389,6 +1389,66 @@ class AppLocalizations {
       'در این قسمت با دیدن ویدئوها امتیاز می‌گیری (لایک ‌کردن روی امتیازت اثری نداره).\n\nاگه از ویدئوها خوشت اومد، لایک کن و حست رو باهامون به اشتراک بذار؛ منتظریم ببینیم چه برداشتی داری!',
   };
 
+  String get leaderboardTitle => switch (language) {
+    AppLanguage.en => 'Leaderboard',
+    AppLanguage.fr => 'Classement',
+    AppLanguage.fa => 'رتبه‌بندی',
+  };
+
+  String get myRankLabel => switch (language) {
+    AppLanguage.en => 'My rank',
+    AppLanguage.fr => 'Mon rang',
+    AppLanguage.fa => 'رتبه من',
+  };
+
+  String get youChip => switch (language) {
+    AppLanguage.en => 'YOU',
+    AppLanguage.fr => 'VOUS',
+    AppLanguage.fa => 'شما',
+  };
+
+  String get jumpToMe => switch (language) {
+    AppLanguage.en => 'Jump to my rank',
+    AppLanguage.fr => 'Aller à mon rang',
+    AppLanguage.fa => 'برو به رتبه من',
+  };
+
+  String get leaderboardEmpty => switch (language) {
+    AppLanguage.en => 'No players yet. Be the first!',
+    AppLanguage.fr => 'Aucun joueur pour le moment. Soyez le premier !',
+    AppLanguage.fa => 'هنوز بازیکنی نیست. اولین نفر باش!',
+  };
+
+  String get failedToLoadLeaderboard => switch (language) {
+    AppLanguage.en => 'Failed to load the leaderboard.',
+    AppLanguage.fr => 'Échec du chargement du classement.',
+    AppLanguage.fa => 'بارگذاری رتبه‌بندی ناموفق بود.',
+  };
+
+  String get anonymousPlayer => switch (language) {
+    AppLanguage.en => 'Anonymous',
+    AppLanguage.fr => 'Anonyme',
+    AppLanguage.fa => 'کاربر ناشناس',
+  };
+
+  String playersCount(int count) => switch (language) {
+    AppLanguage.en => '$count players',
+    AppLanguage.fr => '$count joueurs',
+    AppLanguage.fa => '$count بازیکن',
+  };
+
+  String pointsToNextRank(int points, int rank) => switch (language) {
+    AppLanguage.en => '$points pts to reach #$rank',
+    AppLanguage.fr => '$points pts pour atteindre le rang $rank',
+    AppLanguage.fa => '$points امتیاز تا رتبهٔ $rank',
+  };
+
+  String tiedAtRank(int rank) => switch (language) {
+    AppLanguage.en => 'Tied with #$rank',
+    AppLanguage.fr => 'Égalité avec le rang $rank',
+    AppLanguage.fa => 'هم‌رتبه با $rank',
+  };
+
   String get messagesDescription => switch (language) {
     AppLanguage.en =>
       'This is where public and private HUCI team announcements are posted.\n\nMessages include updates, news, and even competitions.\n\nDon’t miss reading new messages!',

@@ -578,4 +578,15 @@ class ApiService {
       message: response.message,
     );
   }
+
+  // Member Ranking based on score API
+  Future<ApiResponse<dynamic>> getRank() async {
+    final response = await post('/member/get_rank', {});
+    return ApiResponse<dynamic>(
+      success: response.success,
+      statusCode: response.statusCode,
+      data: response.data,
+      message: response.message,
+    );
+  }
 }
